@@ -7,23 +7,19 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
-import android.content.Intent
+import com.agupta07505.smartisland.R
+import androidx.compose.ui.res.stringResource
 import android.provider.Settings
-import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Devices
@@ -36,18 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
-import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.formatNotificationTime
 import com.agupta07505.smartisland.util.HotspotUtil
 
@@ -227,53 +219,21 @@ fun HotspotExpanded(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Box(
-                modifier = Modifier
-                    .height(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFE2E8F0))
-                    .bounceClick {
-                        HotspotUtil.openHotspotSettings(context, notification.contentIntent)
-                        onCollapse()
-                    }
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Hotspot Settings",
-                    color = Color(0xFF1F2937),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+            IslandActionChip(
+                text = stringResource(R.string.island_hotspot_settings),
+                onClick = {
+                    HotspotUtil.openHotspotSettings(context, notification.contentIntent)
+                    onCollapse()
+                }
+            )
 
             extraActionIntents.forEach { action ->
-                Box(
-                    modifier = Modifier
-                        .height(28.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0x33FFFFFF))
-                        .bounceClick {
-                            if (action.pendingIntent != null) {
-                                triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
-                            } else {
-                                Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
-                            }
-                            val repo = SmartIslandRepositories.notificationRepository(context)
-                            repo.removeNotification(notification.key)
-                            repo.sendCommand(SmartIslandCommand.CancelNotification(notification.key))
-                            onCollapse()
-                        }
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = action.title,
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                IslandActionChip(
+                    text = action.title,
+                    containerColor = Color(0x33FFFFFF),
+                    contentColor = Color.White,
+                    onClick = { performOngoingAction(context, notification, action, onCollapse) }
+                )
             }
         }
     }

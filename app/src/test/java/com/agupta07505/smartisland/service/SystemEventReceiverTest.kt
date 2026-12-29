@@ -65,4 +65,20 @@ class SystemEventReceiverTest {
             )
         }
     }
+
+    @Test
+    fun testUnknownBatteryLevelNeverRaisesAnAlert() {
+        val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
+        val context = mockk<Context>()
+        every { context.getSystemService(Context.POWER_SERVICE) } returns mockk<PowerManager>(relaxed = true)
+        every { context.registerReceiver(null, any()) } returns null
+        val intent = mockk<Intent>()
+        every { intent.action } returns Intent.ACTION_BATTERY_LOW
+        every { intent.hasExtra(any()) } returns false
+        every { intent.getIntExtra(any(), -1) } returns -1
+
+        SystemEventReceiver(repo).onReceive(context, intent)
+
+        verify(exactly = 0) { repo.postNotification(any(), any()) }
+    }
 }

@@ -7,6 +7,13 @@
 
 package com.agupta07505.smartisland.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import com.agupta07505.smartisland.util.safeStartActivity
+import com.agupta07505.smartisland.ui.components.IslandPreview
+import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.Timer
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
@@ -59,7 +66,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BluetoothConnected
@@ -237,12 +243,24 @@ fun SmartIslandHomeScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    var selectedTab by remember { mutableStateOf(StudioTab.Studio) }
-    var activeDetailSection by remember { mutableStateOf<FeatureDetailSection?>(null) }
+    var selectedTab by rememberSaveable { mutableStateOf(StudioTab.Studio) }
+    var activeDetailSection by rememberSaveable { mutableStateOf<FeatureDetailSection?>(null) }
     var transitionDirection by remember { mutableStateOf(1) } // 1 = forward, -1 = backward
 
     // Active preview mode for interactive live preview
-    var previewMode by remember { mutableStateOf(IslandMode.Music) }
+    var previewMode by rememberSaveable { mutableStateOf(IslandMode.Music) }
+    var previewRequest by remember { mutableStateOf(0) }
+    val demoRepository = resolvedNotificationRepository ?: remember { SmartIslandNotificationRepository() }
+    val allNotifications by demoRepository.notifications.collectAsStateWithLifecycle()
+    val demoNotifications = remember(allNotifications) { allNotifications.filter { it.key.startsWith("demo_") } }
+    // Shown until the first demo is started. Kept out of the shared repository so that opening
+    // the app does not put a demo on the real island.
+    var sampleNotifications by remember {
+        mutableStateOf(SmartIslandNotificationRepository().apply { showDemo(IslandMode.Music) }.notifications.value)
+    }
+
+    // One scroll position per tab, kept while a detail screen is open
+    val tabScrollStates = StudioTab.entries.associateWith { tab -> key(tab) { rememberScrollState() } }
 
     val canEnable = overlayGranted && notificationGranted && batteryIgnored
 
@@ -284,7 +302,7 @@ fun SmartIslandHomeScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(tabScrollStates.getValue(selectedTab))
                         .padding(
                             start = 20.dp,
                             end = 20.dp,
@@ -324,12 +342,28 @@ fun SmartIslandHomeScreen(
                             // 2. Interactive Simulation Lab
                             SimulationLabCard(
                                 activeMode = previewMode,
+                                preview = {
+                                    IslandPreview(
+                                        settings = settings,
+                                        notifications = demoNotifications.ifEmpty { sampleNotifications },
+                                        expandRequest = previewRequest,
+                                        onDismiss = { notification ->
+                                            demoRepository.removeNotification(notification.key)
+                                            if (demoNotifications.isEmpty()) sampleNotifications = emptyList()
+                                        },
+                                        onDismissAll = {
+                                            demoRepository.clearTestNotifications()
+                                            sampleNotifications = emptyList()
+                                        }
+                                    )
+                                },
                                 onModeSelect = { mode ->
                                     previewMode = mode
-                                    resolvedNotificationRepository?.showDemo(mode)
+                                    demoRepository.showDemo(mode)
+                                    previewRequest++
                                 },
                                 onClearAll = {
-                                    resolvedNotificationRepository?.clearTestNotifications()
+                                    demoRepository.clearTestNotifications()
                                     Toast.makeText(context, context.getString(R.string.toast_cleared_test_notifications), Toast.LENGTH_SHORT).show()
                                 }
                             )
@@ -624,6 +658,7 @@ private fun MasterPowerCard(
 @Composable
 private fun SimulationLabCard(
     activeMode: IslandMode,
+    preview: @Composable () -> Unit,
     onModeSelect: (IslandMode) -> Unit,
     onClearAll: () -> Unit
 ) {
@@ -661,6 +696,15 @@ private fun SimulationLabCard(
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                preview()
+                Text(
+                    text = stringResource(R.string.island_preview_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             // Modes Grid in categorized rows
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -809,29 +853,21 @@ private fun SimulationLabCard(
                 ) {
                     ModeChipButton(
                         label = stringResource(R.string.mode_stopwatch),
-                        icon = Icons.Rounded.AvTimer,
+                        icon = Icons.Rounded.Timer,
                         iconTint = Color(0xFF06B6D4),
                         isSelected = activeMode == IslandMode.Stopwatch,
                         onClick = { onModeSelect(IslandMode.Stopwatch) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.weight(1f)
+                    )
+                    ModeChipButton(
+                        label = stringResource(R.string.island_preview_clear),
+                        icon = Icons.Rounded.Delete,
+                        iconTint = MaterialTheme.colorScheme.error,
+                        isSelected = false,
+                        onClick = onClearAll,
+                        modifier = Modifier.weight(1f)
                     )
                 }
-            }
-
-            Spacer(Modifier.height(4.dp))
-
-            OutlinedButton(
-                onClick = onClearAll,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
-            ) {
-                Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.btn_clear_all_test_notifications), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -884,7 +920,9 @@ private fun ModeChipButton(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -1371,28 +1409,24 @@ private fun DetailScreenHost(
                     notificationGranted = notificationGranted,
                     batteryIgnored = batteryIgnored,
                     onOverlayClick = {
-                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        context.safeStartActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     },
                     onNotificationClick = {
                         val detailIntent = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS").apply {
                             val component = ComponentName(context, com.agupta07505.smartisland.service.SmartIslandNotificationListenerService::class.java)
                             putExtra("android.provider.extra.NOTIFICATION_LISTENER_COMPONENT_NAME", component.flattenToString())
                         }
-                        runCatching {
-                            context.startActivity(detailIntent)
-                        }.onFailure {
-                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        }
+                        context.safeStartActivity(
+                            detailIntent,
+                            fallbackIntent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                        )
                     },
                     onBatteryClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                                    .setData(Uri.parse("package:${context.packageName}"))
-                            )
-                        }.onFailure {
-                            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                        }
+                        context.safeStartActivity(
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                                .setData(Uri.parse("package:${context.packageName}")),
+                            fallbackIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                        )
                     },
                     onRefreshPermissions = onRefreshPermissions
                 )

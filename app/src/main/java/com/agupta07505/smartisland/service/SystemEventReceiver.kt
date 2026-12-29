@@ -123,11 +123,17 @@ class SystemEventReceiver(
         }
     }
 
+    private fun batteryPercent(intent: Intent?): Int? {
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: return null
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        if (level < 0 || scale <= 0) return null
+        return (level * 100 / scale.toFloat()).toInt().coerceIn(0, 100)
+    }
+
     private fun updateBatteryState(context: Context, intent: Intent?, autoExpand: Boolean) {
         val intentToUse = getBatteryIntent(context, intent)
-        val level = intentToUse?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 0
-        val scale = intentToUse?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: 100
-        val batteryPct = if (scale > 0 && level >= 0) (level * 100 / scale.toFloat()).toInt().coerceIn(0, 100) else 20
+        // Unknown level: say nothing rather than raise a false low-battery alert.
+        val batteryPct = batteryPercent(intentToUse) ?: return
 
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val isPowerSave = powerManager?.isPowerSaveMode == true
@@ -185,10 +191,7 @@ class SystemEventReceiver(
 
     private fun updateBatteryIsland(context: Context, batteryIntent: Intent?, autoExpand: Boolean) {
         val intentToUse = getBatteryIntent(context, batteryIntent)
-        val level = intentToUse?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 0
-        val scale = intentToUse?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: 100
-        if (level < 0 || scale <= 0) return
-        val batteryPct = (level * 100 / scale.toFloat()).toInt().coerceIn(0, 100)
+        val batteryPct = batteryPercent(intentToUse) ?: return
         val status = intentToUse?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
 
         val title = when (status) {

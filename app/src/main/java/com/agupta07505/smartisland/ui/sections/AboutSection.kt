@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.util.safeStartActivity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -408,7 +409,7 @@ fun AboutSection(
                                             val targetUrl = state.release.downloadUrl ?: state.release.htmlUrl
                                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))
                                             runCatchingLogged("AboutSection", "Failed to open download link") {
-                                                context.startActivity(intent)
+                                                context.safeStartActivity(intent)
                                             } ?: Toast.makeText(context, "Cannot open download link", Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
@@ -424,7 +425,7 @@ fun AboutSection(
                                         onClick = {
                                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(state.release.htmlUrl))
                                             runCatchingLogged("AboutSection", "Failed to open release on GitHub") {
-                                                context.startActivity(intent)
+                                                context.safeStartActivity(intent)
                                             }
                                         },
                                         shape = RoundedCornerShape(10.dp),
@@ -474,7 +475,7 @@ fun AboutSection(
                         tint = Color(0xFFF59E0B),
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         }
                     )
                     RepoBadge(
@@ -484,7 +485,7 @@ fun AboutSection(
                         tint = Color(0xFF38BDF8),
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/fork"))
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         }
                     )
                     RepoBadge(
@@ -494,7 +495,7 @@ fun AboutSection(
                         tint = Color(0xFFEF4444),
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/issues"))
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         }
                     )
                     RepoBadge(
@@ -504,7 +505,7 @@ fun AboutSection(
                         tint = Color(0xFF10B981),
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/LICENSE"))
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         }
                     )
                 }
@@ -561,7 +562,7 @@ fun AboutSection(
                     OutlinedButton(
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/CONTRIBUTING.md"))
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         },
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp)
@@ -579,7 +580,7 @@ fun AboutSection(
                         contributors.forEach { contributor ->
                             ContributorChip(contributor = contributor) {
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(contributor.htmlUrl))
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             }
                         }
                     }
@@ -593,7 +594,7 @@ fun AboutSection(
                         )
                     ) {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505"))
-                        context.startActivity(intent)
+                        context.safeStartActivity(intent)
                     }
                 }
             }
@@ -646,7 +647,7 @@ fun AboutSection(
                         recentCommits.forEach { commit ->
                             CommitRow(commit = commit) {
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(commit.htmlUrl))
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             }
                         }
                     }
@@ -732,7 +733,7 @@ fun AboutSection(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/PRIVACY.md"))
                         runCatchingLogged("AboutSection", "Failed to open Privacy Policy") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -746,7 +747,7 @@ fun AboutSection(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/TERMS.md"))
                         runCatchingLogged("AboutSection", "Failed to open Terms of Use") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -760,7 +761,7 @@ fun AboutSection(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
                         runCatchingLogged("AboutSection", "Failed to open Open Source link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -794,7 +795,7 @@ fun AboutSection(
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505"))
                             runCatchingLogged("AboutSection", "Failed to open GitHub profile") {
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f)
@@ -805,7 +806,7 @@ fun AboutSection(
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://linkedin.com/in/agupta07505"))
                             runCatchingLogged("AboutSection", "Failed to open LinkedIn profile") {
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f)
@@ -822,7 +823,7 @@ fun AboutSection(
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/agupta07505"))
                             runCatchingLogged("AboutSection", "Failed to open Instagram profile") {
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f)
@@ -836,7 +837,7 @@ fun AboutSection(
                                 putExtra(Intent.EXTRA_SUBJECT, "Smart Island App Feedback")
                             }
                             runCatchingLogged("AboutSection", "Failed to send email") {
-                                context.startActivity(intent)
+                                context.safeStartActivity(intent)
                             } ?: Toast.makeText(context, "Cannot open email app", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f)

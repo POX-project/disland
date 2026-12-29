@@ -7,7 +7,8 @@
 
 package com.agupta07505.smartisland.ui
 
-import com.agupta07505.smartisland.util.formatNotificationTime
+import com.agupta07505.smartisland.R
+import androidx.compose.ui.res.stringResource
 import com.agupta07505.smartisland.util.HotspotUtil
 import com.agupta07505.smartisland.ui.components.DottedRing
 
@@ -28,10 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material.icons.Icons
@@ -43,9 +42,6 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.HourglassBottom
@@ -239,7 +235,8 @@ fun IslandCollapsedContent(
                     when {
                         notification?.isCallRinging == true -> {
                             Text(
-                                text = "Ringing...",
+                                text = stringResource(R.string.island_call_ringing),
+                                maxLines = 1,
                                 color = Color(settings.callColor),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -247,7 +244,8 @@ fun IslandCollapsedContent(
                         }
                         notification?.isCallDialing == true -> {
                             Text(
-                                text = "Calling...",
+                                text = stringResource(R.string.island_call_calling),
+                                maxLines = 1,
                                 color = Color(settings.callColor),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -306,14 +304,14 @@ fun IslandCollapsedContent(
                 IslandMode.Flashlight -> {
                     Text(
                         text = "ON",
-                        color = Color(0xFFFACC15),
+                        color = Color(settings.flashlightColor),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 IslandMode.ScreenRecording -> {
                     val time = notification?.timeMillis ?: System.currentTimeMillis()
-                    CallTimer(postTimeMillis = time, color = Color(0xFFEF4444))
+                    CallTimer(postTimeMillis = time, color = Color(settings.screenRecordingColor))
                 }
                 IslandMode.Timer -> {
                     TimerCountdown(notification = notification, color = Color(settings.timerColor))
@@ -529,10 +527,8 @@ internal fun CallTimer(postTimeMillis: Long, color: Color) {
             kotlinx.coroutines.delay(1000)
         }
     }
-    val minutes = elapsedSeconds / 60
-    val seconds = elapsedSeconds % 60
     Text(
-        text = "%02d:%02d".format(minutes, seconds),
+        text = com.agupta07505.smartisland.util.TimerStopwatchParser.formatTime(elapsedSeconds),
         color = color,
         fontSize = 11.sp,
         fontWeight = FontWeight.SemiBold
@@ -543,7 +539,8 @@ internal fun CallTimer(postTimeMillis: Long, color: Color) {
 internal fun LiveActivityCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
     val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
         if (notification != null) {
-            Color(com.agupta07505.smartisland.util.LiveActivityParser.getBrandColor(notification.packageName))
+            com.agupta07505.smartisland.util.LiveActivityParser.getBrandColor(notification.packageName)?.let { Color(it) }
+                ?: Color(settings.liveActivityColor)
         } else {
             Color(settings.liveActivityColor)
         }
@@ -625,7 +622,8 @@ private fun SmoothCircularRingProgress(
 private fun LiveActivityCollapsedRight(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
     val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
         if (notification != null) {
-            Color(com.agupta07505.smartisland.util.LiveActivityParser.getBrandColor(notification.packageName))
+            com.agupta07505.smartisland.util.LiveActivityParser.getBrandColor(notification.packageName)?.let { Color(it) }
+                ?: Color(settings.liveActivityColor)
         } else {
             Color(settings.liveActivityColor)
         }
@@ -653,7 +651,7 @@ private fun LiveActivityCollapsedRight(notification: IslandNotification?, settin
 
 @Composable
 internal fun NavigationCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val navColor = Color(settings.liveActivityColor)
+    val navColor = Color(settings.navigationColor)
     val turnDirection = remember(notification) {
         val title = notification?.title.orEmpty()
         val text = notification?.text.orEmpty()
@@ -690,20 +688,17 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?, setting
 
 @Composable
 private fun NavigationCollapsedRight(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val distanceText = remember(notification) {
-        if (notification == null) return@remember "200 m"
-        val title = notification.title
-        val text = notification.text
-        val pattern = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(?:m|km|ft|mi|miles?|meters?)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
-        val matcher = pattern.matcher("$title $text")
-        if (matcher.find()) matcher.group(0) else "In 200 m"
-    }
+    val distance = remember(notification?.title, notification?.text) {
+        com.agupta07505.smartisland.util.NavigationParser
+            .describe(notification?.title.orEmpty(), notification?.text.orEmpty()).distance
+    } ?: return
 
     Text(
-        text = distanceText,
-        color = Color(settings.liveActivityColor),
+        text = distance,
+        color = Color(settings.navigationColor),
         fontSize = 11.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        maxLines = 1
     )
 }
 
@@ -941,7 +936,7 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?, settings
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.AvTimer,
+            imageVector = Icons.Rounded.Timer,
             contentDescription = "Stopwatch",
             tint = stopwatchColor,
             modifier = Modifier

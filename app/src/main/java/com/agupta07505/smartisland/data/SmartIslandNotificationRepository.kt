@@ -15,6 +15,7 @@ import android.graphics.Shader
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.util.ProgressTextDetector
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,14 +37,17 @@ class SmartIslandNotificationRepository : INotificationRepository {
     private val _commands = MutableSharedFlow<SmartIslandCommand>(extraBufferCapacity = 16)
     override val commands: SharedFlow<SmartIslandCommand> = _commands.asSharedFlow()
 
-    private fun isProgressOrTimeRemainingUpdate(text: String): Boolean {
-        val lower = text.lowercase()
-        return listOf(
-            "remaining", "left", "eta", "time remaining", "time left",
-            "mb/s", "kb/s", "gb/s", "kbps", "mbps", "b/s", "k/s", "m/s",
-            "bytes", "mb /", "gb /", "kb /", "mb of", "gb of", "%",
-            "downloading", "uploading", "installing", "updating"
-        ).any { lower.contains(it) }
+    private fun isProgressOrTimeRemainingUpdate(notification: IslandNotification): Boolean =
+        !notification.isMessaging && ProgressTextDetector.isProgressText(notification.text)
+
+    /** True when the thread ends with a message from the contact that the island has not shown yet. */
+    private fun hasNewIncomingChatMessage(existing: IslandNotification, incoming: IslandNotification): Boolean {
+        if (!incoming.isMessaging) return false
+        val latest = incoming.messages.lastOrNull()?.takeIf { !it.isFromUser } ?: return false
+        // Sizes cannot be compared: the stored thread also holds the user's own replies.
+        val lastShown = existing.messages.lastOrNull { !it.isFromUser } ?: return true
+        if (latest.text.trim() != lastShown.text.trim()) return latest.timeMillis >= lastShown.timeMillis
+        return latest.timeMillis - lastShown.timeMillis > 30_000L && incoming.messages.size > existing.messages.size
     }
 
     override fun postNotification(notification: IslandNotification, autoExpand: Boolean) {
@@ -56,6 +60,8 @@ class SmartIslandNotificationRepository : INotificationRepository {
 
         var shouldTriggerAutoExpand = false
         _notifications.update { existingNotifications ->
+            // The block runs again when another thread wins the update.
+            shouldTriggerAutoExpand = false
             val updated = existingNotifications.toMutableList()
             val index = updated.indexOfFirst { it.key == notification.key }
             if (index >= 0) {
@@ -63,14 +69,12 @@ class SmartIslandNotificationRepository : INotificationRepository {
                 val isExistingDownloadOrProgress = isDownloadOrProgress ||
                     existing.mode == IslandMode.DownloadUpload ||
                     existing.progressMax > 0 ||
-                    isProgressOrTimeRemainingUpdate(notification.text) ||
-                    isProgressOrTimeRemainingUpdate(existing.text)
+                    isProgressOrTimeRemainingUpdate(notification) ||
+                    isProgressOrTimeRemainingUpdate(existing)
 
                 // For existing notifications, NEVER auto-expand on progress or time-remaining updates!
                 // Only allow auto-expand if a genuine new chat message from the contact arrived in the thread.
-                val hasNewIncomingChatMessage = notification.isMessaging &&
-                    notification.messages.size > existing.messages.size &&
-                    notification.messages.lastOrNull()?.isFromUser == false
+                val hasNewIncomingChatMessage = hasNewIncomingChatMessage(existing, notification)
 
                 if (!isExistingDownloadOrProgress && (hasNewIncomingChatMessage || (existing.title != notification.title && autoExpand))) {
                     shouldTriggerAutoExpand = true
@@ -85,7 +89,7 @@ class SmartIslandNotificationRepository : INotificationRepository {
                     messages = finalMessages
                 )
             } else {
-                if (autoExpand && !isDownloadOrProgress && !isProgressOrTimeRemainingUpdate(notification.text)) {
+                if (autoExpand && !isDownloadOrProgress && !isProgressOrTimeRemainingUpdate(notification)) {
                     shouldTriggerAutoExpand = true
                 }
                 updated.add(notification)
@@ -204,6 +208,7 @@ class SmartIslandNotificationRepository : INotificationRepository {
                 text = "Hey! Are we still meeting for lunch today?",
                 timeMillis = System.currentTimeMillis(),
                 mode = IslandMode.Notification,
+                isConversation = true,
                 actionIntents = listOf(
                     IslandNotificationAction("Reply", null, isQuickReply = true, remoteInputKey = "key_text_reply"),
                     IslandNotificationAction("Mark Read", null)

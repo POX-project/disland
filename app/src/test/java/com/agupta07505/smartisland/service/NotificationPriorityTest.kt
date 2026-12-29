@@ -19,6 +19,7 @@ import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import android.service.notification.NotificationListenerService
 import org.junit.Test
 
 class NotificationPriorityTest {
@@ -195,5 +196,21 @@ class NotificationPriorityTest {
         val service = SmartIslandNotificationListenerService()
         val notification = mockk<Notification>()
         assertFalse(service.shouldBeIslandOnly(notification, IslandMode.Music))
+    }
+
+    @Test
+    fun testCallsAlwaysStayInTheSystemShade() {
+        assertFalse(SmartIslandNotificationListenerService().shouldBeIslandOnly(mockk<Notification>(), IslandMode.IncomingCall))
+    }
+
+    @Test
+    fun testIslandCopySurvivesOnlyOurOwnCancellation() {
+        val service = SmartIslandNotificationListenerService
+        assertTrue(service.keepsIslandCopy(NotificationListenerService.REASON_LISTENER_CANCEL, false))
+        assertTrue(service.keepsIslandCopy(NotificationListenerService.REASON_GROUP_SUMMARY_CANCELED, true))
+        assertFalse(service.keepsIslandCopy(NotificationListenerService.REASON_GROUP_SUMMARY_CANCELED, false))
+        // The app or the user removed it, even though it was hidden from the shade before
+        assertFalse(service.keepsIslandCopy(NotificationListenerService.REASON_APP_CANCEL, true))
+        assertFalse(service.keepsIslandCopy(NotificationListenerService.REASON_CANCEL, true))
     }
 }

@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.service
 
+import com.agupta07505.smartisland.util.ProgressTextDetector
 import com.agupta07505.smartisland.util.isCallEnded
 import com.agupta07505.smartisland.util.isDownloadComplete
 import com.agupta07505.smartisland.util.isScreenRecordingComplete
@@ -48,6 +49,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -64,8 +67,12 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, error ->
         android.util.Log.e(TAG, "Unhandled notification-listener coroutine failure", error)
     }
+    // One at a time: two quick updates of the same notification must be applied in order.
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val serviceScope =
-        CoroutineScope(SupervisorJob() + Dispatchers.Default + coroutineExceptionHandler)
+        CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1) + coroutineExceptionHandler)
+    /** Ongoing notifications the user swiped away; their progress updates must not bring them back. */
+    private val dismissedOngoingKeys: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val mainScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + coroutineExceptionHandler)
 
@@ -247,14 +254,14 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
         pendingRemovals.remove(sbn.key)?.cancel()
 
+        dismissedOngoingKeys.remove(sbn.key)
         val job = serviceScope.launch {
             runSuspendCatchingLogged(TAG, "NotificationRemoved handling failed") {
                 delay(350L)
                 if (sbn.packageName == packageName) return@runSuspendCatchingLogged
 
-                if (reason == REASON_LISTENER_CANCEL || isSuppressed(sbn.key)) {
+                if (keepsIslandCopy(reason, isSuppressed(sbn.key))) {
                     // Smart Island suppressed this notification from system shade.
-                    // Always preserve the island copy!
                     if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "Listener-cancel suppression, preserving island copy: ${sbn.key}")
                     return@runSuspendCatchingLogged
                 }
@@ -264,7 +271,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 clearSuppressed(sbn.key)
                 notificationRepository.removeNotification(sbn.key)
             }
-            pendingRemovals.remove(sbn.key)
+            coroutineContext[Job]?.let { pendingRemovals.remove(sbn.key, it) }
         }
         pendingRemovals[sbn.key] = job
         }
@@ -291,7 +298,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 clearSuppressed(sbn.key)
                 notificationRepository.removeNotification(sbn.key)
             }
-            pendingRemovals.remove(sbn.key)
+            coroutineContext[Job]?.let { pendingRemovals.remove(sbn.key, it) }
         }
         pendingRemovals[sbn.key] = job
         }
@@ -309,13 +316,17 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                     if (!settings.enabled) return@runSuspendCatchingLogged
 
                     val overlayReady = ensureOverlayServiceRunning()
-                    val active = runCatchingLogged(TAG, "Failed to get active notifications") {
+                    val allActive = runCatchingLogged(TAG, "Failed to get active notifications") {
                         activeNotifications?.toList()
-                    }?.filter { it.packageName != packageName }
+                    }
+                    val active = allActive?.filter { it.packageName != packageName }
                         ?.filterNot { shouldSuppressFromIsland(it) }
                         .orEmpty()
 
                     if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "ListenerConnected: ${active.size} active, overlayReady=$overlayReady")
+
+                    // Null means the lookup failed, which says nothing about what is still active.
+                    allActive?.let { all -> dropStaleOngoingNotifications(all.mapTo(HashSet()) { it.key }) }
 
                     active.forEach { sbn ->
                         val mode = sbn.notification.toIslandMode(
@@ -329,11 +340,26 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                         ) {
                             suppressSystemNotification(sbn.key)
                         }
-                        handleNotificationPosted(sbn, settings)
+                        handleNotificationPosted(sbn, settings, isReplay = true)
                     }
                 }
             }
         }
+    }
+
+    /**
+     * These modes always stay in the system shade, so if one is gone after a reconnect it ended
+     * while the listener was not running.
+     */
+    private fun dropStaleOngoingNotifications(activeKeys: Set<String>) {
+        notificationRepository.notifications.value
+            .filter { it.key !in activeKeys && !it.key.startsWith("demo_") && !it.key.startsWith("system_") }
+            .filter {
+                it.mode == IslandMode.Music || it.mode == IslandMode.IncomingCall ||
+                    it.mode == IslandMode.Navigation || it.mode == IslandMode.Timer ||
+                    it.mode == IslandMode.Stopwatch
+            }
+            .forEach { notificationRepository.removeNotification(it.key) }
     }
 
     override fun onListenerDisconnected() {
@@ -365,18 +391,14 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         return isAccessibilityServiceEnabled() || Settings.canDrawOverlays(this)
     }
 
-    private fun isIncomingCall(notification: Notification): Boolean {
-        return notification.actions?.any { action ->
-            val label = action.title?.toString()?.lowercase().orEmpty()
-            label.contains("answer") || label.contains("accept") || label.contains("take")
-        } == true
-    }
-
     private fun handleNotificationPosted(
         sbn: StatusBarNotification,
-        settings: SmartIslandSettings
+        settings: SmartIslandSettings,
+        /** Already-active notification re-read after a reconnect: show it quietly. */
+        isReplay: Boolean = false
     ) {
         if (sbn.packageName == packageName) return
+        if (sbn.key in dismissedOngoingKeys) return
         val notification = sbn.notification
         if (shouldSuppressFromIsland(sbn)) return
 
@@ -408,9 +430,12 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         val ranking = Ranking()
         val hasRanking = currentRanking?.getRanking(sbn.key, ranking) == true
         val channel = if (hasRanking) ranking.channel else null
-        val channelIsConversation = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            channel?.isConversation == true
-        } else false
+        val channelIsConversation = when {
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S -> channel?.isConversation == true
+            // isConversation does not exist on Android 11
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R -> channel?.conversationId != null
+            else -> false
+        }
 
         val extracted = NotificationContentExtractor.extract(sbn, this, appName, channelIsConversation)
         val actions = extracted.actions
@@ -507,7 +532,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             mode == IslandMode.Stopwatch ||
             mode == IslandMode.Music
 
-        val autoExpand = settings.autoExpandOnNotification && !hasProgressIndicator
+        val autoExpand = settings.autoExpandOnNotification && !hasProgressIndicator && !isReplay
 
         notificationRepository.postNotification(
             IslandNotification(
@@ -582,21 +607,27 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         }
 
         val isProgressOrTimeUpdate = hasProgressIndicator ||
-            safeText.lowercase().let { lower ->
-                listOf("remaining", "left", "eta", "mb/s", "kb/s", "gb/s", "kbps", "mbps", "bytes", "mb /", "gb /", "%", "downloading", "uploading", "installing", "updating").any { lower.contains(it) }
-            }
+            (!isMessaging && ProgressTextDetector.isProgressText(safeText))
 
         val contentChanged = existingNotif == null ||
             (existingNotif.text != safeText && !isProgressOrTimeUpdate) ||
             existingNotif.title != safeTitle ||
             (computedTimeMillis > existingNotif.timeMillis && computedTimeMillis - existingNotif.timeMillis > 1000L && !hasProgressIndicator)
-        if (contentChanged && (mode == IslandMode.Notification || shouldIslandOnly) && !hasProgressIndicator && !isProgressOrTimeUpdate) {
+        // The system already plays the sound for notifications that stay in the shade. Removing one
+        // from the shade also cuts its sound off, so only then does the island play it instead.
+        val removedFromShade = settings.hideFromNotificationShade && shouldIslandOnly
+        val alreadyAlerted = existingNotif != null &&
+            (notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0
+        val allowedByDnd = !hasRanking || ranking.matchesInterruptionFilter()
+        if (removedFromShade && !isReplay && !alreadyAlerted && allowedByDnd &&
+            contentChanged && !isProgressOrTimeUpdate
+        ) {
             playNotificationSound(sbn)
         }
 
         if (mode == IslandMode.Music) {
             val existing = notificationRepository.notifications.value
-            existing.filter { it.packageName == sbn.packageName && it.key != sbn.key }
+            existing.filter { it.mode == IslandMode.Music && it.packageName == sbn.packageName && it.key != sbn.key }
                 .forEach { notificationRepository.removeNotification(it.key) }
         }
 
@@ -667,9 +698,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     }
 
     internal fun shouldBeIslandOnly(notification: Notification, mode: IslandMode, packageName: String = ""): Boolean {
-        if (mode == IslandMode.IncomingCall) {
-            if (!isIncomingCall(notification)) return false // ongoing call stays in system
-        }
+        // Calls always keep their system notification: cancelling a ringing one can decline it or
+        // leave the phone ringing without any way to answer from the shade.
+        if (mode == IslandMode.IncomingCall) return false
         // Music, Navigation, Timer & Stopwatch must keep their system shade notification
         if (mode == IslandMode.Music || mode == IslandMode.Navigation || mode == IslandMode.Timer || mode == IslandMode.Stopwatch) {
             return false
@@ -752,7 +783,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 }
                 if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.w(TAG, "Failed to suppress after retries: $key")
             }
-            pendingSuppressionJobs.remove(key)
+            coroutineContext[Job]?.let { pendingSuppressionJobs.remove(key, it) }
         }
         pendingSuppressionJobs[key] = job
     }
@@ -760,6 +791,23 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     private fun forceCancelNotification(key: String) {
         // This is an explicit user action, so the island copy must disappear as well.
         clearSuppressed(key)
+        val ongoing = runCatchingLogged(TAG, "Failed to look up dismissed notification") {
+            activeNotifications?.find { it.key == key && !it.isClearable }
+        }
+        // The island has usually dropped its copy already, so the mode comes from the system one.
+        val mode = ongoing?.let {
+            it.notification.toIslandMode(
+                it,
+                currentSettings.liveActivitiesEnabled,
+                currentSettings.navigationEnabled,
+                currentSettings.deviceType
+            )
+        }
+        // Android refuses to cancel ongoing notifications, so remember the dismissal ourselves.
+        // Calls and music come back on purpose when their state changes.
+        if (ongoing != null && mode != IslandMode.IncomingCall && mode != IslandMode.Music) {
+            dismissedOngoingKeys.add(key)
+        }
         runCatchingLogged(TAG, "forceCancel failed") { cancelNotification(key) }
         notificationRepository.removeNotification(key)
     }
@@ -1002,6 +1050,16 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         private const val LARGE_ICON_BITMAP_SIZE = 128
         private const val MAX_SUPPRESSED_KEYS = 100
         private const val SUPPRESSED_KEY_TTL_MS = 10 * 60 * 1000L
-        private const val INITIAL_SUPPRESSION_WINDOW_MS = 1500L
+
+        /**
+         * Only the listener's own cancel means "moved to the island". Any other reason, such as the
+         * app ending a call or download, has to clear the island too even if the key was suppressed.
+         */
+        internal fun keepsIslandCopy(reason: Int, isSuppressed: Boolean): Boolean = when (reason) {
+            REASON_LISTENER_CANCEL, REASON_LISTENER_CANCEL_ALL -> true
+            // Cancelling a group summary takes its children down with it.
+            REASON_GROUP_SUMMARY_CANCELED -> isSuppressed
+            else -> false
+        }
     }
 }

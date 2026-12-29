@@ -14,11 +14,9 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -49,7 +47,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Reply
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -610,70 +607,29 @@ fun NotificationExpanded(
                         notification.isConversation &&
                         notification.actionIntents.any { it.isQuickReply }
                     if (hasReplyCapability) {
-                        Box(
-                            modifier = Modifier
-                                .height(28.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
-                                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                                .bounceClick {
-                                    triggerHapticVibration(context)
-                                    isReplying = true
-                                }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.Reply,
-                                    contentDescription = "Reply",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.expanded_action_reply),
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                        IslandActionChip(
+                            text = stringResource(R.string.expanded_action_reply),
+                            icon = Icons.AutoMirrored.Rounded.Reply,
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+                            contentColor = Color.White,
+                            onClick = {
+                                triggerHapticVibration(context)
+                                isReplying = true
                             }
-                        }
+                        )
                     }
 
                     // Prominent Dismiss Button chip (always visible in action row)
-                    Box(
-                        modifier = Modifier
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.18f))
-                            .bounceClick {
-                                triggerHapticVibration(context)
-                                onDismiss()
-                            }
-                            .padding(horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.expanded_action_dismiss),
-                                tint = Color.White,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.expanded_action_dismiss),
-                                color = Color.White,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                    IslandActionChip(
+                        text = stringResource(R.string.expanded_action_dismiss),
+                        icon = Icons.Rounded.Close,
+                        containerColor = Color.White.copy(alpha = 0.18f),
+                        contentColor = Color.White,
+                        onClick = {
+                            triggerHapticVibration(context)
+                            onDismiss()
                         }
-                    }
+                    )
 
                     // Render other action chips (excluding duplicate "Reply" if already shown)
                     if (showActions && notification != null && notification.actionIntents.isNotEmpty()) {
@@ -681,57 +637,31 @@ fun NotificationExpanded(
                             !action.isQuickReply && !NotificationContentExtractor.isReplyTitle(action.title)
                         }
                         otherActions.forEach { action ->
-                            Box(
-                                modifier = Modifier
-                                    .height(28.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(Color(0xFFE2E8F0))
-                                    .bounceClick {
-                                        if (action.pendingIntent != null) {
-                                            triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
-                                        } else {
-                                            Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
-                                        }
-                                        val repo = SmartIslandRepositories.notificationRepository(context)
-                                        repo.removeNotification(notification.key)
-                                        if (!NotificationFilter.isMessagingPackage(notification.packageName)) {
-                                            repo.sendCommand(com.agupta07505.smartisland.data.SmartIslandCommand.CancelNotification(notification.key))
-                                        }
-                                        onCollapse()
+                            IslandActionChip(
+                                text = action.title,
+                                onClick = {
+                                    if (action.pendingIntent != null) {
+                                        triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
+                                    } else {
+                                        Toast.makeText(context, context.getString(R.string.island_demo_action, action.title), Toast.LENGTH_SHORT).show()
                                     }
-                                    .padding(horizontal = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = action.title,
-                                    color = Color(0xFF1F2937),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
+                                    val repo = SmartIslandRepositories.notificationRepository(context)
+                                    repo.removeNotification(notification.key)
+                                    if (!NotificationFilter.isMessagingPackage(notification.packageName)) {
+                                        repo.sendCommand(com.agupta07505.smartisland.data.SmartIslandCommand.CancelNotification(notification.key))
+                                    }
+                                    onCollapse()
+                                }
+                            )
                         }
                     }
                 }
 
-                // Arrow to open target app (matching LiveActivityExpanded and NavigationExpanded)
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .bounceClick {
-                            triggerHapticVibration(context)
-                            onOpenNotification()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = "Open App",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                Spacer(Modifier.width(8.dp))
+                IslandOpenAppButton(onClick = {
+                    triggerHapticVibration(context)
+                    onOpenNotification()
+                })
             }
         }
     }

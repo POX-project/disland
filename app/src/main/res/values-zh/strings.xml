@@ -100,7 +100,7 @@
     <string name="card_color_studio_desc">调整灵动岛背景透明度、专辑发光背景与色彩主题</string>
     <string name="card_color_studio_status">%1$d%% 透明度</string>
     <string name="card_gestures_guide_title">手势控制与指南</string>
-    <string name="card_gestures_guide_desc">上滑忽略、下滑开启悬浮窗、左右滑动切换通知</string>
+    <string name="card_gestures_guide_desc">上滑收起、下滑开启悬浮窗、左右滑动切换通知</string>
     <string name="card_gestures_guide_status">交互式指南</string>
     <string name="card_permissions_setup_title">权限与系统配置</string>
     <string name="card_permissions_setup_desc">Shizuku 一键授权、无障碍服务、通知权限与保活设置</string>
@@ -174,10 +174,10 @@
     <!-- Customizations / Studio -->
     <string name="opacity_card_title">灵动岛透明度</string>
     <string name="opacity_card_desc">调整背景半透明度以获得高级毛玻璃视觉效果</string>
-    <string name="opacity_solid">100%% 不透明</string>
-    <string name="opacity_dark">85%% 磨砂</string>
-    <string name="opacity_glass">70%% 毛玻璃</string>
-    <string name="opacity_clear">50%% 通透</string>
+    <string name="opacity_solid" formatted="false">100% 不透明</string>
+    <string name="opacity_dark" formatted="false">85% 磨砂</string>
+    <string name="opacity_glass" formatted="false">70% 毛玻璃</string>
+    <string name="opacity_clear" formatted="false">50% 通透</string>
     <string name="slider_precision_opacity">精准透明度</string>
     <string name="media_player_title">音乐与媒体播放器</string>
     <string name="media_player_desc">配置音乐展开界面的动态发光背景与音频可视化动画</string>
@@ -229,10 +229,10 @@
     <string name="gesture_5_swipe_horizontal_tab">5. 左右滑动</string>
     <string name="gesture_1_tap_title">单次轻触</string>
     <string name="gesture_1_tap_sub">展开 / 收起</string>
-    <string name="gesture_1_tap_desc">轻触悬浮药丸可将其展开为交互式卡片；轻触展开的卡片可直接打开对应的应用。</string>
+    <string name="gesture_1_tap_desc">轻触药丸可展开为卡片；轻触消息或箭头按钮可打开应用，轻触空白处可收起卡片。</string>
     <string name="gesture_2_swipe_up_title">快速上滑</string>
-    <string name="gesture_2_swipe_up_sub">清除当前通知</string>
-    <string name="gesture_2_swipe_up_desc">在展开卡片上快速向上滑动，即可清除当前显示的通知并收回药丸。</string>
+    <string name="gesture_2_swipe_up_sub">收起卡片</string>
+    <string name="gesture_2_swipe_up_desc">在展开的卡片上向上滑动即可收回药丸，通知仍保留在灵动岛上。</string>
     <string name="gesture_3_hold_swipe_up_title">长按 + 上滑</string>
     <string name="gesture_3_hold_swipe_up_sub">一键清除所有通知</string>
     <string name="gesture_3_hold_swipe_up_desc">按住灵动岛 300 毫秒直到触发震动反馈，然后向上滑动即可一次性清除全部通知卡片。</string>
@@ -240,8 +240,8 @@
     <string name="gesture_4_swipe_down_sub">自由小窗打开</string>
     <string name="gesture_4_swipe_down_desc">在灵动岛卡片上向下滑动，即可在 Android 自由小窗多任务模式下打开当前应用。</string>
     <string name="gesture_5_swipe_horizontal_title">左右水平滑动</string>
-    <string name="gesture_5_swipe_horizontal_sub">切换多条活动通知</string>
-    <string name="gesture_5_swipe_horizontal_desc">当 Smart Island 中有多条通知排队时，在展开卡片上左右滑动即可翻页浏览。</string>
+    <string name="gesture_5_swipe_horizontal_sub">切换 / 清除</string>
+    <string name="gesture_5_swipe_horizontal_desc">左右滑动展开的卡片可切换通知；左右滑动收起的药丸可清除当前通知。</string>
 
     <!-- Notifications & Privacy Rules -->
     <string name="oem_rules_title">设备配置文件与厂商规则</string>
@@ -258,7 +258,7 @@
     <string name="privacy_app_icon_only">仅显示应用图标（私密）</string>
     <string name="privacy_full_content">显示完整通知预览</string>
     <string name="toggle_network_access_title">网络访问与版本更新检查</string>
-    <string name="toggle_network_access_desc">允许向 GitHub 发起匿名的只读请求以获取更新与发版日志。关闭此项以开启 100%% 严格离线模式。</string>
+    <string name="toggle_network_access_desc" formatted="false">允许向 GitHub 发起匿名的只读请求以获取更新与发版日志。关闭此项以开启 100% 严格离线模式。</string>
     <string name="display_rules_title">显示与交互规则</string>
     <string name="display_rules_desc">自定义新通知自动展开、快捷操作按钮与通知栏同步</string>
     <string name="toggle_auto_expand_title">收到新通知时自动展开</string>
@@ -377,4 +377,30 @@
     <string name="expanded_action_mark_read">标为已读</string>
     <string name="expanded_action_dismiss">忽略</string>
     <string name="expanded_action_open">打开</string>
+
+    <!-- Island cards and preview -->
+    <string name="island_open_app">打开应用</string>
+    <string name="island_demo_action">%1$s（演示）</string>
+    <string name="island_cannot_open">无法打开 %1$s</string>
+    <string name="island_app_unavailable">该应用已不可用</string>
+    <string name="island_call_incoming">来电</string>
+    <string name="island_call_calling">正在呼叫…</string>
+    <string name="island_call_active">通话中</string>
+    <string name="island_call_ringing">响铃中…</string>
+    <string name="island_call_answer">接听</string>
+    <string name="island_call_decline">拒绝</string>
+    <string name="island_call_hang_up">挂断</string>
+    <string name="island_hotspot_settings">热点设置</string>
+    <string name="island_navigation">导航</string>
+    <string name="island_music_like">喜欢</string>
+    <string name="island_music_repeat">循环</string>
+    <string name="island_music_previous">上一首</string>
+    <string name="island_music_next">下一首</string>
+    <string name="island_music_play">播放</string>
+    <string name="island_music_pause">暂停</string>
+    <string name="island_preview_title">实时预览</string>
+    <string name="island_preview_desc">轻触或滑动即可体验手势，使用您当前的设置。</string>
+    <string name="island_preview_clear">清除</string>
+    <string name="perm_bluetooth_title">附近的设备（可选）</string>
+    <string name="perm_bluetooth_desc">Android 12 及以上版本需要此权限才能显示已连接蓝牙设备的名称。</string>
 </resources>

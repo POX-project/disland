@@ -100,7 +100,7 @@
     <string name="card_color_studio_desc">Adjust island background opacity/transparency, album backdrop, and vibrant color themes</string>
     <string name="card_color_studio_status">%1$d%% Opacity</string>
     <string name="card_gestures_guide_title">Gesture Controls &amp; Playground</string>
-    <string name="card_gestures_guide_desc">Swipe Up to dismiss, Swipe Down for floating multi-window, and swipe pagination</string>
+    <string name="card_gestures_guide_desc">Swipe up to collapse, down for a floating window, sideways to switch</string>
     <string name="card_gestures_guide_status">Interactive Guide</string>
     <string name="card_permissions_setup_title">Permissions &amp; System Setup</string>
     <string name="card_permissions_setup_desc">Shizuku 1-tap auto grant, Accessibility, notification access, and OEM killers</string>
@@ -163,7 +163,7 @@
     <string name="slider_island_opacity">Island Opacity &amp; Transparency</string>
     <string name="toggle_drop_shadow_title">Island Drop Shadow</string>
     <string name="toggle_drop_shadow_desc">Add a soft ambient drop shadow for a floating depth effect</string>
-    <string name="preset_pinch_notch">Pinch Notch (Redmi Note 8 Pro)</string>
+    <string name="preset_pinch_notch">Pinch Notch</string>
     <string name="preset_pinch_notch_desc">Teardrop waterdrop notch flush with top bezel</string>
     <string name="toast_applied_pinch_preset">Applied Redmi Note 8 Pro Pinch Notch preset</string>
     <string name="toggle_pinch_notch_title">Pinch Notch Shape (Redmi Note 8 Pro / Waterdrop)</string>
@@ -228,10 +228,10 @@
     <!-- Customizations / Studio -->
     <string name="opacity_card_title">Island Opacity &amp; Transparency</string>
     <string name="opacity_card_desc">Adjust background translucency for a sleek glassmorphic look</string>
-    <string name="opacity_solid">100%% Solid</string>
-    <string name="opacity_dark">85%% Dark</string>
-    <string name="opacity_glass">70%% Glass</string>
-    <string name="opacity_clear">50%% Clear</string>
+    <string name="opacity_solid" formatted="false">100% Solid</string>
+    <string name="opacity_dark" formatted="false">85% Dark</string>
+    <string name="opacity_glass" formatted="false">70% Glass</string>
+    <string name="opacity_clear" formatted="false">50% Clear</string>
     <string name="slider_precision_opacity">Precision Opacity</string>
     <string name="media_player_title">Music &amp; Media Player</string>
     <string name="media_player_desc">Configure ambient backdrop artwork and visualizer animations</string>
@@ -283,10 +283,10 @@
     <string name="gesture_5_swipe_horizontal_tab">5. Swipe Left/Right</string>
     <string name="gesture_1_tap_title">1. Tap</string>
     <string name="gesture_1_tap_sub">Expand / Collapse</string>
-    <string name="gesture_1_tap_desc">Tap the floating pill to expand it into interactive widget cards. Tap an expanded card to open the originating application directly.</string>
+    <string name="gesture_1_tap_desc">Tap the pill to expand it into a card. Tap the message or the arrow button to open the app, or an empty area to collapse the card.</string>
     <string name="gesture_2_swipe_up_title">2. Swipe Up</string>
-    <string name="gesture_2_swipe_up_sub">Dismiss Single</string>
-    <string name="gesture_2_swipe_up_desc">Flick upward quickly on the expanded island card to dismiss the currently visible notification alert and return to collapsed pill.</string>
+    <string name="gesture_2_swipe_up_sub">Collapse Card</string>
+    <string name="gesture_2_swipe_up_desc">Swipe up on the expanded card to shrink it back into the pill. The notification stays on the island.</string>
     <string name="gesture_3_hold_swipe_up_title">3. Hold + Up</string>
     <string name="gesture_3_hold_swipe_up_sub">Clear All Cards</string>
     <string name="gesture_3_hold_swipe_up_desc">Press and hold the island for 300ms until haptic pulse, then swipe upward to clear all active notification cards at once.</string>
@@ -294,8 +294,8 @@
     <string name="gesture_4_swipe_down_sub">Floating Window</string>
     <string name="gesture_4_swipe_down_desc">Drag downward from the island card to launch the active app in Android Freeform Floating Window multitasking mode.</string>
     <string name="gesture_5_swipe_horizontal_title">5. Horizontal Swipe (Left / Right)</string>
-    <string name="gesture_5_swipe_horizontal_sub">Switch Between Multiple Notifications</string>
-    <string name="gesture_5_swipe_horizontal_desc">When multiple notifications are queued in Smart Island, swipe left or right horizontally on the expanded card to page between active alerts.</string>
+    <string name="gesture_5_swipe_horizontal_sub">Switch / Dismiss</string>
+    <string name="gesture_5_swipe_horizontal_desc">Swipe the expanded card left or right to move between notifications. Swipe the collapsed pill sideways to dismiss the notification it shows.</string>
 
     <!-- Notifications & Privacy Rules -->
     <string name="oem_rules_title">Device Profile &amp; OEM Rules</string>
@@ -312,7 +312,7 @@
     <string name="privacy_app_icon_only">App Icon Only (Private)</string>
     <string name="privacy_full_content">Full Content Preview</string>
     <string name="toggle_network_access_title">Network Access &amp; Release Checks</string>
-    <string name="toggle_network_access_desc">Allow unauthenticated, read-only queries to GitHub for release updates and insights. Turn off to enforce 100%% strict offline mode.</string>
+    <string name="toggle_network_access_desc" formatted="false">Allow unauthenticated, read-only queries to GitHub for release updates and insights. Turn off to enforce 100% strict offline mode.</string>
     <string name="display_rules_title">Display &amp; Interaction Rules</string>
     <string name="display_rules_desc">Customize automatic expansion, quick action buttons, and shade mirroring</string>
     <string name="toggle_auto_expand_title">Auto-Expand on New Notification</string>
@@ -495,4 +495,30 @@
     <string name="profiles_toast_import_failed">Invalid profile JSON</string>
     <string name="profiles_toast_copied">Profile JSON copied to clipboard</string>
     <string name="btn_delete">Delete</string>
+
+    <!-- Island cards and preview -->
+    <string name="island_open_app">Open app</string>
+    <string name="island_demo_action">%1$s (demo)</string>
+    <string name="island_cannot_open">%1$s can’t be opened</string>
+    <string name="island_app_unavailable">App is no longer available</string>
+    <string name="island_call_incoming">Incoming call</string>
+    <string name="island_call_calling">Calling…</string>
+    <string name="island_call_active">Active call</string>
+    <string name="island_call_ringing">Ringing…</string>
+    <string name="island_call_answer">Answer</string>
+    <string name="island_call_decline">Decline</string>
+    <string name="island_call_hang_up">Hang up</string>
+    <string name="island_hotspot_settings">Hotspot settings</string>
+    <string name="island_navigation">Navigation</string>
+    <string name="island_music_like">Like</string>
+    <string name="island_music_repeat">Repeat</string>
+    <string name="island_music_previous">Previous track</string>
+    <string name="island_music_next">Next track</string>
+    <string name="island_music_play">Play</string>
+    <string name="island_music_pause">Pause</string>
+    <string name="island_preview_title">Live Preview</string>
+    <string name="island_preview_desc">Tap or swipe it to try the gestures. It uses your current settings.</string>
+    <string name="island_preview_clear">Clear</string>
+    <string name="perm_bluetooth_title">Nearby devices (optional)</string>
+    <string name="perm_bluetooth_desc">Needed on Android 12 and later to show the name of connected Bluetooth devices.</string>
 </resources>

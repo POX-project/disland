@@ -7,6 +7,13 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.content.pm.PackageManager
+import android.app.Activity
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -77,7 +84,7 @@ fun PermissionsSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isExecutingShizuku by remember { mutableStateOf(false) }
-    var isOemAutostartEnabled by remember { mutableStateOf(batteryIgnored) }
+    var isOemAutostartEnabled by remember { mutableStateOf(false) }
     var isOverlayWarningDisabled by remember { mutableStateOf(false) }
 
     Column(
@@ -223,6 +230,42 @@ fun PermissionsSection(
             buttonText = stringResource(R.string.btn_grant),
             onClick = onBatteryClick
         )
+
+        // Optional: Bluetooth device names
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            var bluetoothGranted by remember {
+                mutableStateOf(
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
+                        PackageManager.PERMISSION_GRANTED
+                )
+            }
+            val openAppSettings = {
+                context.safeStartActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.fromParts("package", context.packageName, null))
+                )
+            }
+            val bluetoothLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                bluetoothGranted = granted
+                // Android stops showing the dialog after two refusals; only Settings works then.
+                val activity = context as? Activity
+                if (!granted && activity?.shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT) == false) {
+                    openAppSettings()
+                }
+            }
+            PermissionCard(
+                title = stringResource(R.string.perm_bluetooth_title),
+                description = stringResource(R.string.perm_bluetooth_desc),
+                granted = bluetoothGranted,
+                buttonText = stringResource(R.string.btn_grant),
+                onClick = {
+                    if (bluetoothGranted) openAppSettings()
+                    else bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                }
+            )
+        }
 
         // Overlay System Warning Card
         val warningIconColor = if (isOverlayWarningDisabled) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.onSurfaceVariant

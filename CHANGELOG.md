@@ -4,6 +4,48 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [7.1.0] - 2026-12-28
+
+### Added
+
+- **Live preview**: the real island is drawn inside the app on the Studio and Notch & Layout tabs. It follows the sliders as they move and works before any permission is granted.
+- **Nearby devices permission card** (Android 12+), needed to show the names of connected Bluetooth devices.
+- **Open app** button on live activity and navigation cards.
+- Answer, decline and hang-up buttons for apps that post calls with Android's `CallStyle`.
+- Rendered UI tests for every island mode, split mode and all app screens, plus unit tests for geometry, selection, action matching and navigation parsing.
+
+### Fixed
+
+- **Touch handling**
+  - The touch area is computed from the same geometry that is drawn, so the pill reacts where it is visible, including in split mode, near a screen edge and in landscape.
+  - Devices without touch-region support no longer get a window larger than the island.
+  - An interrupted swipe no longer leaves the island stuck off centre.
+- **Split mode**: the other notifications are shown below the expanded card instead of on top of its content.
+- **Notifications**
+  - Android 11: notifications failed to reach the island because of a call that only exists on Android 12.
+  - A notification removed by its app or by the user is removed from the island even if Smart Island had hidden it from the shade.
+  - Calls always keep their system notification.
+  - Swiping away an ongoing notification no longer brings it back at the next progress update.
+  - Notification sounds are no longer played twice, and Do Not Disturb and "alert once" are respected.
+  - Updates of the same notification are applied in order.
+  - The selected card stays selected when another notification disappears, and new notifications no longer interrupt a reply.
+- **Service recovery**: the notification listener is asked to rebind first and is only restarted when that does not help.
+- **Battery**: an unknown battery level no longer raises a low-battery alert.
+- **Navigation**: a distance is shown only when the navigation app reports one.
+- **Live activities**: a progress bar is shown only when the app reports progress.
+- **Launcher**: recent apps are refreshed every time the launcher opens, off the main thread.
+- Links and system settings that are missing on a device show a message instead of crashing the app.
+- Double percent signs in the opacity labels and the network setting.
+
+### Changed
+
+- Consistent action buttons on all cards and a redesigned navigation card.
+- Neutral switch, dialog and navigation bar colours, and tighter text spacing.
+- Preset cards have equal heights, and template buttons, profile badges and value chips are no longer cut off or wrapped.
+- The open tab, detail screen and scroll position survive rotation and navigation.
+- The gesture guide and README describe what the gestures really do.
+- Updated application version to `7.1.0` (`versionCode 10`).
+
 ## [6.0.0] - 2026-08-29
 
 ### Added

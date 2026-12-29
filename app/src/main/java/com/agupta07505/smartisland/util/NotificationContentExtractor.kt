@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.util
 
+import android.app.PendingIntent
 import android.app.Notification
 import android.app.Person
 import android.content.Context
@@ -697,6 +698,26 @@ object NotificationContentExtractor {
                         remoteInputKey = remoteInput?.resultKey ?: "key_text_reply"
                     )
                 )
+            }
+        }
+
+        // 6. CallStyle (Android 12+) keeps its buttons in the extras instead of the action list
+        runCatching {
+            val callButtons = listOf(
+                Triple("android.answerIntent", "Answer", ActionMatcher.ANSWER),
+                Triple("android.declineIntent", "Decline", ActionMatcher.DECLINE),
+                Triple("android.hangUpIntent", "Hang up", ActionMatcher.DECLINE)
+            )
+            for ((extra, title, keywords) in callButtons) {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notification.extras.getParcelable(extra, PendingIntent::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    notification.extras.getParcelable<PendingIntent>(extra)
+                } ?: continue
+                if (ActionMatcher.find(actionsList, keywords) == null) {
+                    actionsList.add(IslandNotificationAction(title = title, pendingIntent = intent))
+                }
             }
         }
 

@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import com.agupta07505.smartisland.util.ActionMatcher
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.Context
@@ -19,16 +20,12 @@ import com.agupta07505.smartisland.util.runCatchingLogged
 
 fun IslandNotification?.sendFirstAction(context: Context, vararg keywords: String) {
     if (this == null) return
-    val action = this.actionIntents.firstOrNull { act ->
-        keywords.any { keyword -> act.title.contains(keyword, ignoreCase = true) }
-    } ?: return
+    val action = ActionMatcher.find(this.actionIntents, keywords.toList()) ?: return
     if (action.pendingIntent != null) {
         triggerAction(context, this.packageName, action.pendingIntent, action.title, this.contentIntent)
         val notificationRepository = SmartIslandRepositories.notificationRepository(context)
         notificationRepository.resetTimer()
-        val isAnswerAction = keywords.any {
-            it.contains("answer", ignoreCase = true) || it.contains("accept", ignoreCase = true)
-        }
+        val isAnswerAction = ActionMatcher.find(listOf(action), ActionMatcher.ANSWER) != null
         if (this.mode == IslandMode.Music) {
             // prune stale music keys immediately
             notificationRepository.notifications.value
@@ -38,6 +35,19 @@ fun IslandNotification?.sendFirstAction(context: Context, vararg keywords: Strin
             notificationRepository.removeNotification(this.key)
             notificationRepository.sendCommand(SmartIslandCommand.CancelNotification(this.key))
         }
+    }
+}
+
+/**
+ * Answers or declines a call. If the dialer labels its buttons in a way we do not know, its own call
+ * screen is opened so the user is never left with a dead button.
+ */
+internal fun IslandNotification?.sendCallAction(context: Context, keywords: List<String>) {
+    if (this == null) return
+    if (ActionMatcher.find(actionIntents, keywords) != null) {
+        sendFirstAction(context, *keywords.toTypedArray())
+    } else {
+        contentIntent?.let { sendIntentWithOptions(context, it) }
     }
 }
 

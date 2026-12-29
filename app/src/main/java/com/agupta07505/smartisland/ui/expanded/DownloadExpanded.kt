@@ -7,7 +7,9 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
-import android.widget.Toast
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +52,6 @@ import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.ui.triggerHapticVibration
 import com.agupta07505.smartisland.util.formatNotificationTime
 
@@ -79,7 +78,7 @@ fun DownloadExpanded(
         } else if (notification.progressMax > 0) {
             (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0f, 1f)
         } else {
-            0.45f
+            null // Unknown size: show an indeterminate bar instead of a made-up percentage.
         }
     }
 
@@ -87,7 +86,7 @@ fun DownloadExpanded(
         if (isDone) {
             "100%"
         } else if (notification.progressMax > 0) {
-            "${(progressFraction * 100).toInt()}%"
+            "${((progressFraction ?: 0f) * 100).toInt()}%"
         } else {
             ""
         }
@@ -260,19 +259,25 @@ fun DownloadExpanded(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(Color(0x33FFFFFF))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progressFraction)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(accentColor)
+            val barModifier = Modifier
+                .weight(1f)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+            if (progressFraction != null) {
+                Box(modifier = barModifier.background(Color(0x33FFFFFF))) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progressFraction)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(accentColor)
+                    )
+                }
+            } else {
+                LinearProgressIndicator(
+                    modifier = barModifier,
+                    color = accentColor,
+                    trackColor = Color(0x33FFFFFF)
                 )
             }
 
@@ -295,45 +300,24 @@ fun DownloadExpanded(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (isDone) {
-                        // Prominent Dismiss Button
-                        Box(
-                            modifier = Modifier
-                                .height(28.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color.White.copy(alpha = 0.18f))
-                                .bounceClick {
-                                    triggerHapticVibration(context)
-                                    val repo = SmartIslandRepositories.notificationRepository(context)
-                                    repo.removeNotification(notification.key)
-                                    repo.sendCommand(SmartIslandCommand.CancelNotification(notification.key))
-                                    onCollapse()
-                                }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.expanded_action_dismiss),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.expanded_action_dismiss),
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                        IslandActionChip(
+                            text = stringResource(R.string.expanded_action_dismiss),
+                            icon = Icons.Rounded.Close,
+                            containerColor = Color.White.copy(alpha = 0.18f),
+                            contentColor = Color.White,
+                            onClick = {
+                                triggerHapticVibration(context)
+                                val repo = SmartIslandRepositories.notificationRepository(context)
+                                repo.removeNotification(notification.key)
+                                repo.sendCommand(SmartIslandCommand.CancelNotification(notification.key))
+                                onCollapse()
                             }
-                        }
+                        )
 
                         // Open Action (if contentIntent is available and no explicit open action exists)
                         val hasOpenAction = notification.actionIntents.any {
@@ -342,25 +326,13 @@ fun DownloadExpanded(
                             it.title.equals("打开", ignoreCase = true)
                         }
                         if (!hasOpenAction && notification.contentIntent != null) {
-                            Box(
-                                modifier = Modifier
-                                    .height(28.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(Color(0xFFE2E8F0))
-                                    .bounceClick {
-                                        triggerHapticVibration(context)
-                                        onOpenNotification()
-                                    }
-                                    .padding(horizontal = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.expanded_action_open),
-                                    color = Color(0xFF1F2937),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            IslandActionChip(
+                                text = stringResource(R.string.expanded_action_open),
+                                onClick = {
+                                    triggerHapticVibration(context)
+                                    onOpenNotification()
+                                }
+                            )
                         }
                     }
 
@@ -375,57 +347,20 @@ fun DownloadExpanded(
                     }
 
                     relevantActions.forEach { action ->
-                        Box(
-                            modifier = Modifier
-                                .height(28.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFE2E8F0))
-                            .bounceClick {
-                                if (action.pendingIntent != null) {
-                                    triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
-                                } else {
-                                    Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
-                                }
-                                val repo = SmartIslandRepositories.notificationRepository(context)
-                                repo.removeNotification(notification.key)
-                                repo.sendCommand(SmartIslandCommand.CancelNotification(notification.key))
-                                onCollapse()
-                            }
-                            .padding(horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
+                        IslandActionChip(
                             text = action.title,
-                            color = Color(0xFF1F2937),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium
+                            onClick = { performOngoingAction(context, notification, action, onCollapse) }
                         )
                     }
                 }
-            }
 
-            // Arrow to open target app (matching NotificationExpanded & LiveActivityExpanded)
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.15f))
-                    .bounceClick {
-                        triggerHapticVibration(context)
-                        onOpenNotification()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Open App",
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp)
-                )
+                IslandOpenAppButton(onClick = {
+                    triggerHapticVibration(context)
+                    onOpenNotification()
+                })
             }
         }
     }
-}
 }
 
 @Composable

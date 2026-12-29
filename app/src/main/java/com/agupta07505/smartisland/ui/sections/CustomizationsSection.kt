@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.material.icons.rounded.Timer
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.Call
@@ -872,7 +872,7 @@ fun CustomizationsSection(
                 FeatureColorRow(
                     title = stringResource(R.string.color_stopwatch_laps),
                     subtitle = stringResource(R.string.color_stopwatch_laps_desc),
-                    icon = Icons.Rounded.AvTimer,
+                    icon = Icons.Rounded.Timer,
                     selectedColor = settings.stopwatchColor,
                     onColorSelected = { scope.launch { repository.setStopwatchColor(it) } },
                     onCustomClicked = {

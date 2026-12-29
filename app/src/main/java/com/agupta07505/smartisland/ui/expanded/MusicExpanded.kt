@@ -287,9 +287,6 @@ fun MusicExpanded(
         localIsLiked = newLike
         if (controller != null) {
             runCatchingLogged("MusicExpanded", "Failed to toggleLike / setRating") {
-                controller.transportControls.setRating(
-                    android.media.Rating.newHeartRating(newLike)
-                )
                 val customActions = controller.playbackState?.customActions.orEmpty()
                 val likeAction = customActions.firstOrNull { action ->
                     val actionName = action.action.lowercase()
@@ -299,6 +296,9 @@ fun MusicExpanded(
                 }
                 if (likeAction != null) {
                     controller.transportControls.sendCustomAction(likeAction.action, null)
+                } else {
+                    // Doing both would toggle twice in players that support both.
+                    controller.transportControls.setRating(android.media.Rating.newHeartRating(newLike))
                 }
             }
         }
@@ -548,7 +548,7 @@ fun MusicExpanded(
             ) {
                 Icon(
                     imageVector = if (localIsLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = "Like",
+                    contentDescription = stringResource(R.string.island_music_like),
                     tint = if (localIsLiked) Color(0xFFFF4B72) else Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -571,7 +571,7 @@ fun MusicExpanded(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.SkipPrevious, contentDescription = null, tint = Color.White)
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.island_music_previous), tint = Color.White)
             }
             Spacer(Modifier.width(16.dp))
             
@@ -592,14 +592,14 @@ fun MusicExpanded(
                                 }
                             }
                         } else {
-                            notification.sendFirstAction(context, "play", "pause", "resume")
+                            notification.sendFirstAction(context, *(if (targetState) arrayOf("play", "resume") else arrayOf("pause", "stop")), "play", "pause")
                         }
                     },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (localIsPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = null,
+                    contentDescription = stringResource(if (localIsPlaying) R.string.island_music_pause else R.string.island_music_play),
                     tint = Color.White,
                     modifier = Modifier.size(38.dp)
                 )
@@ -622,7 +622,7 @@ fun MusicExpanded(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = Color.White)
+                Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.island_music_next), tint = Color.White)
             }
             Spacer(Modifier.width(12.dp))
             
@@ -642,7 +642,7 @@ fun MusicExpanded(
                 }
                 Icon(
                     imageVector = if (repeatMode == 1) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    contentDescription = "Loop",
+                    contentDescription = stringResource(R.string.island_music_repeat),
                     tint = tintColor,
                     modifier = Modifier.size(24.dp)
                 )

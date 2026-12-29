@@ -73,7 +73,7 @@ fun IslandExpandedContent(
                 .onSizeChanged {
                     val measuredHeight = with(density) { it.height.toDp() }
                     if (measuredHeight > 0.dp) {
-                        val clamped = measuredHeight.coerceIn(80.dp, 180.dp)
+                        val clamped = measuredHeight.coerceIn(MIN_CARD_HEIGHT, MAX_CARD_HEIGHT)
                         onHeightMeasured(clamped)
                     }
                 }
@@ -99,7 +99,7 @@ fun IslandExpandedContent(
 
     // Sync external selectedIndex updates ONLY when not currently user-scrolling,
     // preventing gesture interrupts mid-swipe that cause half-page frozen states.
-    LaunchedEffect(selectedIndex) {
+    LaunchedEffect(selectedIndex, activeKeys) {
         if (selectedIndex in notifications.indices &&
             !pagerState.isScrollInProgress &&
             pagerState.currentPage != selectedIndex
@@ -136,26 +136,12 @@ fun IslandExpandedContent(
         val offsetFraction = pagerState.currentPageOffsetFraction
         val currentNotification = notifications.getOrNull(currentPage)
 
-        fun clampHeightForMode(notif: IslandNotification?, height: Dp): Dp {
-            return when (notif?.mode) {
-                IslandMode.Battery, IslandMode.IncomingCall -> height.coerceIn(72.dp, 125.dp)
-                IslandMode.Notification -> height.coerceIn(95.dp, 380.dp)
-                IslandMode.Music -> height.coerceIn(115.dp, 380.dp)
-                IslandMode.LiveActivity -> height.coerceIn(140.dp, 205.dp)
-                IslandMode.Navigation -> height.coerceIn(135.dp, 195.dp)
-                IslandMode.DownloadUpload -> height.coerceIn(120.dp, 240.dp)
-                IslandMode.Hotspot -> height.coerceIn(120.dp, 195.dp)
-                IslandMode.Bluetooth -> height.coerceIn(72.dp, 130.dp)
-                IslandMode.Flashlight -> height.coerceIn(72.dp, 130.dp)
-                IslandMode.ScreenRecording -> height.coerceIn(72.dp, 130.dp)
-                IslandMode.Timer -> height.coerceIn(72.dp, 130.dp)
-                IslandMode.Stopwatch -> height.coerceIn(72.dp, 130.dp)
-                else -> height.coerceIn(80.dp, 160.dp)
-            }
-        }
+        // Cards are measured, so only absurd values are limited. Tighter per-mode limits cut
+        // content off, most visibly with a large system font.
+        fun clampHeight(height: Dp): Dp = height.coerceIn(MIN_CARD_HEIGHT, MAX_CARD_HEIGHT)
 
         val currentPageHeightRaw = currentNotification?.let { pageHeights[it.key] }
-        val currentPageHeight = currentPageHeightRaw?.let { clampHeightForMode(currentNotification, it) }
+        val currentPageHeight = currentPageHeightRaw?.let { clampHeight(it) }
             ?: com.agupta07505.smartisland.ui.defaultEstimatedHeightForMode(currentNotification?.mode)
 
         val targetHeight = run {
@@ -168,10 +154,10 @@ fun IslandExpandedContent(
             }
             val nextNotification = notifications.getOrNull(nextPage)
             val nextHeightRaw = nextNotification?.let { pageHeights[it.key] }
-            val nextHeight = (nextHeightRaw?.let { clampHeightForMode(nextNotification, it) }
+            val nextHeight = (nextHeightRaw?.let { clampHeight(it) }
                 ?: com.agupta07505.smartisland.ui.defaultEstimatedHeightForMode(nextNotification?.mode))
             val fraction = kotlin.math.abs(offsetFraction)
-            (currentPageHeight + (nextHeight - currentPageHeight) * fraction).coerceIn(72.dp, 380.dp)
+            (currentPageHeight + (nextHeight - currentPageHeight) * fraction).coerceIn(MIN_CARD_HEIGHT, MAX_CARD_HEIGHT)
         }
 
         LaunchedEffect(targetHeight) {
@@ -185,6 +171,7 @@ fun IslandExpandedContent(
         ) {
             HorizontalPager(
                 state = pagerState,
+                key = { page -> notifications.getOrNull(page)?.key ?: page },
                 modifier = Modifier
                     .fillMaxWidth()
                     // unbounded = true: pages measure at natural height even when parent Box has explicit height
@@ -308,6 +295,9 @@ fun IslandExpandedContent(
         }
     }
 }
+
+private val MIN_CARD_HEIGHT = 72.dp
+private val MAX_CARD_HEIGHT = 440.dp
 
 @Composable
 private fun EmptyExpanded(

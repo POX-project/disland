@@ -40,10 +40,11 @@ import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.ui.IslandGeometry
 import com.agupta07505.smartisland.ui.IslandViewModel
 import com.agupta07505.smartisland.ui.OverlayIsland
+import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.ui.expanded.sendIntentWithOptions
-import com.agupta07505.smartisland.util.CameraCutoutDetector
 import com.agupta07505.smartisland.util.runCatchingLogged
 import com.agupta07505.smartisland.util.runSuspendCatchingLogged
 import dagger.hilt.android.AndroidEntryPoint
@@ -77,6 +78,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private var isWindowExpanded: Boolean = false
     private var collapseJob: kotlinx.coroutines.Job? = null
     private var lastParams: WindowManager.LayoutParams? = null
+    private var lastBlurRadius = 0
 
     private val torchCallback = object : android.hardware.camera2.CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
@@ -313,7 +315,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Notifications-state collector failed") {
-                viewModel.notifications.collectLatest {
+                viewModel.visibleNotifications.collectLatest {
                     if (destroyed || !viewModel.settings.value.enabled) {
                         return@collectLatest
                     }
@@ -476,14 +478,16 @@ class SmartIslandOverlayService : AccessibilityService() {
                 isFocusableInTouchMode = true
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                 setContent {
-                    OverlayIsland(
-                        viewModel = this@SmartIslandOverlayService.viewModel,
-                        statusBarHeight = statusBarHeight,
-                        onOpenNotification = { notification -> openNotification(notification) },
-                        onLaunchApp = { packageName -> launchApp(packageName) },
-                        onOpenFloatingWindow = { openCurrentNotificationInFloatingWindow() },
-                        isFullWidth = isTouchableRegionSupported
-                    )
+                    // The island is always a dark surface, whatever the app theme is.
+                    SmartIslandTheme(darkTheme = true) {
+                        OverlayIsland(
+                            viewModel = this@SmartIslandOverlayService.viewModel,
+                            statusBarHeight = statusBarHeight,
+                            onOpenNotification = { notification -> openNotification(notification) },
+                            onLaunchApp = { packageName -> launchApp(packageName) },
+                            onOpenFloatingWindow = { openCurrentNotificationInFloatingWindow() }
+                        )
+                    }
                 }
 
                 setupTouchableRegion(this)
@@ -516,114 +520,54 @@ class SmartIslandOverlayService : AccessibilityService() {
             }
             
             // InternalInsetsInfo touchable insets options
-            val TOUCHABLE_INSETS_FRAME = 0
             val TOUCHABLE_INSETS_REGION = 3
             
             // Create a dynamic proxy implementation of OnComputeInternalInsetsListener
             val proxyListener = java.lang.reflect.Proxy.newProxyInstance(
                 classLoader,
                 arrayOf(listenerClass)
-            ) { _, method, args ->
-                if (method.name == "onComputeInternalInsets" && args != null && args.isNotEmpty()) {
-                    val insets = args[0]
-                    val isExpanded = viewModel.expanded.value
-                    val isGone = view.visibility == android.view.View.GONE
-                    if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "onComputeInternalInsets callback: isExpanded=$isExpanded isGone=$isGone")
-                    if (isGone) {
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-                        val region = touchableRegionField.get(insets) as android.graphics.Region
-                        region.setEmpty()
-                    } else if (isExpanded) {
-                        // NON-BLOCKING EXPANDED OVERLAY:
-                        // Only intercept touches within the expanded island card bounds.
-                        // Touches outside (rest of screen, active apps, keyboard) pass straight through!
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-
-                        val density = resources.displayMetrics.density
-                        val screenWidth = resources.displayMetrics.widthPixels
-                        val settingsVal = viewModel.settings.value
-                        val cardWidthPx = screenWidth - (settingsVal.expandedScreenMargin * 2f * density)
-                        val edgeMarginPx = settingsVal.expandedScreenMargin * density
-                        val touchPaddingPx = 6f * density
-                        val left = (edgeMarginPx - touchPaddingPx).toInt().coerceAtLeast(0)
-                        val top = (settingsVal.expandedTopMargin * density).toInt().coerceAtLeast(0)
-                        val right = (edgeMarginPx + cardWidthPx + touchPaddingPx).toInt().coerceAtMost(screenWidth)
-                        val heightDp = viewModel.expandedHeightDp.value
-                        val cardBottomPx = top + (heightDp + 36f) * density
-                        val bottom = cardBottomPx.toInt()
-
-                        if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "onComputeInternalInsets: expanded non-blocking region set to ($left, $top, $right, $bottom)")
-                        val region = touchableRegionField.get(insets) as android.graphics.Region
-                        region.set(left, top, right, bottom)
-                    } else {
-                        // PILL-ONLY TOUCHABLE REGION:
-                        // Restrict touch interception to ONLY the pill bounds + padding.
-                        // The region is local to this already-offset window. Touches outside
-                        // the visible collapsed group pass through to the system.
-                        setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
-                        
-                        val density = resources.displayMetrics.density
-                        val screenWidth = resources.displayMetrics.widthPixels
-                        val settingsVal = viewModel.settings.value
-                        val notificationsCount = viewModel.notifications.value.size
-                        val isSplitMode = settingsVal.splitIslandEnabled && notificationsCount >= 2
-
-                        val mainWidthPx = settingsVal.width * density
-                        val groupWidthPx = (
-                            settingsVal.width + if (isSplitMode) 8f + settingsVal.height else 0f
-                        ) * density
-                        val edgePaddingPx = 8f * density
-                        val touchPaddingPx = 6f * density
-                        val pillHeightPx = (settingsVal.height + 16f) * density
-
-                        val desiredMainLeftPx = if (isSplitMode) {
-                            screenWidth / 2f + settingsVal.xOffset * density - groupWidthPx / 2f
-                        } else {
-                            screenWidth / 2f + settingsVal.xOffset * density - mainWidthPx / 2f
+            ) { proxy, method, args ->
+                when (method.name) {
+                    "onComputeInternalInsets" -> {
+                        val insets = args?.firstOrNull()
+                        if (insets != null) {
+                            setTouchableInsetsMethod.invoke(insets, TOUCHABLE_INSETS_REGION)
+                            val region = touchableRegionField.get(insets) as android.graphics.Region
+                            applyTouchableRegion(view, region)
                         }
-                        val maxMainLeftPx = (screenWidth - groupWidthPx - edgePaddingPx)
-                            .coerceAtLeast(edgePaddingPx)
-                        val mainLeftPx = if (settingsVal.pinchNotchEnabled) {
-                            desiredMainLeftPx
-                        } else {
-                            desiredMainLeftPx.coerceIn(edgePaddingPx, maxMainLeftPx)
-                        }
-                        val pillTopPx = (settingsVal.yOffset * density).coerceAtLeast(0f)
-                        val left = (mainLeftPx - touchPaddingPx).toInt().coerceAtLeast(0)
-                        val top = (pillTopPx - touchPaddingPx).toInt().coerceAtLeast(0)
-                        val right = (mainLeftPx + groupWidthPx + touchPaddingPx).toInt().coerceAtMost(screenWidth)
-                        val bottom = (pillTopPx + pillHeightPx + touchPaddingPx).toInt()
-                        
-                        if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "onComputeInternalInsets: region set to ($left, $top, $right, $bottom), isSplitMode=$isSplitMode")
-                        val region = touchableRegionField.get(insets) as android.graphics.Region
-                        region.set(left, top, right, bottom)
+                        null
                     }
+                    // ViewTreeObserver compares listeners when removing them; a null result here
+                    // would throw while unboxing.
+                    "equals" -> proxy === args?.firstOrNull()
+                    "hashCode" -> System.identityHashCode(proxy)
+                    "toString" -> "SmartIslandTouchableRegionListener"
+                    else -> null
                 }
-                null
             }
-            
+
             registeredProxyListener = proxyListener
             val registerListener = {
-                val observer = view.viewTreeObserver
-                if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "registerListener lambda: viewTreeObserver=$observer, isAlive=${observer.isAlive}")
-                if (observer.isAlive) {
-                    registeredViewTreeObserver = observer
-                    val addListenerMethod = observer.javaClass.getMethod(
-                        "addOnComputeInternalInsetsListener",
-                        listenerClass
-                    )
-                    addListenerMethod.invoke(observer, proxyListener)
-                    isTouchableRegionSupported = true
-                    if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "OnComputeInternalInsetsListener successfully registered on live ViewTreeObserver")
-                    if (::viewModel.isInitialized) {
-                        viewModel.isFullWidth.value = true
-                        if (!isWindowExpanded) {
-                            updateWindowLayoutParams(false, viewModel.settings.value)
-                        }
+                // Runs from a View callback, so a reflection failure must not escape and
+                // take the accessibility service down with it.
+                val registered = runCatchingLogged(TAG, "Failed to register touchable region listener") {
+                    val observer = view.viewTreeObserver
+                    if (observer.isAlive) {
+                        observer.javaClass
+                            .getMethod("addOnComputeInternalInsetsListener", listenerClass)
+                            .invoke(observer, proxyListener)
+                        registeredViewTreeObserver = observer
+                        true
+                    } else {
+                        false
                     }
+                } == true
+                isTouchableRegionSupported = registered
+                if (::viewModel.isInitialized) {
+                    updateWindowLayoutParams(isWindowExpanded, viewModel.settings.value)
                 }
             }
-            
+
             // ViewTreeObserver changes when the view is attached to a window.
             // We must register the listener on the live ViewTreeObserver of the attached window.
             if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.d(TAG, "setupTouchableRegion: isAttachedToWindow=${view.isAttachedToWindow}")
@@ -643,9 +587,47 @@ class SmartIslandOverlayService : AccessibilityService() {
             }
         } ?: run {
             isTouchableRegionSupported = false
+            viewModel.isFullWidth.value = false
             if (com.agupta07505.smartisland.BuildConfig.DEBUG) android.util.Log.w(TAG, "Touchable region reflection unsupported or blocked, falling back to physical bounds")
         }
     }
+
+    /** Limits touch interception to the visible island; everything else reaches the app below. */
+    private fun applyTouchableRegion(view: ComposeView, region: android.graphics.Region) {
+        if (view.visibility == android.view.View.GONE || !::viewModel.isInitialized) {
+            region.setEmpty()
+            return
+        }
+        val density = resources.displayMetrics.density
+        val screenWidth = resources.displayMetrics.widthPixels / density
+        // The island is centred in the window, which can be wider than the app area in landscape.
+        val windowWidthPx = view.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val centerPx = windowWidthPx / 2f
+        val settings = viewModel.settings.value
+        val touch = IslandGeometry.TOUCH_PADDING
+
+        if (viewModel.expanded.value) {
+            val halfWidth = IslandGeometry.expandedWidth(settings, screenWidth) / 2f + touch
+            region.set(
+                (centerPx - halfWidth * density).toInt().coerceAtLeast(0),
+                (settings.expandedTopMargin * density).toInt().coerceAtLeast(0),
+                (centerPx + halfWidth * density).toInt().coerceAtMost(windowWidthPx),
+                (IslandGeometry.expandedBottom(settings, viewModel.expandedHeightDp.value, hasCompanion(settings)) * density).toInt()
+            )
+        } else {
+            val pill = IslandGeometry.collapsed(settings, screenWidth, hasCompanion(settings))
+            region.set(
+                (centerPx + (pill.groupLeft - touch) * density).toInt().coerceAtLeast(0),
+                ((pill.top - touch) * density).toInt().coerceAtLeast(0),
+                (centerPx + (pill.groupRight + touch) * density).toInt().coerceAtMost(windowWidthPx),
+                ((pill.top + pill.height + touch) * density).toInt()
+            )
+        }
+    }
+
+    private fun hasCompanion(settings: SmartIslandSettings): Boolean =
+        ::viewModel.isInitialized &&
+            IslandGeometry.hasCompanion(settings, viewModel.visibleNotifications.value.size)
 
     private fun unregisterTouchableRegion() {
         val observer = registeredViewTreeObserver ?: islandView?.viewTreeObserver
@@ -668,9 +650,6 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun updateWindowLayoutParams(expanded: Boolean, settings: SmartIslandSettings) {
         if (destroyed || !::windowManager.isInitialized || !::viewModel.isInitialized) return
         val view = islandView ?: return
-        val density = resources.displayMetrics.density
-        val screenWidthPx = resources.displayMetrics.widthPixels.toFloat()
-        
         val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         val isLocked = keyguardManager?.isKeyguardLocked == true
         isLockScreenActive = isLocked
@@ -684,30 +663,11 @@ class SmartIslandOverlayService : AccessibilityService() {
             view.visibility = targetVisibility
         }
 
-        val isSplitMode = viewModel.notifications.value.size >= 2
-        val mainWidthPx = settings.width * density
-        val circleSizePx = settings.height * density
-        val compactGapPx = 8f * density
-        val edgePaddingPx = 8f * density
-        val groupWidthPx = mainWidthPx + if (isSplitMode) compactGapPx + circleSizePx else 0f
-        
-        val desiredMainLeftPx = screenWidthPx / 2f + settings.xOffset * density - mainWidthPx / 2f
-        val maxMainLeftPx = (screenWidthPx - groupWidthPx - edgePaddingPx).coerceAtLeast(edgePaddingPx)
-        val mainLeftPx = desiredMainLeftPx.coerceIn(edgePaddingPx, maxMainLeftPx)
-        val groupCenterPx = mainLeftPx + groupWidthPx / 2f
-        val windowXPx = (groupCenterPx - screenWidthPx / 2f).toInt()
-
-        val isNotchActive = settings.pinchNotchEnabled || CameraCutoutDetector.hasHardwareNotch(this)
-        val h = if (expanded || isTouchableRegionSupported) {
-            WindowManager.LayoutParams.MATCH_PARENT
-        } else {
-            ((settings.height + 16f) * density).toInt()
-        }
-        val w = if (expanded || isTouchableRegionSupported) {
-            WindowManager.LayoutParams.MATCH_PARENT
-        } else {
-            (groupWidthPx + 32f * density).toInt()
-        }
+        val bounds = windowBounds(expanded, settings)
+        // The view only applies the pill offsets itself when its window covers the screen.
+        viewModel.isFullWidth.value = expanded || isTouchableRegionSupported
+        val w = bounds.width
+        val h = bounds.height
         val isInput = viewModel.isInputActive.value && expanded
         val focusFlags = if (isInput) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         val blurFlags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.backgroundBlur > 0f && expanded) {
@@ -720,8 +680,9 @@ class SmartIslandOverlayService : AccessibilityService() {
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
             blurFlags
 
-        val currentX = if (expanded || isTouchableRegionSupported) 0 else windowXPx
-        val currentY = if (expanded || isTouchableRegionSupported || isNotchActive) 0 else settings.yOffset.dpToPx()
+        val currentX = bounds.x
+        val currentY = bounds.y
+        val currentBlurRadius = if (blurFlags != 0) settings.backgroundBlur.dpToPx() else 0
         val currentSoftInputMode = if (isInput) {
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
@@ -736,7 +697,8 @@ class SmartIslandOverlayService : AccessibilityService() {
             lp.flags == currentFlags &&
             lp.x == currentX &&
             lp.y == currentY &&
-            lp.softInputMode == currentSoftInputMode
+            lp.softInputMode == currentSoftInputMode &&
+            lastBlurRadius == currentBlurRadius
         ) {
             return
         }
@@ -757,11 +719,12 @@ class SmartIslandOverlayService : AccessibilityService() {
             } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.backgroundBlur > 0f && expanded) {
-                blurBehindRadius = settings.backgroundBlur.dpToPx()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && currentBlurRadius > 0) {
+                blurBehindRadius = currentBlurRadius
             }
         }
         lastParams = params
+        lastBlurRadius = currentBlurRadius
         runCatchingLogged(TAG, "Failed to update view layout") { 
             windowManager.updateViewLayout(view, params) 
         }
@@ -785,33 +748,29 @@ class SmartIslandOverlayService : AccessibilityService() {
         }
     }
 
+    private class WindowBounds(val x: Int, val y: Int, val width: Int, val height: Int)
+
+    private fun windowBounds(expanded: Boolean, settings: SmartIslandSettings): WindowBounds {
+        val matchParent = WindowManager.LayoutParams.MATCH_PARENT
+        if (isTouchableRegionSupported) return WindowBounds(0, 0, matchParent, matchParent)
+        // Without a touchable region the window itself blocks touches, so it must never be
+        // larger than what the island needs.
+        if (expanded) {
+            val height = IslandGeometry.expandedBottom(settings, viewModel.expandedHeightDp.value, hasCompanion(settings))
+            return WindowBounds(0, 0, matchParent, height.dpToPx())
+        }
+        val screenWidth = resources.displayMetrics.widthPixels / resources.displayMetrics.density
+        val pill = IslandGeometry.collapsed(settings, screenWidth, hasCompanion(settings))
+        return WindowBounds(
+            x = pill.groupCenter.dpToPx(),
+            y = pill.top.dpToPx(),
+            width = (pill.groupWidth + IslandGeometry.FALLBACK_WINDOW_PADDING * 2f).dpToPx(),
+            height = (pill.height + IslandGeometry.FALLBACK_WINDOW_PADDING).dpToPx()
+        )
+    }
+
     private fun collapsedParams(settings: SmartIslandSettings): WindowManager.LayoutParams {
-        val density = resources.displayMetrics.density
-        val screenWidthPx = resources.displayMetrics.widthPixels.toFloat()
-        val isSplitMode = if (::viewModel.isInitialized) viewModel.notifications.value.size >= 2 else false
-        val mainWidthPx = settings.width * density
-        val circleSizePx = settings.height * density
-        val compactGapPx = 8f * density
-        val edgePaddingPx = 8f * density
-        val groupWidthPx = mainWidthPx + if (isSplitMode) compactGapPx + circleSizePx else 0f
-        
-        val desiredMainLeftPx = screenWidthPx / 2f + settings.xOffset * density - mainWidthPx / 2f
-        val maxMainLeftPx = (screenWidthPx - groupWidthPx - edgePaddingPx).coerceAtLeast(edgePaddingPx)
-        val mainLeftPx = desiredMainLeftPx.coerceIn(edgePaddingPx, maxMainLeftPx)
-        val groupCenterPx = mainLeftPx + groupWidthPx / 2f
-        val windowXPx = (groupCenterPx - screenWidthPx / 2f).toInt()
-        
-        val isNotchActive = settings.pinchNotchEnabled || CameraCutoutDetector.hasHardwareNotch(this)
-        val w = if (isTouchableRegionSupported) {
-            WindowManager.LayoutParams.MATCH_PARENT
-        } else {
-            (groupWidthPx + 32f * density).toInt()
-        }
-        val h = if (isTouchableRegionSupported) {
-            WindowManager.LayoutParams.MATCH_PARENT
-        } else {
-            ((settings.height + 16f) * density).toInt()
-        }
+        val bounds = windowBounds(expanded = false, settings = settings)
         val currentFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
@@ -819,15 +778,15 @@ class SmartIslandOverlayService : AccessibilityService() {
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
         return WindowManager.LayoutParams(
-            w,
-            h,
+            bounds.width,
+            bounds.height,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             currentFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            x = if (isTouchableRegionSupported) 0 else windowXPx
-            y = if (isTouchableRegionSupported || isNotchActive) 0 else settings.yOffset.dpToPx()
+            x = bounds.x
+            y = bounds.y
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -835,6 +794,7 @@ class SmartIslandOverlayService : AccessibilityService() {
             }
         }.also {
             lastParams = it
+            lastBlurRadius = 0
         }
     }
 
@@ -892,7 +852,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
                         } else {
-                            Toast.makeText(this, "Opening ${notification.appName} (Demo)", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.island_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -904,7 +864,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun launchApp(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.island_app_unavailable), Toast.LENGTH_SHORT).show()
             return
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -915,7 +875,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     }
 
     private fun openCurrentNotificationInFloatingWindow() {
-        val list = viewModel.notifications.value
+        val list = viewModel.visibleNotifications.value
         val index = viewModel.selectedIndex.value
         if (list.isNotEmpty() && index in list.indices) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
@@ -958,7 +918,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                         startActivity(launchIntent, bundle)
                     } else {
-                        Toast.makeText(this, "Opening ${notification.appName} in floating window (Demo)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.island_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                     }
                 }
             }

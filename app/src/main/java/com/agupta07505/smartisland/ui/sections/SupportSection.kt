@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.util.safeStartActivity
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -71,7 +72,7 @@ fun SupportSection() {
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
                         runCatchingLogged("SupportSection", "Failed to open Star on GitHub link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -85,7 +86,7 @@ fun SupportSection() {
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://telegram.me/SmartIslandApp"))
                         runCatchingLogged("SupportSection", "Failed to open Telegram Community link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -99,7 +100,7 @@ fun SupportSection() {
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/issues/new?template=feature_request.md"))
                         runCatchingLogged("SupportSection", "Failed to open Feature Request link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -113,7 +114,7 @@ fun SupportSection() {
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/issues/new?template=bug_report.md"))
                         runCatchingLogged("SupportSection", "Failed to open Bug Report link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -127,7 +128,7 @@ fun SupportSection() {
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/LICENSE"))
                         runCatchingLogged("SupportSection", "Failed to open License link") {
-                            context.startActivity(intent)
+                            context.safeStartActivity(intent)
                         } ?: Toast.makeText(context, "Cannot open link", Toast.LENGTH_SHORT).show()
                     }
                 )

@@ -7,7 +7,10 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
-import android.widget.Toast
+import com.agupta07505.smartisland.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,16 +18,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material3.Icon
@@ -45,9 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import com.agupta07505.smartisland.data.SmartIslandSettings
-import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.NavigationParser
 import com.agupta07505.smartisland.util.TurnDirection
 
@@ -62,27 +59,10 @@ fun NavigationExpanded(
     val context = LocalContext.current
     val navColor = Color(settings.navigationColor)
 
-    val navInfo = remember(notification) {
-        if (notification == null) {
-            Tuple3("In 300 m", "Turn left onto MG Road", "24 min remaining • 8.5 km", TurnDirection.LEFT)
-        } else {
-            val title = notification.title
-            val text = notification.text
-            val combined = "$title $text".lowercase()
-
-            val pattern = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(?:m|km|ft|mi|miles?|meters?)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
-            val matcher = pattern.matcher(combined)
-            val dist = if (matcher.find()) "In ${matcher.group(0)}" else "In 200 m"
-            val turnDir = NavigationParser.parseTurnDirection(combined)
-
-            val mainTitle = if (title.isNotBlank()) title else "Navigation"
-            val subText = if (text.isNotBlank()) text else "Turn-by-turn guidance"
-
-            Tuple3(dist, mainTitle, subText, turnDir)
-        }
+    val guidance = remember(notification?.title, notification?.text) {
+        NavigationParser.describe(notification?.title.orEmpty(), notification?.text.orEmpty())
     }
-
-    val (distanceText, maneuverTitle, subStatusText, turnDirection) = navInfo
+    val turnDirection = guidance.turnDirection
 
     val angle = when (turnDirection) {
         TurnDirection.LEFT -> -90f
@@ -106,130 +86,68 @@ fun NavigationExpanded(
             ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Top Section: App Icon + App Name & ETA Subtitle + Navigation Badge
+        // Maneuver first: this is read at a glance while driving
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val largeIcon = notification?.largeIcon
-            val icon = notification?.icon
-            val mainIcon = largeIcon ?: icon
-
-            if (mainIcon != null) {
-                Box(modifier = Modifier.size(42.dp)) {
-                    Image(
-                        bitmap = mainIcon.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(10.dp))
-                    )
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(navColor),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Navigation,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = notification?.appName ?: "Google Maps",
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 17.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = subStatusText,
-                    color = Color(0xFFD5DAE0),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 13.sp,
-                    lineHeight = 16.sp
-                )
-            }
-
-            // Distance / Maneuver Badge
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(navColor.copy(alpha = 0.18f))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = distanceText,
-                    color = navColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        // Maneuver Direction Card
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF1E293B))
-                .padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(navColor.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (turnDirection == TurnDirection.DESTINATION) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocationOn,
-                        contentDescription = null,
-                        tint = navColor,
-                        modifier = Modifier.size(28.dp)
+                Icon(
+                    imageVector = if (turnDirection == TurnDirection.DESTINATION) Icons.Rounded.LocationOn else Icons.Rounded.Navigation,
+                    contentDescription = null,
+                    tint = navColor,
+                    modifier = Modifier
+                        .size(30.dp)
+                        .rotate(angle)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                if (guidance.distance != null) {
+                    Text(
+                        text = guidance.distance,
+                        color = navColor,
+                        fontSize = 20.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Navigation,
-                        contentDescription = null,
-                        tint = navColor,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .rotate(angle)
+                }
+                Text(
+                    text = guidance.maneuver.ifBlank { notification?.appName ?: stringResource(R.string.island_navigation) },
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (guidance.status.isNotBlank()) {
+                    Text(
+                        text = guidance.status,
+                        color = Color(0xFFB7C0CA),
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = maneuverTitle,
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = distanceText,
-                    color = navColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+            notification?.icon?.let { appIcon ->
+                Image(
+                    bitmap = appIcon.asImageBitmap(),
+                    contentDescription = notification.appName,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
             }
         }
@@ -244,58 +162,20 @@ fun NavigationExpanded(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState())
                 ) {
-                    notification.actionIntents.take(2).forEach { action ->
-                        Box(
-                            modifier = Modifier
-                                .height(28.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFE2E8F0))
-                                .bounceClick {
-                                    if (action.pendingIntent != null) {
-                                        triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
-                                    } else {
-                                        Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
-                                    }
-                                    val repo = SmartIslandRepositories.notificationRepository(context)
-                                    repo.removeNotification(notification.key)
-                                    repo.sendCommand(com.agupta07505.smartisland.data.SmartIslandCommand.CancelNotification(notification.key))
-                                    onCollapse()
-                                }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = action.title,
-                                color = Color(0xFF1F2937),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                    notification.actionIntents.take(3).forEach { action ->
+                        IslandActionChip(
+                            text = action.title,
+                            onClick = { performOngoingAction(context, notification, action, onCollapse) }
+                        )
                     }
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
 
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF222222))
-                    .bounceClick { onOpenNotification() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Open App",
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            IslandOpenAppButton(onClick = onOpenNotification)
         }
     }
 }
-
-private data class Tuple3<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)

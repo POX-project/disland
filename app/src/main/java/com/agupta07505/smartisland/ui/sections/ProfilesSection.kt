@@ -206,6 +206,8 @@ fun ProfilesSection(
                             )
                             Text(
                                 text = stringResource(R.string.profiles_active_badge),
+                                maxLines = 1,
+                                softWrap = false,
                                 color = Color(0xFF0F9F6E),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -602,7 +604,8 @@ private fun ProfileItemCard(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (profile.isDefault) {
                                 Box(
@@ -613,6 +616,8 @@ private fun ProfileItemCard(
                                 ) {
                                     Text(
                                         text = "Preset",
+                                        maxLines = 1,
+                                        softWrap = false,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -632,6 +637,8 @@ private fun ProfileItemCard(
                         }
                     }
                 }
+
+                Spacer(Modifier.width(10.dp))
 
                 // Apply / Active Button
                 if (isActive) {
@@ -653,6 +660,8 @@ private fun ProfileItemCard(
                             )
                             Text(
                                 text = stringResource(R.string.profiles_active_badge),
+                                maxLines = 1,
+                                softWrap = false,
                                 color = Color(0xFF0F9F6E),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold

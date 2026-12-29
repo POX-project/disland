@@ -42,7 +42,8 @@ object LiveActivityParser {
     private val STATUS_STAGE_2 = listOf("preparing", "on the way", "heading", "en route", "picked up", "out for delivery", "driving", "dispatched")
     private val STATUS_STAGE_3 = listOf("arriving", "arrived", "reaching", "at location", "nearby", "delivered", "completed")
 
-    fun getBrandColor(packageName: String?): Long {
+    /** Null when the app has no known brand colour; callers then use the user's own colour. */
+    fun getBrandColor(packageName: String?): Long? {
         return when (packageName) {
             "com.application.zomato" -> 0xFFE23744L
             "in.swiggy.android" -> 0xFFFC8019L
@@ -53,7 +54,7 @@ object LiveActivityParser {
             "com.olacabs.customer" -> 0xFF84CC16L
             "com.dunzo.user" -> 0xFF00B259L
             "com.Dominos" -> 0xFF006491L
-            else -> 0xFF38BDF8L
+            else -> null
         }
     }
 

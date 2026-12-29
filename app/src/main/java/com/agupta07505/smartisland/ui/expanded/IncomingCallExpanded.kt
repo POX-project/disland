@@ -7,6 +7,14 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import com.agupta07505.smartisland.util.ActionMatcher
+import com.agupta07505.smartisland.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +27,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +56,7 @@ fun IncomingCallExpanded(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .heightIn(min = 64.dp, max = 110.dp)
+            .heightIn(min = 64.dp)
             .padding(
                 start = settings.expandedContentHorizontalPadding.dp,
                 top = settings.expandedContentVerticalPadding.dp,
@@ -63,14 +70,16 @@ fun IncomingCallExpanded(
         val isDialing = notification?.isCallDialing == true
         val isActive = notification?.isCallActive == true
 
+        CallerAvatar(notification = notification, accent = Color(settings.callColor))
+
         androidx.compose.foundation.layout.Column(
             modifier = Modifier.weight(1f)
         ) {
             val contactName = notification?.title?.takeIf { it.isNotBlank() }
             val statusText = when {
-                isRinging -> "Incoming call"
-                isDialing -> notification.text.takeIf { it.isNotBlank() && it != contactName } ?: "Calling..."
-                else -> "Active call"
+                isRinging -> stringResource(R.string.island_call_incoming)
+                isDialing -> notification.text.takeIf { it.isNotBlank() && it != contactName } ?: stringResource(R.string.island_call_calling)
+                else -> stringResource(R.string.island_call_active)
             }
             Text(
                 text = contactName ?: statusText,
@@ -100,9 +109,10 @@ fun IncomingCallExpanded(
 
         CircleActionButton(
             color = Color(0xFFE11D48),
-            icon = Icons.Rounded.Close,
-            onClick = { 
-                notification.sendFirstAction(context, "decline", "reject", "hang", "end", "cancel") 
+            icon = Icons.Rounded.CallEnd,
+            description = stringResource(if (isRinging) R.string.island_call_decline else R.string.island_call_hang_up),
+            onClick = {
+                notification.sendCallAction(context, ActionMatcher.DECLINE)
                 onCollapse()
             }
         )
@@ -110,8 +120,9 @@ fun IncomingCallExpanded(
             CircleActionButton(
                 color = Color(settings.callColor),
                 icon = Icons.Rounded.Call,
-                onClick = { 
-                    notification.sendFirstAction(context, "answer", "accept") 
+                description = stringResource(R.string.island_call_answer),
+                onClick = {
+                    notification.sendCallAction(context, ActionMatcher.ANSWER)
                     onCollapse()
                 }
             )
@@ -120,9 +131,40 @@ fun IncomingCallExpanded(
 }
 
 @Composable
+private fun CallerAvatar(notification: IslandNotification?, accent: Color) {
+    val photo = notification?.largeIcon
+    if (photo != null) {
+        Image(
+            bitmap = photo.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+        )
+        return
+    }
+    val initial = notification?.title?.trim()?.firstOrNull()?.takeIf { it.isLetter() }
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(accent.copy(alpha = 0.22f)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (initial != null) {
+            Text(initial.uppercase(), color = accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        } else {
+            Icon(Icons.Rounded.Person, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
 private fun CircleActionButton(
     color: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
     onClick: () -> Unit
 ) {
     Box(
@@ -133,6 +175,6 @@ private fun CircleActionButton(
             .bounceClick(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(24.dp))
     }
 }

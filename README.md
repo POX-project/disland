@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Current release: v6.0.0</strong>
+  <strong>Current release: v7.1.0</strong>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ The project is designed to be 100% transparent, hackable, and privacy-conscious:
 
 ## Downloads & Safety
 
-* **Download APK**: Obtain the pre-compiled APK directly from the [GitHub Releases (v6.0.0)](https://github.com/agupta07505/SmartIsland/releases/latest) page.
+* **Download APK**: Obtain the pre-compiled APK directly from the [GitHub Releases](https://github.com/agupta07505/SmartIsland/releases/latest) page.
 * **Total Downloads**: ![Total Downloads](https://img.shields.io/github/downloads/agupta07505/SmartIsland/total?color=2ea44f&logo=github)
 * **Telegram Channel**: Join our active community at [telegram.me/SmartIslandApp](https://telegram.me/SmartIslandApp) to suggest features, get support, and discuss updates.
 * **Security Verification**: To ensure complete safety, inspect packages via [VirusTotal](https://www.virustotal.com/gui/file/c07da408e7fa3e3fdeb25ec6415af07f1d56eff099840221138e9364c6065102/details) or review automatic GitHub Actions CI builds.
@@ -143,11 +143,11 @@ Smart Island features a comprehensive gesture engine to manage notifications, mu
 
 | # | Gesture | Action | Instructions & Feedback |
 |---|---|---|---|
-| **1** | **Single Tap / Click** | **Expand & Collapse** | Tap once on the collapsed pill to open rich details; tap anywhere on the screen background to collapse back. *(Cutout region remains active when idle-hidden)* |
-| **2** | **Quick Swipe Up** | **Dismiss Current** | Touch the expanded card and flick upward by &ge; 48dp to dismiss the active notification from the stack. |
-| **3** | **Hold + Swipe Up** | **Clear ALL Notifications** | Press & hold the expanded card for **300ms** until a **haptic vibration pulse** occurs, then swipe up to dismiss all pending notifications simultaneously. |
-| **4** | **Swipe Down** | **Floating Window** | Drag downward by &ge; 48dp on the expanded card to launch the application into a freeform floating window overlay. *(Requires Shizuku or OEM freeform)* |
-| **5** | **Swipe Left / Right** | **Switch Notification Stack** | Swipe horizontally across expanded cards to navigate smoothly between multiple active notifications, timers, and media sessions. |
+| **1** | **Single Tap / Click** | **Expand & Collapse** | Tap the collapsed pill to open the card. Tap the message or the arrow button to open the app, or an empty area of the card to collapse it. *(Cutout region remains active when idle-hidden)* |
+| **2** | **Quick Swipe Up** | **Collapse Card** | Flick the expanded card upward to shrink it back into the pill. The notification stays on the island. |
+| **3** | **Hold + Swipe Up** | **Clear ALL Notifications** | Press & hold the pill or an empty area of the card for **300ms** until a **haptic vibration pulse** occurs, then swipe up to dismiss all pending notifications simultaneously. |
+| **4** | **Swipe Down** | **Floating Window** | Drag the expanded card downward to launch the application into a freeform floating window overlay. *(Requires Shizuku or OEM freeform)* |
+| **5** | **Swipe Left / Right** | **Switch / Dismiss** | Swipe the expanded card sideways to move between notifications. Swipe the collapsed pill sideways to dismiss the notification it shows. |
 
 ---
 

@@ -7,10 +7,12 @@
 
 package com.agupta07505.smartisland.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,8 +29,7 @@ fun OverlayIsland(
     onOpenNotification: (IslandNotification) -> Unit,
     onLaunchApp: (String) -> Unit,
     onOpenFloatingWindow: () -> Unit,
-    modifier: Modifier = Modifier,
-    isFullWidth: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     val settings by viewModel.settings.collectAsState()
     val expanded by viewModel.expanded.collectAsState()
@@ -61,20 +62,12 @@ fun OverlayIsland(
         }
     }
 
-    val selectedApps = remember(settings.shortcutPackages) {
-        AppShortcutProvider.selectedApps(context, settings.shortcutPackages)
-    }
-    val launcherApps by produceState<List<LaunchableApp>?>(
-        initialValue = when {
-            selectedApps.isNotEmpty() -> selectedApps
-            settings.shortcutPackages.isEmpty() && !settings.showRecentApps -> emptyList()
-            !AppShortcutProvider.hasUsageAccess(context) -> emptyList()
-            else -> null
-        },
-        settings.shortcutPackages,
-        settings.showRecentApps
-    ) {
-        value = withContext(Dispatchers.IO) {
+    val launcherVisible = expanded && notifications.isEmpty()
+    // Null means "still loading". Reloaded every time the launcher opens, because the recent
+    // apps change constantly; the previous list stays visible meanwhile.
+    var launcherApps by remember { mutableStateOf<List<LaunchableApp>?>(null) }
+    LaunchedEffect(settings.shortcutPackages, settings.showRecentApps, launcherVisible) {
+        launcherApps = withContext(Dispatchers.IO) {
             AppShortcutProvider.shortcuts(
                 context = context,
                 selectedPackages = settings.shortcutPackages,

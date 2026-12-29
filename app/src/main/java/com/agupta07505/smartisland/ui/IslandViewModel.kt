@@ -79,19 +79,15 @@ class IslandViewModel(
     private var autoCollapseJob: Job? = null
 
     init {
-        var previousSize = 0
+        var previousKeys = emptyList<String>()
         viewModelScope.launch {
             runSuspendCatchingLogged(TAG, "Notifications collector failed") {
                 visibleNotifications.collect { list ->
-                    val newSize = list.size
-                    if (newSize > previousSize && newSize > 0) {
-                        selectedIndex.value = newSize - 1
-                    } else {
-                        selectedIndex.update { currentSelected ->
-                            currentSelected.coerceIn(0, (newSize - 1).coerceAtLeast(0))
-                        }
+                    val keys = list.map { it.key }
+                    selectedIndex.update { current ->
+                        resolveSelectedIndex(previousKeys, keys, current, isInputActive.value)
                     }
-                    previousSize = newSize
+                    previousKeys = keys
                 }
             }
         }
@@ -105,13 +101,15 @@ class IslandViewModel(
                         list = visibleNotifications.value
                         index = list.indexOfFirst { it.key == key }
                     }
-                    if (index >= 0) {
+                    // Never pull the card away from someone who is typing a reply.
+                    if (index >= 0 && !isInputActive.value) {
                         selectedIndex.value = index
                         val delayMs = settings.value.animationDelayMs.toLong()
                         if (delayMs > 0) {
                             delay(delayMs)
                         }
                         expand()
+                        resetAutoCollapseTimer()
                     }
                 }
             }
@@ -235,6 +233,26 @@ class IslandViewModel(
     companion object {
         private const val TAG = "IslandViewModel"
         private const val AUTO_COLLAPSE_DELAY_MS = 5000L
+
+        /**
+         * A newly posted notification takes the selection. Otherwise the selection follows the
+         * selected notification by key, because its index shifts when an earlier one goes away.
+         */
+        internal fun resolveSelectedIndex(
+            previousKeys: List<String>,
+            keys: List<String>,
+            current: Int,
+            isInputActive: Boolean
+        ): Int {
+            val lastIndex = (keys.size - 1).coerceAtLeast(0)
+            if (!isInputActive) {
+                val newest = keys.indexOfLast { it !in previousKeys }
+                if (newest >= 0) return newest
+            }
+            val selectedKey = previousKeys.getOrNull(current)
+            val followed = if (selectedKey != null) keys.indexOf(selectedKey) else -1
+            return if (followed >= 0) followed else current.coerceIn(0, lastIndex)
+        }
 
         fun provideFactory(
             settingsRepo: SmartIslandSettingsRepository,

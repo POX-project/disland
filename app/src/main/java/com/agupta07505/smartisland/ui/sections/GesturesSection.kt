@@ -190,7 +190,7 @@ fun GesturesSection() {
                     "Touch Position: Tap once anywhere on the black collapsed island pill at the top of your screen.",
                     "Finger Motion: Tap cleanly without dragging or swiping.",
                     "Visual Response: The pill smoothly expands into the full card showing notification details, action buttons, and media scrubber.",
-                    "To Collapse Back: Tap anywhere on the empty screen background or tap outside the expanded card to collapse it back into the pill."
+                    "To Collapse Back: Tap an empty area of the card, swipe it up, or wait 5 seconds. Touches outside the card go to the app underneath."
                 ),
                 proTip = "When 'Hide when idle' is enabled, tapping the camera cutout region still awakens the pill and opens your favorite app shortcuts."
             )
@@ -202,12 +202,12 @@ fun GesturesSection() {
                 icon = Icons.Rounded.ArrowUpward,
                 overview = stringResource(R.string.gesture_2_swipe_up_desc),
                 steps = listOf(
-                    "Touch Position: Touch anywhere on the expanded notification card.",
+                    "Touch Position: Touch anywhere on the expanded card.",
                     "Finger Motion: Quickly flick or swipe your finger upward toward the top bezel of your device.",
-                    "Threshold: Drag upward by at least 48dp and release your finger.",
-                    "Visual Response: The card animates upward with momentum and leaves the screen. If more notifications exist, the next one smoothly slides forward."
+                    "Release: Let go once the card has clearly moved up with your finger.",
+                    "Visual Response: The card shrinks back into the pill. The notification stays on the island, so you can open it again."
                 ),
-                proTip = "If you release your finger before reaching the swipe threshold, spring physics smoothly restores the card back to center."
+                proTip = "To remove the notification instead, use its Dismiss button or swipe the collapsed pill sideways."
             )
             2 -> GestureDetailCard(
                 gestureNumber = "3 / 5",
@@ -217,12 +217,12 @@ fun GesturesSection() {
                 icon = Icons.Rounded.DeleteSweep,
                 overview = stringResource(R.string.gesture_3_hold_swipe_up_desc),
                 steps = listOf(
-                    "Touch Position: Touch and hold your finger on the expanded island card.",
+                    "Touch Position: Touch and hold the pill, or an empty area of the expanded card.",
                     "Hold Duration: Keep your finger down for 300ms until you feel a distinct haptic vibration pulse.",
                     "Finger Motion: As soon as you feel the vibration, immediately swipe your finger upward toward the top of the screen and release.",
                     "Visual Response: All pending notifications in the stack are dismissed simultaneously, and the island collapses cleanly."
                 ),
-                proTip = "The haptic vibration confirms that 'Clear All' mode is engaged. Swiping up before the vibration only dismisses the single active notification."
+                proTip = "The haptic vibration confirms that 'Clear All' mode is engaged. Swiping up before the vibration only collapses the card."
             )
             3 -> GestureDetailCard(
                 gestureNumber = "4 / 5",
@@ -233,8 +233,8 @@ fun GesturesSection() {
                 overview = stringResource(R.string.gesture_4_swipe_down_desc),
                 steps = listOf(
                     "Touch Position: Touch the expanded notification card.",
-                    "Finger Motion: Drag or swipe downward toward the center of your screen by at least 48dp.",
-                    "Release: Release your finger once the downward drag threshold is reached.",
+                    "Finger Motion: Drag or swipe downward toward the center of your screen.",
+                    "Release: Let go once the card has clearly moved down with your finger.",
                     "Visual Response: SmartIsland triggers a freeform floating window for the target application over your current app."
                 ),
                 proTip = "Freeform floating window mode works best when Shizuku service is running or on Android ROMs with native freeform multi-window enabled."
@@ -247,12 +247,11 @@ fun GesturesSection() {
                 icon = Icons.Rounded.Swipe,
                 overview = stringResource(R.string.gesture_5_swipe_horizontal_desc),
                 steps = listOf(
-                    "Prerequisite: 2 or more notifications or an active media session are present in Smart Island.",
-                    "Touch Position: Place your finger on the expanded card.",
-                    "Finger Motion: Swipe horizontally to the LEFT to view the next notification, or swipe to the RIGHT to return to the previous one.",
-                    "Snapping: The horizontal pager automatically snaps cleanly to the centered card with smooth physics."
+                    "Switch Cards: With 2 or more notifications, expand the island and swipe the card LEFT for the next one or RIGHT for the previous one.",
+                    "Dismiss: Swipe the collapsed pill LEFT or RIGHT until it slides away to dismiss the notification it shows.",
+                    "Visual Response: Cards snap into place; a dismissed pill slides off and the next notification takes over."
                 ),
-                proTip = "You can swipe between cards as fast as you like — the updated pager uses settled-page synchronization to ensure cards never get stuck midway."
+                proTip = "Let go early and the pill springs back without dismissing anything."
             )
         }
     }

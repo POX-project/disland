@@ -7,6 +7,11 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.components.IslandPreview
+import com.agupta07505.smartisland.model.IslandMode
+import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
@@ -130,6 +135,29 @@ fun PositionsSection(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // The sliders below are applied here immediately, before they are saved
+        IslandPreview(
+            settings = settings.copy(
+                width = localWidth,
+                height = localHeight,
+                xOffset = localXOffset,
+                cornerRadius = localCornerRadius,
+                opacity = localOpacity,
+                contentHorizontalPadding = localHorizontalPadding,
+                contentVerticalPadding = localVerticalPadding,
+                expandedScreenMargin = localExpandedScreenMargin,
+                expandedContentHorizontalPadding = localExpandedContentHorizontalPadding,
+                expandedContentVerticalPadding = localExpandedContentVerticalPadding,
+                animationSpringStiffness = localSpringStiffness,
+                animationSpringDamping = localSpringDamping
+            ),
+            notifications = remember {
+                SmartIslandNotificationRepository().apply { showDemo(IslandMode.Music) }.notifications.value
+            },
+            onDismiss = {},
+            onDismissAll = {}
+        )
+
         // Card 1: Quick Responsive Layout Presets
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -170,7 +198,7 @@ fun PositionsSection(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Row 1: Center Hole & Wide Island
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val isCenterSelected = !settings.pinchNotchEnabled && abs(settings.xOffset) < 5f && abs(settings.width - 112f) < 8f
@@ -192,7 +220,7 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_center_preset), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
 
                         val isWideSelected = !settings.pinchNotchEnabled && abs(settings.xOffset) < 5f && abs(settings.width - 150f) < 8f
@@ -214,13 +242,13 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_wide_preset), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                     }
 
                     // Row 2: Left Corner & Right Corner
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val isLeftSelected = !settings.pinchNotchEnabled && settings.xOffset < -30f
@@ -242,7 +270,7 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_left_preset, calculatedLeftX.toInt()), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
 
                         val isRightSelected = !settings.pinchNotchEnabled && settings.xOffset > 30f
@@ -264,13 +292,13 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_right_preset, calculatedRightX.toInt()), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                     }
 
                     // Row 3: Compact Pill & Pinch Notch (Redmi Note 8 Pro)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val isCompactSelected = !settings.pinchNotchEnabled && abs(settings.xOffset) < 5f && abs(settings.width - 92f) < 6f
@@ -292,7 +320,7 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_compact_preset), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
 
                         val isPinchSelected = settings.pinchNotchEnabled
@@ -316,7 +344,7 @@ fun PositionsSection(
                                 }
                                 Toast.makeText(context, context.getString(R.string.toast_applied_pinch_preset), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                     }
 
@@ -377,9 +405,9 @@ fun PositionsSection(
                             }
                         }
 
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Button(
                                 onClick = {
@@ -388,7 +416,7 @@ fun PositionsSection(
                                         Toast.makeText(context, context.getString(R.string.toast_template_saved), Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
@@ -410,7 +438,7 @@ fun PositionsSection(
                                         }
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Text(
@@ -436,8 +464,9 @@ fun PositionsSection(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Manage Island Profiles (${activeProfile?.name ?: "Presets"})",
+                                    text = stringResource(R.string.card_profiles_title),
                                     fontSize = 12.sp,
+                                    maxLines = 1,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -695,10 +724,10 @@ fun PositionsSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        8f to "8dp (Tight)",
-                        12f to "12dp (Default)",
-                        16f to "16dp (Comfort)",
-                        22f to "22dp (Wide)"
+                        8f to "8\nTight",
+                        12f to "12\nDefault",
+                        16f to "16\nComfort",
+                        22f to "22\nWide"
                     ).forEach { (padVal, label) ->
                         val isSelected = abs(localHorizontalPadding - padVal) < 1f
                         Surface(
@@ -799,10 +828,10 @@ fun PositionsSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        0f to "0dp (Edge)",
-                        8f to "8dp (Snug)",
-                        12f to "12dp (Default)",
-                        20f to "20dp (Float)"
+                        0f to "0\nEdge",
+                        8f to "8\nSnug",
+                        12f to "12\nDefault",
+                        20f to "20\nFloat"
                     ).forEach { (marginVal, label) ->
                         val isSelected = abs(localExpandedScreenMargin - marginVal) < 1f
                         Surface(
@@ -880,10 +909,10 @@ fun PositionsSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        14f to "14dp (Snug)",
-                        18f to "18dp (Default)",
-                        22f to "22dp (Plush)",
-                        28f to "28dp (Tall)"
+                        14f to "14\nSnug",
+                        18f to "18\nDefault",
+                        22f to "22\nPlush",
+                        28f to "28\nTall"
                     ).forEach { (paddingVal, label) ->
                         val isSelected = abs(localExpandedContentVerticalPadding - paddingVal) < 1f
                         Surface(

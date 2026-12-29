@@ -11,6 +11,7 @@ import com.agupta07505.smartisland.ui.expanded.IslandExpandedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
@@ -68,9 +69,7 @@ import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
@@ -112,7 +111,9 @@ fun IslandOverlayView(
     onReplyStateChanged: (Boolean) -> Unit = {},
     onDismissAllNotifications: () -> Unit = {},
     isFullWidth: Boolean = true,
-    onExpandedHeightChanged: (Float) -> Unit = {}
+    onExpandedHeightChanged: (Float) -> Unit = {},
+    /** Width the island is laid out in. Defaults to the screen; the in-app preview passes its own. */
+    containerWidth: Dp? = null
 ) {
     // Fix #1: rememberUpdatedState ensures the lambda is always fresh
     // even though pointerInput(Unit) never restarts its coroutine
@@ -120,20 +121,19 @@ fun IslandOverlayView(
     val currentOnDismiss by rememberUpdatedState(onDismissNotification)
     val currentOnDismissAll by rememberUpdatedState(onDismissAllNotifications)
     val currentOnOpenFloatingWindow by rememberUpdatedState(onOpenFloatingWindow)
-    val currentOnOpenNotification by rememberUpdatedState(onOpenNotification)
     val currentExpanded by rememberUpdatedState(expanded)
-    val haptic = LocalHapticFeedback.current
+    val currentSettings by rememberUpdatedState(settings)
 
     val scope = rememberCoroutineScope()
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
+    var settleJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val context = LocalContext.current
     val displayMetrics = context.resources.displayMetrics
     val density = LocalDensity.current
-    val screenWidth = with(density) { displayMetrics.widthPixels.toDp() }
-    val screenCenter = screenWidth / 2f
-    val expandedWidth = (screenWidth - (settings.expandedScreenMargin * 2f).dp).coerceIn(120.dp, screenWidth)
+    val screenWidth = containerWidth ?: with(density) { displayMetrics.widthPixels.toDp() }
+    val expandedWidth = IslandGeometry.expandedWidth(settings, screenWidth.value).dp
     val transition = updateTransition(targetState = expanded, label = "islandTransition")
 
     // Apple & Xiaomi fluid physics spring curves
@@ -178,23 +178,23 @@ fun IslandOverlayView(
         }
     }
 
-    val compactGap = COMPACT_INDICATOR_GAP_DP.dp
+    val compactGap = IslandGeometry.COMPANION_GAP.dp
     val effectiveCollapsedWidth = settings.width.dp
     val effectiveCollapsedHeight = settings.height.dp
     val miniPillWidth = effectiveCollapsedWidth
     val circleSize = effectiveCollapsedHeight
     val compactShapes = compactNotificationShapes(notifications.size, expanded)
-    val hasCompanion = settings.splitIslandEnabled && notifications.size >= 2
-    val collapsedGroupWidth = effectiveCollapsedWidth + if (hasCompanion) compactGap + circleSize else 0.dp
-    val collapsedMainOffset = if (hasCompanion) {
-        settings.xOffset.dp - (compactGap + circleSize) / 2f
-    } else {
-        settings.xOffset.dp
+    val hasCompanion = IslandGeometry.hasCompanion(settings, notifications.size)
+    val collapsedGeometry = remember(settings, screenWidth, hasCompanion) {
+        IslandGeometry.collapsed(settings, screenWidth.value, hasCompanion)
     }
-    val collapsedSecondaryOffset = settings.xOffset.dp + (effectiveCollapsedWidth + compactGap) / 2f
+    // A window that only wraps the pill is already positioned by the service.
+    val collapsedOrigin = if (isFullWidth) 0f else collapsedGeometry.groupCenter
+    val collapsedMainOffset = (collapsedGeometry.mainCenter - collapsedOrigin).dp
+    val collapsedSecondaryOffset = (collapsedGeometry.companionCenter - collapsedOrigin).dp
     val hasHardwareNotch = remember { CameraCutoutDetector.hasHardwareNotch(context) }
     val isNotchActive = settings.pinchNotchEnabled || hasHardwareNotch
-    val effectiveCollapsedY = if (isFullWidth) settings.yOffset.dp else 0.dp
+    val effectiveCollapsedY = if (isFullWidth) collapsedGeometry.top.dp else 0.dp
     val expandedTopOffset = settings.expandedTopMargin.dp
     val isIdleHiding = settings.hideWhenIdle && notifications.isEmpty()
 
@@ -256,6 +256,13 @@ fun IslandOverlayView(
         label = "islandYOffset"
     ) {
         if (it) expandedTopOffset else effectiveCollapsedY
+    }
+    // Expanded, the companions move below the card instead of covering its content.
+    val companionDrop by transition.animateDp(
+        transitionSpec = { if (targetState) heightSpec else collapseHeightSpec },
+        label = "companionDrop"
+    ) {
+        if (it) animatedExpandedHeight + IslandGeometry.COMPANION_GAP.dp else 0.dp
     }
     val radius by transition.animateDp(
         transitionSpec = { radiusSpec },
@@ -476,12 +483,11 @@ fun IslandOverlayView(
     val showSecondaryAlpha by remember { derivedStateOf { secondaryAlpha > 0f } }
     val showTertiaryAlpha by remember { derivedStateOf { tertiaryAlpha > 0f } }
 
-    val expandedCompactX = screenCenter + settings.xOffset.dp - effectiveCollapsedWidth / 2f
     val secondaryOffset by animateDpAsState(
         targetValue = when {
             !expanded -> collapsedSecondaryOffset
-            secondaryIsPill -> if (isFullWidth) (expandedCompactX - screenCenter + miniPillWidth / 2f) else 0.dp
-            else -> if (isFullWidth) (expandedCompactX + miniPillWidth + compactGap - screenCenter + circleSize / 2f) else ((miniPillWidth + compactGap) / 2f)
+            secondaryIsPill -> 0.dp
+            else -> (miniPillWidth + compactGap) / 2f
         },
         animationSpec = spring(dampingRatio = 0.75f, stiffness = 520f),
         label = "secondaryOffset"
@@ -507,7 +513,7 @@ fun IslandOverlayView(
                     }
                     .pointerInput(Unit) {
                         detectTapGestures {
-                            if (settings.autoHidePill && isAutoHidden) {
+                            if (currentSettings.autoHidePill && isAutoHidden) {
                                 // First tap on auto-hidden pill: awaken and reveal the pill
                                 isAutoHidden = false
                                 userInteractionTimestamp = System.currentTimeMillis()
@@ -573,15 +579,20 @@ fun IslandOverlayView(
                 }
                 .pointerInput(displayMetrics.density, isInputActive) {
                     if (isInputActive) return@pointerInput
+                    val swipeThresholdPx = SWIPE_THRESHOLD_DP * displayMetrics.density
+                    val dismissThresholdPx = DISMISS_THRESHOLD_DP * displayMetrics.density
+                    val dragStartPx = DRAG_START_DP * displayMetrics.density
+                    val maxVerticalDragPx = DRAG_MAX_OFFSET_DP * displayMetrics.density
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         userInteractionTimestamp = System.currentTimeMillis()
-                        val pressTimeMs = System.currentTimeMillis()
+                        settleJob?.cancel()
                         var isHoldRegistered = false
                         var dragAccumulatorX = 0f
                         var dragAccumulatorY = 0f
                         var isDragging = false
                         var isDraggingHorizontal = false
+                        var isExiting = false
 
                         val holdJob = scope.launch {
                             kotlinx.coroutines.delay(HOLD_GESTURE_THRESHOLD_MS)
@@ -589,94 +600,66 @@ fun IslandOverlayView(
                             triggerHapticVibration(context)
                         }
 
-                        val pointerId = down.id
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
 
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-
-                            if (change.changedToUp()) {
-                                change.consume()
-                                holdJob.cancel()
-                                val totalElapsedMs = System.currentTimeMillis() - pressTimeMs
-                                val swipeUpThreshold = -SWIPE_THRESHOLD_DP * displayMetrics.density
-                                val swipeDownThreshold = SWIPE_THRESHOLD_DP * displayMetrics.density
-                                val swipeDismissThreshold = 45f * displayMetrics.density
-
-                                if (isDraggingHorizontal) {
-                                    // DEDICATED HORIZONTAL SWIPE TO DISMISS
-                                    // Completely distinct from the vertical collapse gesture!
-                                    if (abs(dragOffsetX) > swipeDismissThreshold) {
-                                        triggerHapticVibration(context)
-                                        val exitTarget = if (dragOffsetX > 0) displayMetrics.widthPixels.toFloat() else -displayMetrics.widthPixels.toFloat()
-                                        scope.launch {
-                                            androidx.compose.animation.core.Animatable(dragOffsetX).animateTo(
-                                                targetValue = exitTarget,
-                                                animationSpec = tween(120, easing = FastOutLinearInEasing)
-                                            )
-                                            currentOnDismiss()
-                                            dragOffsetX = 0f
-                                        }
-                                    } else {
-                                        scope.launch {
-                                            androidx.compose.animation.core.Animatable(dragOffsetX).animateTo(
-                                                targetValue = 0f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessMedium
-                                                )
-                                            ) {
-                                                dragOffsetX = value
+                                if (change.changedToUp()) {
+                                    change.consume()
+                                    if (isDraggingHorizontal) {
+                                        if (abs(dragOffsetX) > dismissThresholdPx) {
+                                            // Swipe LEFT/RIGHT: slide the island off screen, then dismiss it.
+                                            triggerHapticVibration(context)
+                                            isExiting = true
+                                            val exitTarget = displayMetrics.widthPixels.toFloat() * if (dragOffsetX > 0) 1f else -1f
+                                            settleJob = scope.launch {
+                                                try {
+                                                    animate(
+                                                        initialValue = dragOffsetX,
+                                                        targetValue = exitTarget,
+                                                        animationSpec = tween(150, easing = FastOutLinearInEasing)
+                                                    ) { value, _ -> dragOffsetX = value }
+                                                    currentOnDismiss()
+                                                } finally {
+                                                    dragOffsetX = 0f
+                                                }
                                             }
                                         }
-                                    }
-                                } else if (isDragging) {
-                                    // VERTICAL SWIPE: COLLAPSE OR EXPAND (PRESERVES NOTIFICATION)
-                                    if (currentExpanded) {
-                                        if (dragOffsetY < swipeUpThreshold) {
-                                            // Swipe UP: COLLAPSE THE ISLAND! (Preserves notification)
-                                            triggerHapticVibration(context)
-                                            currentOnToggle()
-                                        } else if (dragOffsetY > swipeDownThreshold) {
-                                            currentOnOpenFloatingWindow()
+                                    } else if (isDragging) {
+                                        val swipedUp = dragOffsetY < -swipeThresholdPx
+                                        val swipedDown = dragOffsetY > swipeThresholdPx
+                                        when {
+                                            // HOLD, then swipe UP: clear every notification.
+                                            swipedUp && isHoldRegistered -> {
+                                                triggerHapticVibration(context)
+                                                currentOnDismissAll()
+                                            }
+                                            // Swipe UP: collapse, the notification stays in the pill.
+                                            swipedUp && currentExpanded -> {
+                                                triggerHapticVibration(context)
+                                                currentOnToggle()
+                                            }
+                                            // Swipe DOWN: pill -> card -> floating window.
+                                            swipedDown && currentExpanded -> currentOnOpenFloatingWindow()
+                                            swipedDown -> {
+                                                triggerHapticVibration(context)
+                                                currentOnToggle()
+                                            }
                                         }
-                                    } else {
-                                        if (dragOffsetY > swipeDownThreshold) {
-                                            // Swipe DOWN: EXPAND THE ISLAND!
-                                            triggerHapticVibration(context)
-                                            currentOnToggle()
-                                        } else if (dragOffsetY < swipeUpThreshold) {
-                                            // Swipe UP in collapsed mode: tuck bounce, PRESERVE notification!
-                                            triggerHapticVibration(context)
-                                        }
-                                    }
-                                    scope.launch {
-                                        androidx.compose.animation.core.Animatable(dragOffsetY).animateTo(
-                                            targetValue = 0f,
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessMedium
-                                            )
-                                        ) {
-                                            dragOffsetY = value
-                                        }
-                                    }
-                                } else {
-                                    // Tap gesture: cleanly toggles expand/collapse while preserving notifications
-                                    if (!isHoldRegistered) {
+                                    } else if (!isHoldRegistered) {
                                         currentOnToggle()
                                     }
+                                    break
                                 }
-                                break
-                            } else if (change.isConsumed) {
-                                holdJob.cancel()
-                                break
-                            } else {
+                                // A child (button, pager, seek bar) owns this gesture.
+                                if (change.isConsumed) break
+
                                 val posChange = change.positionChange()
                                 dragAccumulatorX += posChange.x
                                 dragAccumulatorY += posChange.y
 
-                                if (!isDragging && (abs(dragAccumulatorX) > 6f * displayMetrics.density || abs(dragAccumulatorY) > 6f * displayMetrics.density)) {
+                                if (!isDragging && (abs(dragAccumulatorX) > dragStartPx || abs(dragAccumulatorY) > dragStartPx)) {
                                     isDragging = true
                                     isDraggingHorizontal = abs(dragAccumulatorX) > abs(dragAccumulatorY)
                                     holdJob.cancel()
@@ -685,44 +668,32 @@ fun IslandOverlayView(
                                 if (isDragging) {
                                     change.consume()
                                     if (isDraggingHorizontal) {
-                                        dragOffsetX = (dragOffsetX + posChange.x * 0.7f).coerceIn(
-                                            -displayMetrics.widthPixels.toFloat(),
-                                            displayMetrics.widthPixels.toFloat()
-                                        )
+                                        val limit = displayMetrics.widthPixels.toFloat()
+                                        dragOffsetX = (dragOffsetX + posChange.x * 0.7f).coerceIn(-limit, limit)
                                     } else {
-                                        dragOffsetY = (dragOffsetY + posChange.y * 0.4f).coerceIn(
-                                            -DRAG_MAX_OFFSET_DP * displayMetrics.density,
-                                            DRAG_MAX_OFFSET_DP * displayMetrics.density
-                                        )
+                                        dragOffsetY = (dragOffsetY + posChange.y * 0.4f)
+                                            .coerceIn(-maxVerticalDragPx, maxVerticalDragPx)
                                     }
                                 }
                             }
-                        }
-
-                        holdJob.cancel()
-                        if (dragOffsetY != 0f) {
-                            scope.launch {
-                                androidx.compose.animation.core.Animatable(dragOffsetY).animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMedium
-                                    )
-                                ) {
-                                    dragOffsetY = value
-                                }
-                            }
-                        }
-                        if (dragOffsetX != 0f) {
-                            scope.launch {
-                                androidx.compose.animation.core.Animatable(dragOffsetX).animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMedium
-                                    )
-                                ) {
-                                    dragOffsetX = value
+                        } finally {
+                            // Also reached when the system cancels the gesture mid-drag.
+                            holdJob.cancel()
+                            if (!isExiting && (dragOffsetX != 0f || dragOffsetY != 0f)) {
+                                val startX = dragOffsetX
+                                val startY = dragOffsetY
+                                settleJob = scope.launch {
+                                    animate(
+                                        initialValue = 1f,
+                                        targetValue = 0f,
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            stiffness = Spring.StiffnessMedium
+                                        )
+                                    ) { fraction, _ ->
+                                        dragOffsetX = startX * fraction
+                                        dragOffsetY = startY * fraction
+                                    }
                                 }
                             }
                         }
@@ -797,7 +768,7 @@ fun IslandOverlayView(
                     .absoluteOffset {
                         IntOffset(
                             secondaryOffset.roundToPx(),
-                            yOffset.roundToPx()
+                            (yOffset + companionDrop).roundToPx()
                         )
                     }
                     .width(secondaryBubbleWidth)
@@ -875,8 +846,8 @@ fun IslandOverlayView(
                 modifier = Modifier
                     .absoluteOffset {
                         IntOffset(
-                            (expandedCompactX - screenCenter + miniPillWidth / 2f).roundToPx(),
-                            yOffset.roundToPx()
+                            (-(circleSize + compactGap) / 2f).roundToPx(),
+                            (yOffset + companionDrop).roundToPx()
                         )
                     }
                     .width(miniPillWidth)
@@ -1037,10 +1008,10 @@ private fun SecondaryBubbleContent(
 }
 
 // Animation specs
-private const val EXPANDED_WIDTH_RATIO = 0.95f
 private const val SWIPE_THRESHOLD_DP = 35f
+private const val DISMISS_THRESHOLD_DP = 45f
+private const val DRAG_START_DP = 6f
 private const val DRAG_MAX_OFFSET_DP = 100f
-private const val COMPACT_INDICATOR_GAP_DP = 8f
 private const val HOLD_GESTURE_THRESHOLD_MS = 300L
 
 internal fun triggerHapticVibration(context: android.content.Context) {

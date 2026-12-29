@@ -30,8 +30,8 @@ android {
         applicationId = "com.agupta07505.smartisland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "7.0.1"
+        versionCode = 10
+        versionName = "7.1.0"
     }
 
     buildFeatures {
@@ -101,6 +101,15 @@ android {
     testOptions {
         unitTests {
             isReturnDefaultValues = true
+            isIncludeAndroidResources = true
+            all { test ->
+                // Lets PixelCopy render Compose content so UI tests can assert on real pixels.
+                test.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                test.maxHeapSize = "2g"
+                listOf("smartisland.screenshots", "robolectric.dependency.repo.url").forEach { key ->
+                    providers.gradleProperty(key).orNull?.let { test.systemProperty(key, it) }
+                }
+            }
         }
     }
 
@@ -143,6 +152,9 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

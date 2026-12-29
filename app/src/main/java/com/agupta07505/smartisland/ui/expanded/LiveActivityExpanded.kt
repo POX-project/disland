@@ -7,7 +7,8 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
-import android.widget.Toast
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,8 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,9 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.data.SmartIslandSettings
-import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.ui.bounceClick
 import com.agupta07505.smartisland.util.LiveActivityParser
 
 @Composable
@@ -61,7 +58,7 @@ fun LiveActivityExpanded(
 
     val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
         if (notification != null) {
-            Color(LiveActivityParser.getBrandColor(notification.packageName))
+            LiveActivityParser.getBrandColor(notification.packageName)?.let { Color(it) } ?: Color(settings.liveActivityColor)
         } else {
             Color(settings.liveActivityColor)
         }
@@ -69,12 +66,12 @@ fun LiveActivityExpanded(
 
     val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {
         if (notification == null) {
-            Tuple4("Active", 0.65f, "Live Tracking", "Tracking in real-time")
+            Tuple4("Active", null, "Live Tracking", "Tracking in real-time")
         } else {
             val text = "${notification.title} ${notification.text}"
             val matcher = java.util.regex.Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text)
             val eta = if (matcher.find()) "${matcher.group(1)} min" else "Active"
-            val pct = if (notification.progressMax > 0) (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0.15f, 0.95f) else 0.65f
+            val pct = if (notification.progressMax > 0) (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0f, 1f) else null
             val title = if (notification.title.isNotBlank()) notification.title else notification.appName
             val sub = if (notification.text.isNotBlank()) notification.text else "Live activity update"
             Tuple4(eta, pct, title, sub)
@@ -186,14 +183,15 @@ fun LiveActivityExpanded(
             }
         }
 
-        // Route & Distance Progress Visualizer
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        // Progress is only drawn when the app reports it; many live activities never do.
+        if (progressRatio != null) Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .height(20.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -205,42 +203,40 @@ fun LiveActivityExpanded(
                     // Background path line
                     drawLine(
                         color = Color(0x33FFFFFF),
-                        start = Offset(12.dp.toPx(), cy),
-                        end = Offset(width - 12.dp.toPx(), cy),
+                        start = Offset(6.dp.toPx(), cy),
+                        end = Offset(width - 6.dp.toPx(), cy),
                         strokeWidth = strokeWidth,
                         cap = StrokeCap.Round
                     )
 
                     // Traveled progress fill line
-                    val currentX = (12.dp.toPx() + (width - 24.dp.toPx()) * progressRatio).coerceIn(12.dp.toPx(), width - 12.dp.toPx())
+                    val currentX = (6.dp.toPx() + (width - 12.dp.toPx()) * progressRatio).coerceIn(6.dp.toPx(), width - 6.dp.toPx())
                     drawLine(
                         color = brandColor,
-                        start = Offset(12.dp.toPx(), cy),
+                        start = Offset(6.dp.toPx(), cy),
                         end = Offset(currentX, cy),
                         strokeWidth = strokeWidth,
                         cap = StrokeCap.Round
                     )
 
                     // Start node dot (Origin)
-                    drawCircle(color = brandColor, radius = 4.dp.toPx(), center = Offset(12.dp.toPx(), cy))
+                    drawCircle(color = brandColor, radius = 4.dp.toPx(), center = Offset(6.dp.toPx(), cy))
 
                     // Current position dot (Traveled position)
                     drawCircle(color = Color.White, radius = 6.dp.toPx(), center = Offset(currentX, cy))
                     drawCircle(color = brandColor, radius = 4.dp.toPx(), center = Offset(currentX, cy))
 
                     // Destination node dot
-                    drawCircle(color = Color(0xFF64748B), radius = 4.dp.toPx(), center = Offset(width - 12.dp.toPx(), cy))
+                    drawCircle(color = Color(0xFF64748B), radius = 4.dp.toPx(), center = Offset(width - 6.dp.toPx(), cy))
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Initial", color = Color(0xFF94A3B8), fontSize = 10.sp)
-                Text("Traveled ${(progressRatio * 100).toInt()}%", color = brandColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text("Destination", color = Color(0xFF94A3B8), fontSize = 10.sp)
-            }
+            Text(
+                text = "${(progressRatio * 100).toInt()}%",
+                color = brandColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         // Action Buttons Row & Collapse Arrow (Matching NotificationExpanded)
@@ -253,56 +249,20 @@ fun LiveActivityExpanded(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState())
                 ) {
-                    notification.actionIntents.take(2).forEach { action ->
-                        Box(
-                            modifier = Modifier
-                                .height(28.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFE2E8F0))
-                                .bounceClick {
-                                    if (action.pendingIntent != null) {
-                                        triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
-                                    } else {
-                                        Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
-                                    }
-                                    val repo = SmartIslandRepositories.notificationRepository(context)
-                                    repo.removeNotification(notification.key)
-                                    repo.sendCommand(com.agupta07505.smartisland.data.SmartIslandCommand.CancelNotification(notification.key))
-                                    onCollapse()
-                                }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = action.title,
-                                color = Color(0xFF1F2937),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                    notification.actionIntents.take(3).forEach { action ->
+                        IslandActionChip(
+                            text = action.title,
+                            onClick = { performOngoingAction(context, notification, action, onCollapse) }
+                        )
                     }
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
 
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF222222))
-                    .bounceClick { onOpenNotification() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Open App",
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            IslandOpenAppButton(onClick = onOpenNotification)
         }
     }
 }

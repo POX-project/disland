@@ -106,4 +106,18 @@ class NavigationParserTest {
         val direction = NavigationParser.parseTurnDirection("Turn left onto Broadway")
         assertEquals(TurnDirection.LEFT, direction)
     }
+
+    @Test
+    fun testDescribeSeparatesDistanceManeuverAndStatus() {
+        val guidance = NavigationParser.describe("In 300 m", "Turn left onto MG Road • 24 min remaining")
+        assertEquals("300 m", guidance.distance)
+        assertEquals("Turn left onto MG Road", guidance.maneuver)
+        assertEquals("24 min remaining", guidance.status)
+        assertEquals(TurnDirection.LEFT, guidance.turnDirection)
+    }
+
+    @Test
+    fun testDescribeDoesNotInventADistance() {
+        assertEquals(null, NavigationParser.describe("Head north", "Main Street").distance)
+    }
 }

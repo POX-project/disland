@@ -9,11 +9,13 @@ package com.agupta07505.smartisland.util
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import com.agupta07505.smartisland.service.SmartIslandNotificationListenerService
 import com.agupta07505.smartisland.service.SmartIslandOverlayService
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Reconnects system-managed services after the package leaves Android's force-stopped state.
@@ -25,6 +27,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object SystemServiceRecovery {
     private val accessibilityRefreshAttempted = AtomicBoolean(false)
+    private val firstRebindRequestAt = AtomicLong(0L)
+    private val lastListenerToggleAt = AtomicLong(0L)
 
     fun requestRecovery(context: Context) {
         runCatchingLogged(TAG, "System-service recovery failed") {
@@ -43,10 +47,25 @@ object SystemServiceRecovery {
     private fun requestNotificationListenerRebind(context: Context) {
         if (!isNotificationListenerPermissionGranted(context) ||
             SmartIslandNotificationListenerService.isSystemConnected
-        ) return
+        ) {
+            firstRebindRequestAt.set(0L)
+            return
+        }
 
         runCatchingLogged(TAG, "Notification-listener rebind failed") {
             val component = ComponentName(context, SmartIslandNotificationListenerService::class.java)
+            // The official API is enough in nearly all cases.
+            NotificationListenerService.requestRebind(component)
+
+            // Toggling the component drops a binding that is still in progress, so it is only a
+            // fallback for systems that ignored the rebind, and never repeated in quick succession.
+            val now = SystemClock.elapsedRealtime()
+            val firstRequest = firstRebindRequestAt.updateAndGet { if (it == 0L) now else it }
+            if (now - firstRequest < REBIND_GRACE_MS) return@runCatchingLogged
+            val lastToggle = lastListenerToggleAt.get()
+            if (lastToggle != 0L && now - lastToggle < TOGGLE_INTERVAL_MS) return@runCatchingLogged
+            if (!lastListenerToggleAt.compareAndSet(lastToggle, now)) return@runCatchingLogged
+
             val pm = context.packageManager
             pm.setComponentEnabledSetting(
                 component,
@@ -58,9 +77,7 @@ object SystemServiceRecovery {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP
             )
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                NotificationListenerService.requestRebind(component)
-            }
+            NotificationListenerService.requestRebind(component)
         }
     }
 
@@ -107,4 +124,6 @@ object SystemServiceRecovery {
     }
 
     private const val TAG = "SystemServiceRecovery"
+    private const val REBIND_GRACE_MS = 15_000L
+    private const val TOGGLE_INTERVAL_MS = 5 * 60_000L
 }

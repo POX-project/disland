@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Typography
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +40,16 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = Color(0xFFF1F5F9),
     onSurfaceVariant = Color(0xFF64748B),
     outline = Color(0xFFCBD5E1),
-    outlineVariant = Color(0xFFE2E8F0)
+    outlineVariant = Color(0xFFE2E8F0),
+    // Without these Material falls back to its purple-tinted greys (switches, dialogs, nav bar).
+    surfaceTint = Color(0xFF3B82F6),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE2E8F0),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8FAFC),
+    surfaceContainer = Color(0xFFF1F5F9),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFE2E8F0)
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -60,8 +71,32 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = Color(0xFFF8FAFC),
     surfaceVariant = Color(0xFF1E293B),
     onSurfaceVariant = Color(0xFF94A3B8),
-    outline = Color(0xFF334155),
-    outlineVariant = Color(0xFF1E293B)
+    outline = Color(0xFF475569),
+    outlineVariant = Color(0xFF1E293B),
+    surfaceTint = Color(0xFF38BDF8),
+    surfaceBright = Color(0xFF273449),
+    surfaceDim = Color(0xFF0B0F19),
+    surfaceContainerLowest = Color(0xFF080B13),
+    surfaceContainerLow = Color(0xFF0F1420),
+    surfaceContainer = Color(0xFF121826),
+    surfaceContainerHigh = Color(0xFF182032),
+    surfaceContainerHighest = Color(0xFF1E293B)
+)
+
+private val DefaultTypography = Typography()
+
+/** Material's tracking is tuned for small regular text and looks loose with our bold titles. */
+private val SmartIslandTypography = Typography(
+    headlineSmall = DefaultTypography.headlineSmall.copy(letterSpacing = (-0.3).sp),
+    titleLarge = DefaultTypography.titleLarge.copy(letterSpacing = (-0.2).sp),
+    titleMedium = DefaultTypography.titleMedium.copy(letterSpacing = 0.sp),
+    titleSmall = DefaultTypography.titleSmall.copy(letterSpacing = 0.sp),
+    bodyLarge = DefaultTypography.bodyLarge.copy(letterSpacing = 0.sp),
+    bodyMedium = DefaultTypography.bodyMedium.copy(letterSpacing = 0.sp),
+    bodySmall = DefaultTypography.bodySmall.copy(letterSpacing = 0.1.sp),
+    labelLarge = DefaultTypography.labelLarge.copy(letterSpacing = 0.sp),
+    labelMedium = DefaultTypography.labelMedium.copy(letterSpacing = 0.1.sp),
+    labelSmall = DefaultTypography.labelSmall.copy(letterSpacing = 0.1.sp)
 )
 
 @Composable
@@ -81,6 +116,7 @@ fun SmartIslandTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = SmartIslandTypography,
         content = content
     )
 }

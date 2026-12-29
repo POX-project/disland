@@ -137,6 +137,43 @@ object NavigationParser {
         )
     }
 
+    data class Guidance(
+        /** Distance to the next maneuver, or null when the app did not say. */
+        val distance: String?,
+        val maneuver: String,
+        val status: String,
+        val turnDirection: TurnDirection
+    )
+
+    /** Splits "In 300 m • 24 min remaining" style notifications so nothing is shown twice. */
+    fun describe(title: String, text: String): Guidance {
+        val titleDistance = MANEUVER_DISTANCE.find(title.trim())
+        var distance = titleDistance?.groupValues?.get(1)
+        val segments = text.split('•', '·', '|', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+        val remaining = segments.filter { segment ->
+            val match = MANEUVER_DISTANCE.matchEntire(segment) ?: return@filter true
+            if (distance == null) distance = match.groupValues[1]
+            match.groupValues[1] != distance
+        }
+        val titleRest = if (titleDistance != null) {
+            title.trim().substring(titleDistance.range.last + 1).trim(' ', '-', '–', '—', '•', '·', ':', ',')
+        } else {
+            title.trim()
+        }
+        val maneuver = titleRest.ifBlank { remaining.firstOrNull().orEmpty() }
+        return Guidance(
+            distance = distance,
+            maneuver = maneuver.replaceFirstChar { it.uppercase() },
+            status = remaining.filter { it != maneuver }.joinToString(" • "),
+            turnDirection = parseTurnDirection("$title $text")
+        )
+    }
+
+    private val MANEUVER_DISTANCE = Regex(
+        """^(?:in\s+)?(\d+(?:[.,]\d+)?\s*(?:meters?|miles?|km|ft|mi|m))\b""",
+        RegexOption.IGNORE_CASE
+    )
+
     fun parseTurnDirection(content: String): TurnDirection {
         val lower = content.lowercase()
         return when {

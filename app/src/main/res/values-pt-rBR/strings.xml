@@ -100,7 +100,7 @@
     <string name="card_color_studio_desc">Ajuste a opacidade do fundo da ilha, capa de álbum e temas de cores vibrantes</string>
     <string name="card_color_studio_status">%1$d%% de Opacidade</string>
     <string name="card_gestures_guide_title">Controles de Gestos e Guia</string>
-    <string name="card_gestures_guide_desc">Deslize para cima para dispensar, para baixo para janela flutuante e paginação horizontal</string>
+    <string name="card_gestures_guide_desc">Deslize para cima para recolher, para baixo para janela flutuante e para os lados para alternar</string>
     <string name="card_gestures_guide_status">Guia Interativo</string>
     <string name="card_permissions_setup_title">Permissões e Configuração do Sistema</string>
     <string name="card_permissions_setup_desc">Concessão automática com Shizuku, Acessibilidade, acesso a notificações e otimização de bateria</string>
@@ -174,10 +174,10 @@
     <!-- Customizations / Studio -->
     <string name="opacity_card_title">Opacidade e Transparência da Ilha</string>
     <string name="opacity_card_desc">Ajuste a translucidez do fundo para um visual moderno em vidro fosco</string>
-    <string name="opacity_solid">100%% Sólido</string>
-    <string name="opacity_dark">85%% Escuro</string>
-    <string name="opacity_glass">70%% Vidro</string>
-    <string name="opacity_clear">50%% Claro</string>
+    <string name="opacity_solid" formatted="false">100% Sólido</string>
+    <string name="opacity_dark" formatted="false">85% Escuro</string>
+    <string name="opacity_glass" formatted="false">70% Vidro</string>
+    <string name="opacity_clear" formatted="false">50% Claro</string>
     <string name="slider_precision_opacity">Opacidade de Precisão</string>
     <string name="media_player_title">Player de Música e Mídia</string>
     <string name="media_player_desc">Configure a arte de fundo ambiente e animações do visualizador</string>
@@ -229,10 +229,10 @@
     <string name="gesture_5_swipe_horizontal_tab">5. Deslizar Esquerda/Direita</string>
     <string name="gesture_1_tap_title">Toque Único</string>
     <string name="gesture_1_tap_sub">Expandir / Recolher</string>
-    <string name="gesture_1_tap_desc">Toque na pílula flutuante para expandi-la em cartões de widgets interativos. Toque em um cartão expandido para abrir o aplicativo correspondente diretamente.</string>
+    <string name="gesture_1_tap_desc">Toque na pílula para expandi-la em um cartão. Toque na mensagem ou no botão de seta para abrir o app, ou em uma área vazia para recolher o cartão.</string>
     <string name="gesture_2_swipe_up_title">Deslizar Rápido para Cima</string>
-    <string name="gesture_2_swipe_up_sub">Dispensar Notificação Atual</string>
-    <string name="gesture_2_swipe_up_desc">Deslize rapidamente para cima no cartão da ilha expandida para dispensar o alerta de notificação visível e retornar à pílula recolhida.</string>
+    <string name="gesture_2_swipe_up_sub">Recolher cartão</string>
+    <string name="gesture_2_swipe_up_desc">Deslize para cima no cartão expandido para recolhê-lo de volta à pílula. A notificação permanece na ilha.</string>
     <string name="gesture_3_hold_swipe_up_title">Segurar + Deslizar para Cima</string>
     <string name="gesture_3_hold_swipe_up_sub">Limpar Todos os Cartões</string>
     <string name="gesture_3_hold_swipe_up_desc">Pressione e segure a ilha por 300 ms até sentir a vibração tátil e, em seguida, deslize para cima para limpar todos os cartões de notificação de uma só vez.</string>
@@ -240,8 +240,8 @@
     <string name="gesture_4_swipe_down_sub">Janela Flutuante</string>
     <string name="gesture_4_swipe_down_desc">Arraste para baixo a partir do cartão da ilha para iniciar o aplicativo ativo no modo multitarefa de Janela Flutuante Livre do Android.</string>
     <string name="gesture_5_swipe_horizontal_title">Deslizar Horizontalmente (Esquerda / Direita)</string>
-    <string name="gesture_5_swipe_horizontal_sub">Alternar Entre Várias Notificações</string>
-    <string name="gesture_5_swipe_horizontal_desc">Quando várias notificações estiverem enfileiradas no Smart Island, deslize horizontalmente para a esquerda ou direita no cartão expandido para navegar entre os alertas ativos.</string>
+    <string name="gesture_5_swipe_horizontal_sub">Alternar / Dispensar</string>
+    <string name="gesture_5_swipe_horizontal_desc">Deslize o cartão expandido para os lados para alternar entre notificações. Deslize a pílula recolhida para os lados para dispensar a notificação exibida.</string>
 
     <!-- Notifications & Privacy Rules -->
     <string name="oem_rules_title">Perfil do Dispositivo e Regras do Fabricante</string>
@@ -258,7 +258,7 @@
     <string name="privacy_app_icon_only">Apenas Ícone do App (Privado)</string>
     <string name="privacy_full_content">Prévia Completa do Conteúdo</string>
     <string name="toggle_network_access_title">Acesso à Rede e Verificação de Atualizações</string>
-    <string name="toggle_network_access_desc">Permitir consultas não autenticadas de somente leitura ao GitHub para atualizações de versão e notas de lançamento. Desative para aplicar o modo 100%% estritamente offline.</string>
+    <string name="toggle_network_access_desc" formatted="false">Permitir consultas não autenticadas de somente leitura ao GitHub para atualizações de versão e notas de lançamento. Desative para aplicar o modo 100% estritamente offline.</string>
     <string name="display_rules_title">Regras de Exibição e Interação</string>
     <string name="display_rules_desc">Personalize a expansão automática, botões de ação rápida e ocultação na barra do sistema</string>
     <string name="toggle_auto_expand_title">Autoexpandir em Nova Notificação</string>
@@ -377,4 +377,30 @@
     <string name="expanded_action_mark_read">Marcar como lida</string>
     <string name="expanded_action_dismiss">Dispensar</string>
     <string name="expanded_action_open">Abrir</string>
+
+    <!-- Island cards and preview -->
+    <string name="island_open_app">Abrir app</string>
+    <string name="island_demo_action">%1$s (demonstração)</string>
+    <string name="island_cannot_open">Não foi possível abrir %1$s</string>
+    <string name="island_app_unavailable">O app não está mais disponível</string>
+    <string name="island_call_incoming">Chamada recebida</string>
+    <string name="island_call_calling">Chamando…</string>
+    <string name="island_call_active">Chamada ativa</string>
+    <string name="island_call_ringing">Tocando…</string>
+    <string name="island_call_answer">Atender</string>
+    <string name="island_call_decline">Recusar</string>
+    <string name="island_call_hang_up">Desligar</string>
+    <string name="island_hotspot_settings">Configurar hotspot</string>
+    <string name="island_navigation">Navegação</string>
+    <string name="island_music_like">Curtir</string>
+    <string name="island_music_repeat">Repetir</string>
+    <string name="island_music_previous">Faixa anterior</string>
+    <string name="island_music_next">Próxima faixa</string>
+    <string name="island_music_play">Reproduzir</string>
+    <string name="island_music_pause">Pausar</string>
+    <string name="island_preview_title">Prévia ao vivo</string>
+    <string name="island_preview_desc">Toque ou deslize para testar os gestos. Usa suas configurações atuais.</string>
+    <string name="island_preview_clear">Limpar</string>
+    <string name="perm_bluetooth_title">Dispositivos próximos (opcional)</string>
+    <string name="perm_bluetooth_desc">Necessário no Android 12 ou superior para mostrar o nome dos dispositivos Bluetooth conectados.</string>
 </resources>
