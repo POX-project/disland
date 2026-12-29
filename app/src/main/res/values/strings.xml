@@ -16,8 +16,8 @@
     <string name="made_by">Made with ❤️ by Animesh Gupta</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">Studio</string>
-    <string name="tab_position">Notch &amp; Layout</string>
+    <string name="tab_studio">Home</string>
+    <string name="tab_position">Layout</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_features">Features</string>
     <string name="tab_system">System &amp; About</string>
@@ -71,9 +71,9 @@
     <!-- Settings Overview -->
     <string name="settings_overview_title">Settings &amp; Preferences</string>
     <string name="settings_overview_desc">Configure island behaviors, colors, gestures, system access, and updates</string>
-    <string name="category_behaviors_launcher">Island Behaviors &amp; Launcher</string>
-    <string name="category_appearance_controls">Appearance &amp; Controls</string>
-    <string name="category_system_core">System &amp; Core Services</string>
+    <string name="category_behaviors_launcher">Behavior</string>
+    <string name="category_appearance_controls">Look &amp; feel</string>
+    <string name="category_system_core">App</string>
     <string name="category_about_community">About &amp; Community</string>
     <string name="configure_features">Configure Features</string>
     <string name="sec_permissions">Permissions</string>
@@ -85,41 +85,33 @@
     <string name="sec_about">About</string>
     <string name="sec_about_desc">App version, privacy policy, terms &amp; contact developer</string>
 
-    <string name="card_notifications_privacy_title">Notifications &amp; Privacy Rules</string>
+    <string name="card_notifications_privacy_title">Notifications &amp; privacy</string>
     <string name="card_notifications_privacy_desc">Lock screen visibility, auto-expansion, quick actions, and app filters</string>
     <string name="card_notifications_privacy_status_lock">Lock Screen Active</string>
     <string name="card_notifications_privacy_status_standard">Standard</string>
-    <string name="card_app_shortcuts_title">App Shortcuts Launcher</string>
+    <string name="card_app_shortcuts_title">App shortcuts</string>
     <string name="card_app_shortcuts_desc">Quick-launch pinned applications or recent apps from collapsed island</string>
     <string name="card_app_shortcuts_status">%1$d/8 pinned</string>
-    <string name="card_notification_history_title">Notification History &amp; Logs</string>
+    <string name="card_notification_history_title">Notification history</string>
     <string name="card_notification_history_desc">View and search saved notifications with day/time grouping &amp; auto-clean timer</string>
     <string name="card_notification_history_status_active">Logging Active</string>
     <string name="card_notification_history_status_disabled">Disabled</string>
-    <string name="card_color_studio_title">Appearance, Opacity &amp; Colors Studio</string>
+    <string name="card_color_studio_title">Colors &amp; effects</string>
     <string name="card_color_studio_desc">Adjust island background opacity/transparency, album backdrop, and vibrant color themes</string>
     <string name="card_color_studio_status">%1$d%% Opacity</string>
-    <string name="card_gestures_guide_title">Gesture Controls &amp; Playground</string>
+    <string name="card_gestures_guide_title">Gestures</string>
     <string name="card_gestures_guide_desc">Swipe up to collapse, down for a floating window, sideways to switch</string>
     <string name="card_gestures_guide_status">Interactive Guide</string>
-    <string name="card_permissions_setup_title">Permissions &amp; System Setup</string>
+    <string name="card_permissions_setup_title">Permissions</string>
     <string name="card_permissions_setup_desc">Shizuku 1-tap auto grant, Accessibility, notification access, and OEM killers</string>
     <string name="card_permissions_setup_status_all">All Granted</string>
-    <string name="card_about_app_title">About Smart Island</string>
+    <string name="card_about_app_title">About</string>
     <string name="card_about_app_desc">Version v%1$s • In-App GitHub Updates • Contributors &amp; Commits</string>
     <string name="card_about_app_status">Open Source</string>
-    <string name="card_support_requests_title">Support &amp; Feature Requests</string>
+    <string name="card_support_requests_title">Support &amp; feedback</string>
     <string name="card_support_requests_desc">Star on GitHub, report issues, and join our active Telegram community</string>
 
     <!-- Detail Screen Titles -->
-    <string name="detail_title_notifications_privacy">Notifications &amp; Privacy</string>
-    <string name="detail_title_app_shortcuts">App Shortcuts Launcher</string>
-    <string name="detail_title_notification_history">Notification History Log</string>
-    <string name="detail_title_color_studio">Appearance, Opacity &amp; Colors</string>
-    <string name="detail_title_gestures_guide">Gesture Guide &amp; Playground</string>
-    <string name="detail_title_permissions_center">Permissions &amp; Setup Center</string>
-    <string name="detail_title_about_app">About Smart Island</string>
-    <string name="detail_title_support_community">Support &amp; Feedback</string>
 
     <!-- Permissions Section -->
     <string name="shizuku_card_title">Shizuku 1-Tap Auto Setup</string>
@@ -129,11 +121,11 @@
     <string name="shizuku_not_running">Shizuku is not running or permission not granted</string>
     <string name="shizuku_success">Permissions granted via Shizuku</string>
     <string name="shizuku_failed">Shizuku setup failed: %1$s</string>
-    <string name="perm_accessibility_title">Accessibility Overlay</string>
+    <string name="perm_accessibility_title">Accessibility overlay</string>
     <string name="perm_accessibility_desc">Allows Smart Island to float dynamically above the status bar and notch area</string>
-    <string name="perm_notification_title">Notification Access</string>
+    <string name="perm_notification_title">Notification access</string>
     <string name="perm_notification_desc">Reads incoming messages, calls, media metadata, and live tracking alerts</string>
-    <string name="perm_battery_title">Battery Optimization Bypass</string>
+    <string name="perm_battery_title">Battery optimization</string>
     <string name="perm_battery_desc">Prevents Android and aggressive OEM task killers from terminating background services</string>
     <string name="perm_status_granted">Granted</string>
     <string name="perm_status_action_required">Action required</string>
@@ -141,8 +133,8 @@
     <string name="btn_grant">Grant</string>
 
     <!-- Positions, Notch & Layout -->
-    <string name="presets_title">Quick Layout Presets</string>
-    <string name="presets_desc">Instant 1-tap positioning calibrated to your device screen width (%1$d dp)</string>
+    <string name="presets_title">Presets</string>
+    <string name="presets_desc">Fitted to your screen (%1$d dp wide)</string>
     <string name="preset_center_hole">Center Hole</string>
     <string name="preset_center_hole_desc">Centered punch hole camera</string>
     <string name="preset_wide_island">Wide Island</string>
@@ -464,9 +456,8 @@
     <string name="lyrics_tap_to_seek">Tap any line to jump</string>
 
     <!-- Profiles Manager -->
-    <string name="card_profiles_title">Island Profiles</string>
+    <string name="card_profiles_title">Profiles</string>
     <string name="card_profiles_desc">Switch between presets, save setups, and build custom configurations</string>
-    <string name="detail_title_profiles">Island Profiles</string>
     <string name="profiles_active_badge">Active</string>
     <string name="profiles_current_setup">Current Active Setup</string>
     <string name="profiles_btn_new">New Profile</string>
@@ -521,4 +512,16 @@
     <string name="island_preview_clear">Clear</string>
     <string name="perm_bluetooth_title">Nearby devices (optional)</string>
     <string name="perm_bluetooth_desc">Needed on Android 12 and later to show the name of connected Bluetooth devices.</string>
+
+    <!-- Home -->
+    <string name="btn_back">Back</string>
+    <string name="home_on">Island is on</string>
+    <string name="home_on_desc">Calls, music and alerts appear at the top of your screen.</string>
+    <string name="home_off">Island is off</string>
+    <string name="home_off_desc">Turn it on to see calls, music and alerts at the top of your screen.</string>
+    <string name="home_setup">Finish setup</string>
+    <string name="home_setup_desc">%1$d of %2$d permissions allowed</string>
+    <string name="home_setup_button">Review permissions</string>
+    <string name="home_try_title">Try an activity</string>
+    <string name="home_permissions_title">What the island needs</string>
 </resources>

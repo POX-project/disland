@@ -7,9 +7,13 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.agupta07505.smartisland.ui.components.StudioChip
+import com.agupta07505.smartisland.ui.components.StudioSlider
+import com.agupta07505.smartisland.ui.components.StudioCard
 import androidx.compose.material.icons.rounded.Timer
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,7 +49,6 @@ import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +79,6 @@ import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import kotlinx.coroutines.launch
 
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableFloatStateOf
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import kotlin.math.abs
@@ -91,6 +93,7 @@ private val PRESET_COLORS = listOf(
     0xFF8B5CF6L to "Purple"
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CustomizationsSection(
     settings: SmartIslandSettings,
@@ -149,13 +152,7 @@ fun CustomizationsSection(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Card 0: Visual Styling, Blur, Shadows & Specular Border
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -166,7 +163,7 @@ fun CustomizationsSection(
                         Text(
                             text = stringResource(R.string.title_glassmorphism_shadows),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -177,19 +174,19 @@ fun CustomizationsSection(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Theme Presets Row
                 Text(
                     text = stringResource(R.string.theme_preset_title),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
                         "OLED_BLACK" to stringResource(R.string.theme_oled_black),
@@ -206,13 +203,10 @@ fun CustomizationsSection(
                             "NEUMORPHIC" -> localBackgroundBlur == 0f && abs(localInnerShadowRadius - 10f) < 2f && settings.innerShadowColor == 0xFF000000L
                             else -> false
                         }
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     scope.launch {
                                         repository.setVisualThemePreset(presetKey)
                                         when (presetKey) {
@@ -270,24 +264,10 @@ fun CustomizationsSection(
                                         Toast.makeText(context, context.getString(R.string.toast_theme_applied, label), Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier
-                                    .padding(vertical = 8.dp, horizontal = 2.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 9.sp,
-                                maxLines = 1
-                            )
-                        }
+)
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Section A: Outer Floating Shadows
                 Row(
@@ -352,7 +332,6 @@ fun CustomizationsSection(
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Section B: Specular Hairline Rim / Inner Border
                 SliderSettingItem(
@@ -391,7 +370,6 @@ fun CustomizationsSection(
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Section C: Inset Inner Shadow / Inner Glow
                 SliderSettingItem(
@@ -430,7 +408,6 @@ fun CustomizationsSection(
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Section D: Frosted Glass & Blur
                 SliderSettingItem(
@@ -475,7 +452,7 @@ fun CustomizationsSection(
                         Toast.makeText(context, context.getString(R.string.toast_reset_visual_styles), Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -485,13 +462,7 @@ fun CustomizationsSection(
         }
 
         // Card 1: Island Opacity & Transparency
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -502,7 +473,7 @@ fun CustomizationsSection(
                         Text(
                             text = stringResource(R.string.opacity_card_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -522,16 +493,17 @@ fun CustomizationsSection(
                         Text(
                             text = "${(localOpacity * 100).toInt()}%",
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
                 // Preset Chips Row
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
                         1.0f to stringResource(R.string.opacity_solid),
@@ -540,28 +512,14 @@ fun CustomizationsSection(
                         0.50f to stringResource(R.string.opacity_clear)
                     ).forEach { (targetVal, label) ->
                         val isSelected = abs(localOpacity - targetVal) < 0.04f
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     localOpacity = targetVal
                                     scope.launch { repository.setOpacity(targetVal) }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 8.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                        }
+)
                     }
                 }
 
@@ -578,18 +536,12 @@ fun CustomizationsSection(
             }
         }
         // Card 1: Music Player Experience
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = stringResource(R.string.media_player_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -661,13 +613,7 @@ fun CustomizationsSection(
         }
 
         // Card 2: Feature Accent Colors Studio
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -677,7 +623,7 @@ fun CustomizationsSection(
                 Text(
                     text = stringResource(R.string.color_studio_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -686,7 +632,6 @@ fun CustomizationsSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Feature Color Rows
                 FeatureColorRow(
@@ -903,7 +848,7 @@ fun CustomizationsSection(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -951,7 +896,7 @@ private fun FeatureColorRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -1044,7 +989,7 @@ private fun RgbColorPickerDialog(
         title = {
             Text(
                 text = title.ifEmpty { stringResource(R.string.dialog_color_picker_title) },
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
         },
         text = {
@@ -1070,7 +1015,7 @@ private fun RgbColorPickerDialog(
                     Text(
                         text = hexCode,
                         color = if (red * 0.299 + green * 0.587 + blue * 0.114 > 186) Color.Black else Color.White,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     )
                 }
@@ -1084,7 +1029,7 @@ private fun RgbColorPickerDialog(
                         Text(stringResource(R.string.color_red), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text("$red", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Slider(
+                    StudioSlider(
                         value = red.toFloat(),
                         onValueChange = { red = it.toInt() },
                         valueRange = 0f..255f,
@@ -1101,7 +1046,7 @@ private fun RgbColorPickerDialog(
                         Text(stringResource(R.string.color_green), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text("$green", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Slider(
+                    StudioSlider(
                         value = green.toFloat(),
                         onValueChange = { green = it.toInt() },
                         valueRange = 0f..255f,
@@ -1118,7 +1063,7 @@ private fun RgbColorPickerDialog(
                         Text(stringResource(R.string.color_blue), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text("$blue", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Slider(
+                    StudioSlider(
                         value = blue.toFloat(),
                         onValueChange = { blue = it.toInt() },
                         valueRange = 0f..255f,
@@ -1134,7 +1079,7 @@ private fun RgbColorPickerDialog(
                     onSave(finalColor)
                 }
             ) {
-                Text(stringResource(R.string.btn_save_color), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.btn_save_color), fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {

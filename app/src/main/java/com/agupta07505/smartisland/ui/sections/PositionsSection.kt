@@ -7,6 +7,17 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.agupta07505.smartisland.ui.components.StudioChip
+import com.agupta07505.smartisland.ui.components.stageColor
+import com.agupta07505.smartisland.ui.components.StageShape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import com.agupta07505.smartisland.ui.components.StudioCard
 import com.agupta07505.smartisland.ui.components.IslandPreview
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
@@ -44,7 +55,6 @@ import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +71,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -81,10 +90,14 @@ import com.agupta07505.smartisland.ui.SliderSettingItem
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PositionsSection(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository,
+    scrollState: ScrollState = rememberScrollState(),
+    topInset: Dp = 0.dp,
+    bottomPadding: Dp = 0.dp,
     onNavigateToProfiles: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
@@ -131,16 +144,15 @@ fun PositionsSection(
         SmartIslandSettings.MAX_X_OFFSET
     )
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // The sliders below are applied here immediately, before they are saved
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Stays in view while the sliders below are moved; they apply here before they are saved
         IslandPreview(
             settings = settings.copy(
                 width = localWidth,
                 height = localHeight,
                 xOffset = localXOffset,
+                yOffset = localYOffset,
+                expandedTopMargin = localExpandedTopMargin,
                 cornerRadius = localCornerRadius,
                 opacity = localOpacity,
                 contentHorizontalPadding = localHorizontalPadding,
@@ -155,17 +167,23 @@ fun PositionsSection(
                 SmartIslandNotificationRepository().apply { showDemo(IslandMode.Music) }.notifications.value
             },
             onDismiss = {},
-            onDismissAll = {}
+            onDismissAll = {},
+            topInset = topInset,
+            modifier = Modifier
+                .clip(StageShape)
+                .background(stageColor(IslandMode.Music))
+                .padding(bottom = 8.dp)
         )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = bottomPadding),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
 
         // Card 1: Quick Responsive Layout Presets
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -181,7 +199,7 @@ fun PositionsSection(
                         Text(
                             text = stringResource(R.string.presets_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -192,7 +210,6 @@ fun PositionsSection(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Presets 2x2 Responsive Grid
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -394,7 +411,7 @@ fun PositionsSection(
                                 Text(
                                     text = stringResource(R.string.template_section_title),
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -417,7 +434,7 @@ fun PositionsSection(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = CircleShape,
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Text(
@@ -439,7 +456,7 @@ fun PositionsSection(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp)
+                                shape = CircleShape
                             ) {
                                 Text(
                                     text = stringResource(R.string.btn_apply_template),
@@ -453,7 +470,7 @@ fun PositionsSection(
                             OutlinedButton(
                                 onClick = onNavigateToProfiles,
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = CircleShape,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                             ) {
                                 Icon(
@@ -478,18 +495,12 @@ fun PositionsSection(
         }
 
         // Card 2: Precision Dimensions & Offsets
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(Modifier.padding(20.dp)) {
                 Text(
                     text = stringResource(R.string.precision_tuning_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -561,9 +572,10 @@ fun PositionsSection(
                     )
 
                     // Quick Opacity Preset Chips
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
                             1.0f to "100%",
@@ -572,28 +584,14 @@ fun PositionsSection(
                             0.50f to "50%"
                         ).forEach { (targetVal, label) ->
                             val isSelected = abs(localOpacity - targetVal) < 0.04f
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
+                            StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                         localOpacity = targetVal
                                         scope.launch { repository.setOpacity(targetVal) }
                                     }
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .padding(vertical = 6.dp)
-                                        .fillMaxWidth(),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                            }
+)
                         }
                     }
                 }
@@ -610,7 +608,7 @@ fun PositionsSection(
                         Text(
                             text = stringResource(R.string.toggle_drop_shadow_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(2.dp))
@@ -642,7 +640,7 @@ fun PositionsSection(
                         Text(
                             text = stringResource(R.string.toggle_pinch_notch_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(2.dp))
@@ -673,7 +671,7 @@ fun PositionsSection(
                         Toast.makeText(context, context.getString(R.string.toast_reset_position), Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -683,18 +681,12 @@ fun PositionsSection(
         }
 
         // Card 3: Content Spacing & Paddings
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(Modifier.padding(20.dp)) {
                 Text(
                     text = stringResource(R.string.title_paddings_tuning),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -717,42 +709,28 @@ fun PositionsSection(
                 )
 
                 // Quick Padding Chips
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 4.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        8f to "8\nTight",
-                        12f to "12\nDefault",
-                        16f to "16\nComfort",
-                        22f to "22\nWide"
+                        8f to "Tight",
+                        12f to "Default",
+                        16f to "Comfort",
+                        22f to "Wide"
                     ).forEach { (padVal, label) ->
                         val isSelected = abs(localHorizontalPadding - padVal) < 1f
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     localHorizontalPadding = padVal
                                     scope.launch { repository.setContentHorizontalPadding(padVal) }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 6.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 10.sp
-                            )
-                        }
+)
                     }
                 }
 
@@ -787,18 +765,12 @@ fun PositionsSection(
         }
 
         // Card 4: Detailed (Expanded) Mode Spacing & Paddings
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(Modifier.padding(20.dp)) {
                 Text(
                     text = stringResource(R.string.title_expanded_mode_tuning),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -821,42 +793,28 @@ fun PositionsSection(
                 )
 
                 // Quick Margin Chips (Edge-to-Edge, Compact, Floating)
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 4.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        0f to "0\nEdge",
-                        8f to "8\nSnug",
-                        12f to "12\nDefault",
-                        20f to "20\nFloat"
+                        0f to "Edge",
+                        8f to "Snug",
+                        12f to "Default",
+                        20f to "Float"
                     ).forEach { (marginVal, label) ->
                         val isSelected = abs(localExpandedScreenMargin - marginVal) < 1f
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     localExpandedScreenMargin = marginVal
                                     scope.launch { repository.setExpandedScreenMargin(marginVal) }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 6.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 10.sp
-                            )
-                        }
+)
                     }
                 }
 
@@ -902,42 +860,28 @@ fun PositionsSection(
                     }
                 )
 
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        14f to "14\nSnug",
-                        18f to "18\nDefault",
-                        22f to "22\nPlush",
-                        28f to "28\nTall"
+                        14f to "Snug",
+                        18f to "Default",
+                        22f to "Plush",
+                        28f to "Tall"
                     ).forEach { (paddingVal, label) ->
                         val isSelected = abs(localExpandedContentVerticalPadding - paddingVal) < 1f
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     localExpandedContentVerticalPadding = paddingVal
                                     scope.launch { repository.setExpandedContentVerticalPadding(paddingVal) }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 6.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 10.sp
-                            )
-                        }
+)
                     }
                 }
 
@@ -977,18 +921,12 @@ fun PositionsSection(
         }
 
         // Card 5: Animation & Physics
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(Modifier.padding(20.dp)) {
                 Text(
                     text = stringResource(R.string.title_animation_settings),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -999,24 +937,22 @@ fun PositionsSection(
                 )
 
                 // Physics Presets
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
                         Triple("APPLE", stringResource(R.string.anim_preset_apple), abs(localSpringStiffness - 460f) < 30f && abs(localSpringDamping - 0.72f) < 0.04f),
                         Triple("XIAOMI", stringResource(R.string.anim_preset_xiaomi), abs(localSpringStiffness - 580f) < 30f && abs(localSpringDamping - 0.68f) < 0.04f),
                         Triple("GENTLE", stringResource(R.string.anim_preset_gentle), abs(localSpringStiffness - 340f) < 30f && abs(localSpringDamping - 0.82f) < 0.04f)
                     ).forEach { (presetKey, label, isSelected) ->
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     scope.launch {
                                         repository.setAnimationPreset(presetKey)
                                         when (presetKey) {
@@ -1038,19 +974,7 @@ fun PositionsSection(
                                         }
                                     }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 8.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 11.sp
-                            )
-                        }
+)
                     }
                 }
 
@@ -1069,11 +993,12 @@ fun PositionsSection(
                 )
 
                 // Quick Delay Preset Chips
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 4.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
                         0 to "0ms",
@@ -1083,29 +1008,14 @@ fun PositionsSection(
                         400 to "400ms"
                     ).forEach { (delayVal, label) ->
                         val isSelected = abs(localAnimationDelay - delayVal) < 15f
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
+                        StudioChip(
+label = label,
+selected = isSelected,
+onClick = {
                                     localAnimationDelay = delayVal.toFloat()
                                     scope.launch { repository.setAnimationDelay(delayVal) }
                                 }
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(vertical = 6.dp)
-                                    .fillMaxWidth(),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                fontSize = 10.sp
-                            )
-                        }
+)
                     }
                 }
 
@@ -1137,6 +1047,7 @@ fun PositionsSection(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -1148,24 +1059,19 @@ private fun PresetCardItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-        label = "presetBorder"
-    )
     val bgColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         label = "presetBg"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         label = "presetIconTint"
     )
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(bgColor)
-            .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
@@ -1179,7 +1085,7 @@ private fun PresetCardItem(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(iconTint.copy(alpha = 0.15f)),
+                        .background(iconTint.copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -1194,7 +1100,7 @@ private fun PresetCardItem(
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = "Active",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1204,14 +1110,13 @@ private fun PresetCardItem(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 14.sp
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

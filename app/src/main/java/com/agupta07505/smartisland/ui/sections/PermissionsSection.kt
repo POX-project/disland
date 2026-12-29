@@ -7,6 +7,9 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.foundation.shape.CircleShape
+import com.agupta07505.smartisland.ui.StatusColors
+import com.agupta07505.smartisland.ui.components.StudioCard
 import androidx.core.content.ContextCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,7 +21,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,18 +35,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FlashOn
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -57,8 +53,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,15 +86,7 @@ fun PermissionsSection(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Shizuku 1-Tap Auto Setup Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -122,7 +108,7 @@ fun PermissionsSection(
                                 .size(42.dp)
                                 .background(
                                     MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
@@ -137,7 +123,7 @@ fun PermissionsSection(
                             Text(
                                 text = stringResource(R.string.shizuku_card_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             val shizukuStateText = when {
@@ -149,7 +135,7 @@ fun PermissionsSection(
                             Text(
                                 text = shizukuStateText,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (ShizukuManager.hasPermission()) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.primary,
+                                color = if (ShizukuManager.hasPermission()) StatusColors.positive else MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -185,21 +171,20 @@ fun PermissionsSection(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Text(
                             text = if (isExecutingShizuku) stringResource(R.string.shizuku_btn_running) else stringResource(R.string.shizuku_btn_run),
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
                 Text(
                     text = stringResource(R.string.shizuku_card_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 16.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -268,15 +253,9 @@ fun PermissionsSection(
         }
 
         // Overlay System Warning Card
-        val warningIconColor = if (isOverlayWarningDisabled) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.onSurfaceVariant
-        val warningBgColor = if (isOverlayWarningDisabled) Color(0xFF0F9F6E).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        val warningIconColor = if (isOverlayWarningDisabled) StatusColors.positive else MaterialTheme.colorScheme.onSurfaceVariant
+        val warningBgColor = if (isOverlayWarningDisabled) StatusColors.positive.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -295,7 +274,7 @@ fun PermissionsSection(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(warningBgColor, shape = RoundedCornerShape(12.dp)),
+                                .background(warningBgColor, shape = CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -309,21 +288,21 @@ fun PermissionsSection(
                             Text(
                                 text = "Suppress System Overlay Warning",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             if (isOverlayWarningDisabled) {
                                 Spacer(Modifier.height(3.dp))
                                 Box(
                                     modifier = Modifier
-                                        .background(Color(0xFF0F9F6E).copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
+                                        .background(StatusColors.positive.copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
                                         text = "Configured",
-                                        color = Color(0xFF0F9F6E),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
+                                        color = StatusColors.positive,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
@@ -341,7 +320,7 @@ fun PermissionsSection(
                                 "Cannot open app notification settings on this device."
                             )
                         },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Text(if (isOverlayWarningDisabled) "Open" else "Hide Alert", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -351,22 +330,15 @@ fun PermissionsSection(
                 Text(
                     text = "Opens Android system notification channels to hide the persistent \"Smart Island is displaying over other apps\" banner.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 16.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
         // OEM Autostart & Kill Protection Card
-        val oemIconColor = if (isOemAutostartEnabled) Color(0xFF0F9F6E) else MaterialTheme.colorScheme.tertiary
-        val oemBgColor = if (isOemAutostartEnabled) Color(0xFF0F9F6E).copy(alpha = 0.12f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        val oemIconColor = if (isOemAutostartEnabled) StatusColors.positive else MaterialTheme.colorScheme.tertiary
+        val oemBgColor = if (isOemAutostartEnabled) StatusColors.positive.copy(alpha = 0.12f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -385,7 +357,7 @@ fun PermissionsSection(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(oemBgColor, shape = RoundedCornerShape(12.dp)),
+                                .background(oemBgColor, shape = CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -399,21 +371,21 @@ fun PermissionsSection(
                             Text(
                                 text = "OEM Autostart & Kill Protection",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             if (isOemAutostartEnabled) {
                                 Spacer(Modifier.height(3.dp))
                                 Box(
                                     modifier = Modifier
-                                        .background(Color(0xFF0F9F6E).copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
+                                        .background(StatusColors.positive.copy(alpha = 0.12f), shape = RoundedCornerShape(6.dp))
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
                                         text = "Configured",
-                                        color = Color(0xFF0F9F6E),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
+                                        color = StatusColors.positive,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
@@ -434,10 +406,10 @@ fun PermissionsSection(
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = CircleShape,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                             ) {
-                                Text("Shizuku", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Shizuku", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         OutlinedButton(
@@ -445,7 +417,7 @@ fun PermissionsSection(
                                 isOemAutostartEnabled = true
                                 OemAutostartUtil.openAutostartSettings(context)
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text("Fix Kills", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -456,8 +428,7 @@ fun PermissionsSection(
                 Text(
                     text = "On Xiaomi/HyperOS, Samsung OneUI, OPPO ColorOS, and Vivo OriginOS, enable Autostart to prevent custom OEM task killers from terminating Smart Island.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 16.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

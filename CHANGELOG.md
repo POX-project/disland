@@ -4,6 +4,25 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [8.0.0] - 2026-12-29
+
+### Changed
+
+- **New look for the whole app**, built around the island itself: black, white and pill shapes, with colour coming from the activity on the island. Light and dark themes are both redrawn.
+- **Home** opens on a coloured stage with the live island. It says in one line whether the island is on, off or still needs permissions, and changes colour with the activity you try.
+- **Try an activity**: all 13 activities are one tap away as chips instead of separate cards.
+- **Navigation** is a floating island-shaped bar. Settings pages open with a large title and a back button.
+- **Layout** keeps the live island in view at the top while you scroll the controls. Sliders have larger - and + buttons.
+- **Gestures** is a single list; tap a gesture to read how to do it.
+- **Settings, Permissions, Profiles, Colors, Shortcuts, History, About and Support** share one card, row, chip and button style.
+- **Island cards** use the same typeface and button colours as the app.
+- Shorter names for pages and presets in English, and shorter tab names in Portuguese and Chinese.
+- New typeface: Figtree (SIL Open Font License, see `docs/licenses/Figtree-OFL.txt`).
+
+### Fixed
+
+- Text smaller than 12sp is gone from the app screens, and status colours are readable in both themes.
+
 ## [7.1.0] - 2026-12-28
 
 ### Added

@@ -7,15 +7,15 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.components.StudioChip
+import com.agupta07505.smartisland.ui.StatusColors
+import com.agupta07505.smartisland.ui.components.StudioCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,9 +41,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
@@ -52,8 +50,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -128,13 +124,7 @@ fun ProfilesSection(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Hero Card: Current Active Profile & Quick Actions
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -172,7 +162,7 @@ fun ProfilesSection(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                        Column {
+                        Column(Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.profiles_current_setup),
                                 style = MaterialTheme.typography.labelMedium,
@@ -181,7 +171,7 @@ fun ProfilesSection(
                             Text(
                                 text = activeProfile?.name ?: stringResource(R.string.card_profiles_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -190,8 +180,8 @@ fun ProfilesSection(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF0F9F6E).copy(alpha = 0.15f))
-                            .border(1.dp, Color(0xFF0F9F6E).copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                            .background(StatusColors.positive.copy(alpha = 0.15f))
+                            .border(1.dp, StatusColors.positive.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Row(
@@ -201,16 +191,16 @@ fun ProfilesSection(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = Color(0xFF0F9F6E),
+                                tint = StatusColors.positive,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = stringResource(R.string.profiles_active_badge),
                                 maxLines = 1,
                                 softWrap = false,
-                                color = Color(0xFF0F9F6E),
+                                color = StatusColors.positive,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -238,7 +228,7 @@ fun ProfilesSection(
                     Button(
                         onClick = { showCreateDialog = true },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -258,7 +248,7 @@ fun ProfilesSection(
                                     ).show()
                                 }
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = CircleShape,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                         ) {
                             Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -317,15 +307,10 @@ fun ProfilesSection(
                     ProfileFilterTab.Presets -> stringResource(R.string.profiles_tab_presets)
                     ProfileFilterTab.Custom -> stringResource(R.string.profiles_tab_custom)
                 }
-                FilterChip(
+                StudioChip(
+                    label = "$label ($count)",
                     selected = selectedTab == tab,
-                    onClick = { selectedTab = tab },
-                    label = { Text("$label ($count)", fontWeight = FontWeight.SemiBold) },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary
-                    )
+                    onClick = { selectedTab = tab }
                 )
             }
         }
@@ -519,7 +504,7 @@ private fun ActiveIslandMiniPreview(settings: SmartIslandSettings) {
                 Text(
                     text = "${settings.width.toInt()} × ${settings.height.toInt()} dp",
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -551,12 +536,12 @@ private fun ProfileItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onApply),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f)
+            containerColor = if (isActive) MaterialTheme.colorScheme.surface
             else MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(2.dp, borderColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -578,7 +563,7 @@ private fun ProfileItemCard(
                     Box(
                         modifier = Modifier
                             .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(
                                 if (isActive) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
@@ -601,7 +586,7 @@ private fun ProfileItemCard(
                             Text(
                                 text = profile.name,
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -618,8 +603,8 @@ private fun ProfileItemCard(
                                         text = "Preset",
                                         maxLines = 1,
                                         softWrap = false,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
@@ -645,7 +630,7 @@ private fun ProfileItemCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF0F9F6E).copy(alpha = 0.15f))
+                            .background(StatusColors.positive.copy(alpha = 0.15f))
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Row(
@@ -655,23 +640,23 @@ private fun ProfileItemCard(
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
-                                tint = Color(0xFF0F9F6E),
+                                tint = StatusColors.positive,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = stringResource(R.string.profiles_active_badge),
                                 maxLines = 1,
                                 softWrap = false,
-                                color = Color(0xFF0F9F6E),
+                                color = StatusColors.positive,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
                 } else {
                     Button(
                         onClick = onApply,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         contentPadding = ButtonDefaults.ContentPadding,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         modifier = Modifier.height(34.dp)
@@ -680,7 +665,7 @@ private fun ProfileItemCard(
                             text = stringResource(R.string.profiles_btn_apply),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -763,7 +748,7 @@ private fun CreateProfileDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(stringResource(R.string.profiles_dialog_create_title), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.profiles_dialog_create_title), fontWeight = FontWeight.SemiBold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -801,7 +786,7 @@ private fun CreateProfileDialog(
                                 .clickable { name = suggestion }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Text(suggestion, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(suggestion, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -825,7 +810,7 @@ private fun CreateProfileDialog(
                     }
                 },
                 enabled = name.isNotBlank(),
-                shape = RoundedCornerShape(12.dp)
+                shape = CircleShape
             ) {
                 Text(stringResource(R.string.btn_save_template))
             }
@@ -863,7 +848,7 @@ private fun RenameProfileDialog(
             Button(
                 onClick = { if (newName.isNotBlank()) onConfirm(newName) },
                 enabled = newName.isNotBlank(),
-                shape = RoundedCornerShape(12.dp)
+                shape = CircleShape
             ) {
                 Text(stringResource(android.R.string.ok))
             }
@@ -908,7 +893,7 @@ private fun ImportProfileDialog(
             Button(
                 onClick = { if (jsonText.isNotBlank()) onImport(jsonText) },
                 enabled = jsonText.isNotBlank(),
-                shape = RoundedCornerShape(12.dp)
+                shape = CircleShape
             ) {
                 Text(stringResource(R.string.profiles_btn_import))
             }
@@ -952,7 +937,7 @@ private fun ExportProfileDialog(
                         text = jsonString,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -967,7 +952,7 @@ private fun ExportProfileDialog(
                         clipboard.setPrimaryClip(clip)
                         Toast.makeText(context, context.getString(R.string.profiles_toast_copied), Toast.LENGTH_SHORT).show()
                     },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -984,7 +969,7 @@ private fun ExportProfileDialog(
                         context.startActivity(Intent.createChooser(shareIntent, "Share Profile"))
                         onDismiss()
                     },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))

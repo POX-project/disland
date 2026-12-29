@@ -6,7 +6,9 @@
 
 package com.agupta07505.smartisland.ui.sections
 
-import androidx.compose.foundation.BorderStroke
+import com.agupta07505.smartisland.ui.components.StudioChip
+import androidx.compose.foundation.shape.CircleShape
+import com.agupta07505.smartisland.ui.components.StudioCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,18 +25,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Timer
@@ -48,9 +47,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import com.agupta07505.smartisland.ui.SliderSettingItem
 import kotlin.math.roundToInt
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -74,8 +70,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -112,13 +106,7 @@ fun NotificationsAndPrivacySection(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Group 0: Device Profile & OEM Compatibility Rules
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -135,7 +123,7 @@ fun NotificationsAndPrivacySection(
                             .size(40.dp)
                             .background(
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = CircleShape
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -150,7 +138,7 @@ fun NotificationsAndPrivacySection(
                         Text(
                             text = stringResource(R.string.oem_rules_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -161,7 +149,6 @@ fun NotificationsAndPrivacySection(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Device Selector Dropdown
                 ExposedDropdownMenuBox(
@@ -243,14 +230,13 @@ fun NotificationsAndPrivacySection(
                         Text(
                             text = stringResource(R.string.active_rules_title, effectiveDevice.displayName),
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = stringResource(R.string.active_rules_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 16.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -258,13 +244,7 @@ fun NotificationsAndPrivacySection(
         }
 
         // Group 1: Lock Screen & Privacy
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -274,7 +254,7 @@ fun NotificationsAndPrivacySection(
                 Text(
                     text = stringResource(R.string.lock_screen_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -283,13 +263,11 @@ fun NotificationsAndPrivacySection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 ToggleRowItem(
                     title = stringResource(R.string.toggle_show_lock_screen_title),
                     subtitle = stringResource(R.string.toggle_show_lock_screen_desc),
                     icon = Icons.Rounded.Lock,
-                    iconColor = Color(0xFFF59E0B),
                     checked = settings.showOnLockScreen,
                     onCheckedChange = { scope.launch { repository.setShowOnLockScreen(it) } }
                 )
@@ -333,7 +311,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_network_access_title),
                     subtitle = stringResource(R.string.toggle_network_access_desc),
                     icon = Icons.Rounded.Public,
-                    iconColor = Color(0xFF10B981),
                     checked = settings.allowNetworkChecks,
                     onCheckedChange = { scope.launch { repository.setAllowNetworkChecks(it) } }
                 )
@@ -341,13 +318,7 @@ fun NotificationsAndPrivacySection(
         }
 
         // Group 2: Display & Expansion Behavior
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -357,7 +328,7 @@ fun NotificationsAndPrivacySection(
                 Text(
                     text = stringResource(R.string.display_rules_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -366,13 +337,11 @@ fun NotificationsAndPrivacySection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 ToggleRowItem(
                     title = stringResource(R.string.toggle_auto_expand_title),
                     subtitle = stringResource(R.string.toggle_auto_expand_desc),
                     icon = Icons.Rounded.NotificationsActive,
-                    iconColor = Color(0xFF38BDF8),
                     checked = settings.autoExpandOnNotification,
                     onCheckedChange = { scope.launch { repository.setAutoExpandOnNotification(it) } }
                 )
@@ -382,7 +351,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_quick_actions_title),
                     subtitle = stringResource(R.string.toggle_quick_actions_desc),
                     icon = Icons.Rounded.TouchApp,
-                    iconColor = Color(0xFF6366F1),
                     checked = settings.showNotificationActions,
                     onCheckedChange = { scope.launch { repository.setShowNotificationActions(it) } }
                 )
@@ -392,7 +360,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_mirror_only_title),
                     subtitle = stringResource(R.string.toggle_mirror_only_desc),
                     icon = Icons.Rounded.VisibilityOff,
-                    iconColor = Color(0xFFA855F7),
                     checked = settings.hideFromNotificationShade,
                     onCheckedChange = { scope.launch { repository.setHideFromNotificationShade(it) } }
                 )
@@ -402,7 +369,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_show_in_landscape_title),
                     subtitle = stringResource(R.string.toggle_show_in_landscape_desc),
                     icon = Icons.Rounded.ScreenRotation,
-                    iconColor = Color(0xFFF97316),
                     checked = settings.showInLandscape,
                     onCheckedChange = { scope.launch { repository.setShowInLandscape(it) } }
                 )
@@ -412,7 +378,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_auto_hide_idle_title),
                     subtitle = stringResource(R.string.toggle_auto_hide_idle_desc),
                     icon = Icons.Rounded.Visibility,
-                    iconColor = Color(0xFF06B6D4),
                     checked = settings.hideWhenIdle,
                     onCheckedChange = { scope.launch { repository.setHideWhenIdle(it) } }
                 )
@@ -422,7 +387,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_auto_hide_pill_title),
                     subtitle = stringResource(R.string.toggle_auto_hide_pill_desc),
                     icon = Icons.Rounded.Timer,
-                    iconColor = Color(0xFF8B5CF6),
                     checked = settings.autoHidePill,
                     onCheckedChange = { scope.launch { repository.setAutoHidePill(it) } }
                 )
@@ -474,13 +438,7 @@ fun NotificationsAndPrivacySection(
         }
 
         // Group 3: Real-Time Services (Live Activities & Maps)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -490,7 +448,7 @@ fun NotificationsAndPrivacySection(
                 Text(
                     text = stringResource(R.string.live_nav_services_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -499,13 +457,11 @@ fun NotificationsAndPrivacySection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 ToggleRowItem(
                     title = stringResource(R.string.toggle_live_activities_title),
                     subtitle = stringResource(R.string.toggle_live_activities_desc),
                     icon = Icons.Rounded.DirectionsCar,
-                    iconColor = Color(0xFF10B981),
                     checked = settings.liveActivitiesEnabled,
                     onCheckedChange = { scope.launch { repository.setLiveActivitiesEnabled(it) } }
                 )
@@ -515,7 +471,6 @@ fun NotificationsAndPrivacySection(
                     title = stringResource(R.string.toggle_navigation_title),
                     subtitle = stringResource(R.string.toggle_navigation_desc),
                     icon = Icons.Rounded.Map,
-                    iconColor = Color(0xFFF97316),
                     checked = settings.navigationEnabled,
                     onCheckedChange = { scope.launch { repository.setNavigationEnabled(it) } }
                 )
@@ -538,13 +493,7 @@ fun NotificationsAndPrivacySection(
             }
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -554,7 +503,7 @@ fun NotificationsAndPrivacySection(
                 Text(
                     text = stringResource(R.string.app_alerts_manager_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -579,7 +528,6 @@ fun NotificationsAndPrivacySection(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 if (filteredApps.isEmpty()) {
                     Text(
@@ -637,11 +585,11 @@ fun NotificationsAndPrivacySection(
                                         repository.setDisabledNotificationPackages(settings.disabledNotificationPackages - targets)
                                     }
                                 },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = CircleShape,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.height(32.dp)
                             ) {
-                                Text(stringResource(R.string.btn_select_all), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.btn_select_all), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
 
                             OutlinedButton(
@@ -651,11 +599,11 @@ fun NotificationsAndPrivacySection(
                                         repository.setDisabledNotificationPackages(settings.disabledNotificationPackages + targets)
                                     }
                                 },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = CircleShape,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.height(32.dp)
                             ) {
-                                Text(stringResource(R.string.btn_deselect_all), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.btn_deselect_all), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -735,7 +683,6 @@ private fun ToggleRowItem(
     subtitle: String,
     icon: ImageVector,
     checked: Boolean,
-    iconColor: Color = MaterialTheme.colorScheme.primary,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
@@ -747,26 +694,15 @@ private fun ToggleRowItem(
     ) {
         Row(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        if (checked) iconColor.copy(alpha = 0.14f)
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (checked) iconColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -778,8 +714,7 @@ private fun ToggleRowItem(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 16.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -798,23 +733,5 @@ private fun PrivacySegmentButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
-        )
-    ) {
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-        )
-    }
+    StudioChip(label = label, selected = selected, onClick = onClick, modifier = modifier)
 }

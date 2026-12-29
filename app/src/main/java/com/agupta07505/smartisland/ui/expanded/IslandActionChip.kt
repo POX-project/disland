@@ -49,8 +49,8 @@ internal fun IslandActionChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    containerColor: Color = Color(0xFFE2E8F0),
-    contentColor: Color = Color(0xFF1F2937)
+    containerColor: Color = Color(0xFFF5F5F7),
+    contentColor: Color = Color(0xFF0B0B0C)
 ) {
     Row(
         modifier = modifier

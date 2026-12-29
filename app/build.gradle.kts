@@ -30,8 +30,8 @@ android {
         applicationId = "com.agupta07505.smartisland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "7.1.0"
+        versionCode = 11
+        versionName = "8.0.0"
     }
 
     buildFeatures {

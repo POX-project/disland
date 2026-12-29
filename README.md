@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Current release: v7.1.0</strong>
+  <strong>Current release: v8.0.0</strong>
 </p>
 
 <p align="center">
@@ -268,7 +268,9 @@ Contributions are warmly welcomed! Please read [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## License
 
-Smart Island is licensed under the [GNU General Public License v3.0](LICENSE).  
+Smart Island is licensed under the [GNU General Public License v3.0](LICENSE).
+
+The app uses the [Figtree](https://github.com/erikdkennedy/figtree) typeface under the [SIL Open Font License 1.1](docs/licenses/Figtree-OFL.txt).  
 Copyright (C) 2026 **Animesh Gupta**.
 
 ---

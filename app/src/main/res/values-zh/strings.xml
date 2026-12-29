@@ -16,8 +16,8 @@
     <string name="made_by">由 Animesh Gupta 用 ❤️ 制作</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">工作室</string>
-    <string name="tab_position">挖孔与布局</string>
+    <string name="tab_studio">主页</string>
+    <string name="tab_position">布局</string>
     <string name="tab_settings">设置</string>
     <string name="tab_features">功能</string>
     <string name="tab_system">系统与关于</string>
@@ -112,14 +112,6 @@
     <string name="card_support_requests_desc">在 GitHub 点赞 Star、反馈问题并加入 Telegram 社区</string>
 
     <!-- Detail Screen Titles -->
-    <string name="detail_title_notifications_privacy">通知与隐私</string>
-    <string name="detail_title_app_shortcuts">快捷应用启动器</string>
-    <string name="detail_title_notification_history">通知历史记录</string>
-    <string name="detail_title_color_studio">外观、透明度与色彩</string>
-    <string name="detail_title_gestures_guide">手势指南与练习</string>
-    <string name="detail_title_permissions_center">权限与配置中心</string>
-    <string name="detail_title_about_app">关于 Smart Island</string>
-    <string name="detail_title_support_community">支持与反馈</string>
 
     <!-- Permissions Section -->
     <string name="shizuku_card_title">Shizuku 一键自动配置</string>
@@ -403,4 +395,16 @@
     <string name="island_preview_clear">清除</string>
     <string name="perm_bluetooth_title">附近的设备（可选）</string>
     <string name="perm_bluetooth_desc">Android 12 及以上版本需要此权限才能显示已连接蓝牙设备的名称。</string>
+
+    <!-- Home -->
+    <string name="btn_back">返回</string>
+    <string name="home_on">灵动岛已开启</string>
+    <string name="home_on_desc">来电、音乐和提醒会显示在屏幕顶部。</string>
+    <string name="home_off">灵动岛已关闭</string>
+    <string name="home_off_desc">开启后，来电、音乐和提醒会显示在屏幕顶部。</string>
+    <string name="home_setup">完成设置</string>
+    <string name="home_setup_desc">已允许 %1$d / %2$d 项权限</string>
+    <string name="home_setup_button">查看权限</string>
+    <string name="home_try_title">试用一项活动</string>
+    <string name="home_permissions_title">灵动岛所需权限</string>
 </resources>

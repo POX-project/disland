@@ -7,7 +7,9 @@
 
 package com.agupta07505.smartisland.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import com.agupta07505.smartisland.ui.StatusColors
+import com.agupta07505.smartisland.ui.components.StudioCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,8 +28,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
@@ -51,15 +50,9 @@ fun PermissionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val statusColor = if (granted) Color(0xFF0F9F6E) else Color(0xFFE88C25)
+    val statusColor = if (granted) StatusColors.positive else StatusColors.warning
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
+    StudioCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,7 +71,7 @@ fun PermissionCard(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .background(statusColor.copy(alpha = 0.12f), shape = RoundedCornerShape(12.dp)),
+                            .background(statusColor.copy(alpha = 0.12f), shape = CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -92,7 +85,7 @@ fun PermissionCard(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(3.dp))
@@ -104,8 +97,8 @@ fun PermissionCard(
                             Text(
                                 text = if (granted) stringResource(R.string.perm_status_granted) else stringResource(R.string.perm_status_action_required),
                                 color = statusColor,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -114,7 +107,7 @@ fun PermissionCard(
                 if (granted) {
                     OutlinedButton(
                         onClick = onClick,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.primary
@@ -125,14 +118,14 @@ fun PermissionCard(
                 } else {
                     Button(
                         onClick = onClick,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
-                        Text(buttonText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(buttonText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -140,8 +133,7 @@ fun PermissionCard(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 16.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

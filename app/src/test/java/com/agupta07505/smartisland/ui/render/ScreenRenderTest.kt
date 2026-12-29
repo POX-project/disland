@@ -19,8 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -30,6 +29,15 @@ import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.SmartIslandHomeScreen
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.ui.sections.*
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.model.IslandMode
+import com.agupta07505.smartisland.ui.components.HomeStage
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -73,14 +81,14 @@ class ScreenRenderTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { SmartIslandTheme(darkTheme = dark) { SmartIslandHomeScreen(repo, SmartIslandNotificationRepository()) } }
         shoot(name)
-        if (tab != null) { rule.onAllNodesWithText(tab).onFirst().performClick(); shoot(name) }
+        if (tab != null) { rule.onNodeWithContentDescription(tab).performClick(); shoot(name) }
     }
 
     private val s = SmartIslandSettings.Default
     @Test fun studioLight() = home(false, null, "home_studio_light")
     @Test fun studioDark() = home(true, null, "home_studio_dark")
-    @Test fun position() = home(false, "Notch & Layout", "home_position_light")
-    @Test fun positionDark() = home(true, "Notch & Layout", "home_position_dark")
+    @Test fun position() = home(false, "Layout", "home_position_light")
+    @Test fun positionDark() = home(true, "Layout", "home_position_dark")
     @Test fun settings() = home(false, "Settings", "home_settings_light")
     @Test fun rules() = section("sec_rules") { NotificationsAndPrivacySection(s, repo) }
     @Test fun shortcuts() = section("sec_shortcuts") { AppShortcutsSection(s, repo) }
@@ -91,4 +99,46 @@ class ScreenRenderTest {
     @Test fun about() = section("sec_about", true) { AboutSection(s, repo) }
     @Test fun support() = section("sec_support") { SupportSection() }
     @Test fun profiles() = section("sec_profiles") { ProfilesSection(repo, s) }
+
+    private fun tapThrough(name: String, dark: Boolean, vararg labels: Int) {
+        runBlocking { repo.setWelcomeDialogShown(true) }
+        rule.mainClock.autoAdvance = false
+        rule.setContent { SmartIslandTheme(darkTheme = dark) { SmartIslandHomeScreen(repo, SmartIslandNotificationRepository()) } }
+        shoot(name)
+        labels.forEach { id ->
+            val label = rule.activity.getString(id)
+            rule.onNode(hasClickAction() and (hasText(label) or hasContentDescription(label))).performClick()
+            shoot(name)
+        }
+    }
+
+    private fun stage(name: String, dark: Boolean, mode: IslandMode, enabled: Boolean) = section(name, dark) {
+        HomeStage(
+            mode = mode,
+            title = stringResource(if (enabled) R.string.home_on else R.string.home_off),
+            subtitle = stringResource(if (enabled) R.string.home_on_desc else R.string.home_off_desc),
+            enabled = enabled, canEnable = true, onEnabledChange = {}, onSetupClick = {}
+        ) { Spacer(Modifier.height(60.dp)) }
+    }
+
+    @Test fun stageOn() = stage("stage_on", false, IslandMode.IncomingCall, true)
+    @Test fun stageOff() = stage("stage_off", true, IslandMode.Battery, false)
+
+    @Test @Config(qualifiers = "w412dp-h900dp-xhdpi")
+    fun callOpened() = tapThrough("phone_call", false, R.string.mode_incoming_call)
+
+    @Test @Config(qualifiers = "w412dp-h900dp-night-xhdpi")
+    fun liveActivityOpenedDark() = tapThrough("phone_live_dark", true, R.string.mode_live_activity)
+
+    @Test @Config(qualifiers = "w412dp-h900dp-xhdpi")
+    fun colorsPage() = tapThrough("phone_colors", false, R.string.tab_settings, R.string.card_color_studio_title)
+
+    @Test @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun smallPhonePortuguese() = tapThrough("small_pt", false)
+
+    @Test @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun smallPhonePortugueseLayout() = tapThrough("small_pt_layout", false, R.string.tab_position)
+
+    @Test @Config(qualifiers = "zh-rCN-w360dp-h740dp-xhdpi")
+    fun chineseSettings() = tapThrough("small_zh", true, R.string.tab_settings)
 }

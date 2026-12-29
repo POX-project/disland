@@ -16,8 +16,8 @@
     <string name="made_by">Feito com ❤️ por Animesh Gupta</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">Estúdio</string>
-    <string name="tab_position">Entalhe e Layout</string>
+    <string name="tab_studio">Início</string>
+    <string name="tab_position">Layout</string>
     <string name="tab_settings">Configurações</string>
     <string name="tab_features">Recursos</string>
     <string name="tab_system">Sistema e Sobre</string>
@@ -112,14 +112,6 @@
     <string name="card_support_requests_desc">Dê uma estrela no GitHub, relate problemas e participe da nossa comunidade no Telegram</string>
 
     <!-- Detail Screen Titles -->
-    <string name="detail_title_notifications_privacy">Notificações e Privacidade</string>
-    <string name="detail_title_app_shortcuts">Inicializador de Atalhos de Apps</string>
-    <string name="detail_title_notification_history">Histórico de Notificações</string>
-    <string name="detail_title_color_studio">Aparência, Opacidade e Cores</string>
-    <string name="detail_title_gestures_guide">Guia de Gestos e Prática</string>
-    <string name="detail_title_permissions_center">Centro de Permissões e Configuração</string>
-    <string name="detail_title_about_app">Sobre o Smart Island</string>
-    <string name="detail_title_support_community">Suporte e Feedback</string>
 
     <!-- Permissions Section -->
     <string name="shizuku_card_title">Configuração Automática em 1 Toque com Shizuku</string>
@@ -403,4 +395,16 @@
     <string name="island_preview_clear">Limpar</string>
     <string name="perm_bluetooth_title">Dispositivos próximos (opcional)</string>
     <string name="perm_bluetooth_desc">Necessário no Android 12 ou superior para mostrar o nome dos dispositivos Bluetooth conectados.</string>
+
+    <!-- Home -->
+    <string name="btn_back">Voltar</string>
+    <string name="home_on">A ilha está ativa</string>
+    <string name="home_on_desc">Chamadas, músicas e alertas aparecem no topo da tela.</string>
+    <string name="home_off">A ilha está desativada</string>
+    <string name="home_off_desc">Ative para ver chamadas, músicas e alertas no topo da tela.</string>
+    <string name="home_setup">Concluir configuração</string>
+    <string name="home_setup_desc">%1$d de %2$d permissões concedidas</string>
+    <string name="home_setup_button">Ver permissões</string>
+    <string name="home_try_title">Testar uma atividade</string>
+    <string name="home_permissions_title">Do que a ilha precisa</string>
 </resources>

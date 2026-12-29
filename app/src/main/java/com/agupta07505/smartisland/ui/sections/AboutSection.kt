@@ -7,15 +7,14 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.StatusColors
+import com.agupta07505.smartisland.ui.components.StudioCard
 import com.agupta07505.smartisland.util.safeStartActivity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ForkRight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
@@ -53,7 +51,6 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -168,13 +165,7 @@ fun AboutSection(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. GitHub Hub & In-App Update Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -203,7 +194,7 @@ fun AboutSection(
                             Text(
                                 text = stringResource(R.string.github_update_center_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -217,7 +208,7 @@ fun AboutSection(
                     Button(
                         onClick = { checkUpdates() },
                         enabled = updateState !is UpdateState.Checking,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
                         ),
@@ -241,7 +232,7 @@ fun AboutSection(
                         Text(
                             text = if (updateState is UpdateState.Checking) stringResource(R.string.btn_checking_updates) else stringResource(R.string.btn_check_updates),
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -269,7 +260,7 @@ fun AboutSection(
                                     Text(
                                         text = stringResource(R.string.offline_mode_title),
                                         style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
@@ -281,7 +272,7 @@ fun AboutSection(
                                 if (repository != null) {
                                     OutlinedButton(
                                         onClick = { scope.launch { repository.setAllowNetworkChecks(true) } },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = CircleShape,
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         Text("Enable", style = MaterialTheme.typography.labelSmall)
@@ -338,8 +329,8 @@ fun AboutSection(
                     is UpdateState.UpToDate -> {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF10B981).copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f)),
+                            color = StatusColors.positive.copy(alpha = 0.15f),
+                            border = BorderStroke(1.dp, StatusColors.positive.copy(alpha = 0.3f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -350,15 +341,15 @@ fun AboutSection(
                                 Icon(
                                     imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF10B981),
+                                    tint = StatusColors.positive,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Column {
                                     Text(
                                         text = stringResource(R.string.update_up_to_date_title),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF10B981)
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = StatusColors.positive
                                     )
                                     Text(
                                         text = "Smart Island is up to date with the latest features & optimizations.",
@@ -372,8 +363,8 @@ fun AboutSection(
                     is UpdateState.UpdateAvailable -> {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF38BDF8).copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.4f)),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -384,14 +375,14 @@ fun AboutSection(
                                     Icon(
                                         imageVector = Icons.Rounded.Download,
                                         contentDescription = null,
-                                        tint = Color(0xFF38BDF8),
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Text(
                                         text = stringResource(R.string.update_available_title),
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF38BDF8)
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 if (state.release.body.isNotBlank()) {
@@ -412,13 +403,13 @@ fun AboutSection(
                                                 context.safeStartActivity(intent)
                                             } ?: Toast.makeText(context, "Cannot open download link", Toast.LENGTH_SHORT).show()
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
-                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                        shape = CircleShape,
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                     ) {
                                         Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Download APK", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                        Text("Download APK", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                     }
 
                                     OutlinedButton(
@@ -428,7 +419,7 @@ fun AboutSection(
                                                 context.safeStartActivity(intent)
                                             }
                                         },
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = CircleShape,
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
                                         Text("View Release Notes", style = MaterialTheme.typography.labelMedium)
@@ -459,7 +450,7 @@ fun AboutSection(
                 Text(
                     text = stringResource(R.string.repo_insights_title),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -472,7 +463,7 @@ fun AboutSection(
                         icon = Icons.Rounded.Star,
                         label = "Stars",
                         value = repoStats?.stars?.toString() ?: "—",
-                        tint = Color(0xFFF59E0B),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
                             context.safeStartActivity(intent)
@@ -482,7 +473,7 @@ fun AboutSection(
                         icon = Icons.Rounded.ForkRight,
                         label = "Forks",
                         value = repoStats?.forks?.toString() ?: "—",
-                        tint = Color(0xFF38BDF8),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/fork"))
                             context.safeStartActivity(intent)
@@ -492,7 +483,7 @@ fun AboutSection(
                         icon = Icons.Rounded.BugReport,
                         label = "Issues",
                         value = repoStats?.openIssues?.toString() ?: "—",
-                        tint = Color(0xFFEF4444),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/issues"))
                             context.safeStartActivity(intent)
@@ -502,7 +493,7 @@ fun AboutSection(
                         icon = Icons.Rounded.Description,
                         label = "License",
                         value = repoStats?.licenseName ?: "GPL-3.0",
-                        tint = Color(0xFF10B981),
+                        tint = StatusColors.positive,
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/LICENSE"))
                             context.safeStartActivity(intent)
@@ -513,13 +504,7 @@ fun AboutSection(
         }
 
         // 2. Contributors & Community Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -534,13 +519,13 @@ fun AboutSection(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFA855F7).copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.People,
                                 contentDescription = "Contributors",
-                                tint = Color(0xFFA855F7),
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -548,7 +533,7 @@ fun AboutSection(
                             Text(
                                 text = stringResource(R.string.contributors_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -564,10 +549,10 @@ fun AboutSection(
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/CONTRIBUTING.md"))
                             context.safeStartActivity(intent)
                         },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text("Contribute", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("Contribute", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -602,13 +587,7 @@ fun AboutSection(
 
         // 3. Recent Commits & Development Stream Card
         if (recentCommits.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
+            StudioCard {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -618,13 +597,13 @@ fun AboutSection(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF38BDF8).copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Commit,
                                 contentDescription = "Commits",
-                                tint = Color(0xFF38BDF8),
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -632,7 +611,7 @@ fun AboutSection(
                             Text(
                                 text = stringResource(R.string.recent_commits_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -656,13 +635,7 @@ fun AboutSection(
         }
 
         // 4. 100% On-Device & Zero-Telemetry Privacy Shield
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.08f)),
-            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Row(
                 modifier = Modifier.padding(18.dp),
                 verticalAlignment = Alignment.Top,
@@ -672,13 +645,13 @@ fun AboutSection(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF10B981).copy(alpha = 0.2f)),
+                        .background(StatusColors.positive.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Security,
                         contentDescription = "Privacy Shield",
-                        tint = Color(0xFF10B981),
+                        tint = StatusColors.positive,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -686,32 +659,25 @@ fun AboutSection(
                     Text(
                         text = "100% On-Device & Zero Telemetry",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF10B981)
+                        fontWeight = FontWeight.SemiBold,
+                        color = StatusColors.positive
                     )
                     Text(
                         text = "Smart Island does not collect, store, or transmit any user data, identifiers, or notification details. All operations and settings remain strictly on your device. Network queries are unauthenticated, read-only requests for GitHub repository updates.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 18.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
         // 5. Application Information Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(R.string.about_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -720,7 +686,6 @@ fun AboutSection(
                     label = "Version",
                     value = currentVersion,
                     icon = Icons.Rounded.Info,
-                    iconTint = Color(0xFF38BDF8),
                     onClick = {}
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
@@ -729,7 +694,6 @@ fun AboutSection(
                     label = "Privacy Policy",
                     subtitle = "100% On-Device & Zero Tracking",
                     icon = Icons.Rounded.Lock,
-                    iconTint = Color(0xFF10B981),
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/PRIVACY.md"))
                         runCatchingLogged("AboutSection", "Failed to open Privacy Policy") {
@@ -743,7 +707,6 @@ fun AboutSection(
                     label = "Terms of Use",
                     subtitle = "GNU GPL v3 License Terms",
                     icon = Icons.Rounded.Description,
-                    iconTint = Color(0xFFF59E0B),
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland/blob/main/TERMS.md"))
                         runCatchingLogged("AboutSection", "Failed to open Terms of Use") {
@@ -757,7 +720,6 @@ fun AboutSection(
                     label = "Open Source Repository",
                     subtitle = "GitHub • Star & Contribute",
                     icon = Icons.Rounded.Code,
-                    iconTint = Color(0xFFA855F7),
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland"))
                         runCatchingLogged("AboutSection", "Failed to open Open Source link") {
@@ -769,19 +731,13 @@ fun AboutSection(
         }
 
         // 6. Developer & Contact Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+        StudioCard {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     text = "Developer & Contact",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -829,7 +785,7 @@ fun AboutSection(
                         modifier = Modifier.weight(1f)
                     )
                     ContactButton(
-                        icon = { EmailIcon(tint = Color(0xFFEA4335)) },
+                        icon = { EmailIcon(tint = MaterialTheme.colorScheme.onSurface) },
                         label = "Email",
                         onClick = {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
@@ -869,7 +825,7 @@ private fun RepoBadge(
         ) {
             Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
             Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text = value, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = value, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -900,7 +856,7 @@ private fun ContributorChip(
                 Text(
                     text = contributor.login.take(1).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -918,7 +874,7 @@ private fun ContributorChip(
                     text = "${contributor.contributions}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                 )
             }
@@ -969,7 +925,7 @@ private fun CommitRow(
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
@@ -987,7 +943,7 @@ private fun ContactButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = CircleShape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Row(
@@ -1054,8 +1010,8 @@ private fun LinkedinIcon() {
         Text(
             text = "in",
             color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 2.dp)
         )
     }

@@ -13,10 +13,6 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.collection.LruCache
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,7 +48,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
@@ -62,7 +57,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -99,6 +93,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.StatusColors
+import com.agupta07505.smartisland.ui.components.StudioCard
 import com.agupta07505.smartisland.data.INotificationHistoryRepository
 import com.agupta07505.smartisland.data.NotificationHistoryEntry
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -325,12 +321,7 @@ fun NotificationHistorySection(
     ) {
         // Master Toggle Hero Card
         item(key = "header_master_toggle") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            StudioCard {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -349,13 +340,13 @@ fun NotificationHistorySection(
                                 modifier = Modifier
                                     .size(42.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF38BDF8).copy(alpha = 0.15f)),
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Rounded.History,
                                     contentDescription = null,
-                                    tint = Color(0xFF38BDF8),
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -363,13 +354,13 @@ fun NotificationHistorySection(
                                  Text(
                                      text = stringResource(R.string.history_title),
                                      style = MaterialTheme.typography.titleMedium,
-                                     fontWeight = FontWeight.Bold,
+                                     fontWeight = FontWeight.SemiBold,
                                      color = MaterialTheme.colorScheme.onSurface
                                  )
                                  Text(
                                      text = if (settings.enableNotificationHistory) "Logging active • On-device private" else "Disabled",
                                      style = MaterialTheme.typography.bodySmall,
-                                     color = if (settings.enableNotificationHistory) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
+                                     color = if (settings.enableNotificationHistory) StatusColors.positive else MaterialTheme.colorScheme.onSurfaceVariant
                                  )
                             }
                         }
@@ -399,7 +390,7 @@ fun NotificationHistorySection(
                             Icon(
                                 Icons.Rounded.Security,
                                 contentDescription = null,
-                                tint = Color(0xFF10B981),
+                                tint = StatusColors.positive,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -415,12 +406,7 @@ fun NotificationHistorySection(
 
         if (!settings.enableNotificationHistory) {
             item(key = "header_disabled_banner") {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                StudioCard {
                     Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -435,20 +421,19 @@ fun NotificationHistorySection(
                         Text(
                             text = stringResource(R.string.toggle_enable_history_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.toggle_enable_history_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 18.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         if (repository != null) {
                             Button(
                                 onClick = { scope.launch { repository.setEnableNotificationHistory(true) } },
-                                shape = RoundedCornerShape(10.dp)
+                                shape = CircleShape
                             ) {
                                 Text(stringResource(R.string.toggle_enable_history_title))
                             }
@@ -459,12 +444,7 @@ fun NotificationHistorySection(
         } else {
             // Settings & Retention & Search Card
             item(key = "header_controls") {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                StudioCard {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -505,7 +485,7 @@ fun NotificationHistorySection(
 
                                 OutlinedButton(
                                     onClick = { retentionMenuExpanded = true },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = CircleShape,
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(stringResource(currentRetentionRes), style = MaterialTheme.typography.labelSmall)
@@ -576,7 +556,7 @@ fun NotificationHistorySection(
                                     Text(
                                         text = "Filter: $activeAppName",
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     IconButton(
@@ -605,13 +585,13 @@ fun NotificationHistorySection(
                                 if (appSummaries.isNotEmpty()) {
                                     OutlinedButton(
                                         onClick = { showDeleteByAppDialog = true },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = CircleShape,
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                         modifier = Modifier.height(32.dp)
                                     ) {
                                         Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text(stringResource(R.string.btn_delete_app_history), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.btn_delete_app_history), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
 
@@ -624,7 +604,7 @@ fun NotificationHistorySection(
                                     ) {
                                         Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text(stringResource(R.string.btn_clear_history), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.btn_clear_history), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -635,11 +615,7 @@ fun NotificationHistorySection(
 
             if (groupedByDay.isEmpty()) {
                 item(key = "empty_history_placeholder") {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    StudioCard {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -656,7 +632,7 @@ fun NotificationHistorySection(
                             Text(
                                 text = stringResource(R.string.empty_history_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -686,7 +662,7 @@ fun NotificationHistorySection(
                                 Text(
                                     text = dateHeader,
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
@@ -744,14 +720,9 @@ private fun NotificationHistoryItemCard(
             .format(Instant.ofEpochMilli(entry.postTimeMillis))
     }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        modifier = Modifier
+    StudioCard(modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onCardClick)
-    ) {
+            .clickable(onClick = onCardClick)) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -781,7 +752,7 @@ private fun NotificationHistoryItemCard(
                         Text(
                             text = entry.appName.firstOrNull()?.uppercase() ?: "A",
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
@@ -790,7 +761,7 @@ private fun NotificationHistoryItemCard(
                 Text(
                     text = entry.appName,
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -805,7 +776,7 @@ private fun NotificationHistoryItemCard(
                         Text(
                             text = entry.mode,
                             style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                         )
@@ -851,8 +822,7 @@ private fun NotificationHistoryItemCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (isExpanded) Int.MAX_VALUE else 3,
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 18.sp
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -861,7 +831,7 @@ private fun NotificationHistoryItemCard(
                     text = if (isExpanded) "Show less" else "Show more",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { isExpanded = !isExpanded }
                 )
             }
@@ -881,7 +851,7 @@ private fun NotificationHistoryItemCard(
                             Text(
                                 text = action,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -906,13 +876,13 @@ private fun NotificationHistoryItemCard(
                             Toast.makeText(context, "App not installed", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     modifier = Modifier.height(28.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Launch, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Open App", fontSize = 11.sp)
+                    Text("Open App", fontSize = 12.sp)
                 }
 
                 OutlinedButton(
@@ -926,13 +896,13 @@ private fun NotificationHistoryItemCard(
                         clipboard?.setPrimaryClip(clip)
                         Toast.makeText(context, "Notification text copied", Toast.LENGTH_SHORT).show()
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     modifier = Modifier.height(28.dp)
                 ) {
                     Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Copy", fontSize = 11.sp)
+                    Text("Copy", fontSize = 12.sp)
                 }
             }
         }
@@ -947,14 +917,9 @@ private fun DeleteByAppDialog(
     onDeleteApp: (AppNotificationSummary) -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            modifier = Modifier
+        StudioCard(modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 260.dp, max = 520.dp)
-        ) {
+                .heightIn(min = 260.dp, max = 520.dp)) {
             Column(
                 modifier = Modifier
                     .padding(18.dp)
@@ -974,7 +939,7 @@ private fun DeleteByAppDialog(
                         Text(
                             text = "Delete by App",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
@@ -988,7 +953,6 @@ private fun DeleteByAppDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -996,13 +960,9 @@ private fun DeleteByAppDialog(
                 ) {
                     items(appSummaries, key = { it.packageName }) { app ->
                         val icon = rememberAppIcon(app.packageName)
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
+                        StudioCard(modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSelectFilter(app.packageName) }
-                        ) {
+                                .clickable { onSelectFilter(app.packageName) }) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1029,7 +989,7 @@ private fun DeleteByAppDialog(
                                         Text(
                                             text = app.appName.firstOrNull()?.uppercase() ?: "A",
                                             style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.SemiBold
                                         )
                                     }
                                 }
@@ -1038,7 +998,7 @@ private fun DeleteByAppDialog(
                                     Text(
                                         text = app.appName,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1084,14 +1044,9 @@ private fun NotificationDetailDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            modifier = Modifier
+        StudioCard(modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 560.dp)
-        ) {
+                .heightIn(max = 560.dp)) {
             Column(
                 modifier = Modifier
                     .padding(20.dp)
@@ -1113,12 +1068,11 @@ private fun NotificationDetailDialog(
                     Text(
                         text = "Message Inspection Details",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Scrollable Detail Fields
                 Column(
@@ -1151,7 +1105,6 @@ private fun NotificationDetailDialog(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 // Footer Buttons
                 Column(
@@ -1174,7 +1127,7 @@ private fun NotificationDetailDialog(
 
                         Button(
                             onClick = onDismiss,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = CircleShape
                         ) {
                             Text("Close")
                         }
@@ -1201,15 +1154,14 @@ private fun DetailFieldItem(label: String, value: String) {
         Text(
             text = label.uppercase(Locale.getDefault()),
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            lineHeight = 16.sp
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

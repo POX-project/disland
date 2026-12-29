@@ -7,13 +7,30 @@
 
 package com.agupta07505.smartisland.ui
 
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.agupta07505.smartisland.ui.components.StudioRowDivider
+import com.agupta07505.smartisland.ui.components.StudioRow
+import com.agupta07505.smartisland.ui.components.StudioGroupTitle
+import com.agupta07505.smartisland.ui.components.StudioChip
+import com.agupta07505.smartisland.ui.components.StudioCard
+import com.agupta07505.smartisland.ui.components.NavItem
+import com.agupta07505.smartisland.ui.components.IslandNavigationBar
+import com.agupta07505.smartisland.ui.components.HomeStage
+import com.agupta07505.smartisland.ui.components.DemoActivities
 import com.agupta07505.smartisland.util.safeStartActivity
 import com.agupta07505.smartisland.ui.components.IslandPreview
 import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.rounded.Timer
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
@@ -23,27 +40,14 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,50 +68,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BluetoothConnected
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FlashOn
-import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Videocam
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -120,11 +99,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -269,155 +245,29 @@ fun SmartIslandHomeScreen(
         activeDetailSection = null
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (activeDetailSection == null) {
-                StudioBottomNavigationBar(
-                    selectedTab = selectedTab,
-                    onTabSelected = { tab ->
-                        transitionDirection = if (tab.ordinal > selectedTab.ordinal) 1 else -1
-                        selectedTab = tab
-                    }
-                )
-            }
-        }
-    ) { scaffoldPadding ->
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val openSection = { section: FeatureDetailSection ->
+        transitionDirection = 1
+        activeDetailSection = section
+    }
+
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         AnimatedContent(
             targetState = activeDetailSection,
-            modifier = Modifier.padding(scaffoldPadding),
             transitionSpec = {
-                if (transitionDirection == 1) {
-                    (slideInHorizontally(initialOffsetX = { it }) + fadeIn())
-                        .togetherWith(slideOutHorizontally(targetOffsetX = { -it }) + fadeOut())
-                } else {
-                    (slideInHorizontally(initialOffsetX = { -it }) + fadeIn())
-                        .togetherWith(slideOutHorizontally(targetOffsetX = { it }) + fadeOut())
-                }
+                val direction = transitionDirection
+                (slideInHorizontally { it * direction / 4 } + fadeIn())
+                    .togetherWith(slideOutHorizontally { -it * direction / 4 } + fadeOut())
             },
             label = "ScreenTransition"
         ) { detailSection ->
-            if (detailSection == null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                        .verticalScroll(tabScrollStates.getValue(selectedTab))
-                        .padding(
-                            start = 20.dp,
-                            end = 20.dp,
-                            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,
-                            bottom = 32.dp
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    // Studio Top Header
-                    StudioTopHeader(
-                        isIslandEnabled = settings.enabled,
-                        canEnable = canEnable,
-                        onHealthClick = {
-                            transitionDirection = 1
-                            activeDetailSection = FeatureDetailSection.PermissionsCenter
-                        }
-                    )
-
-                    when (selectedTab) {
-                        StudioTab.Studio -> {
-                            // 1. Master Power Switch Card
-                            MasterPowerCard(
-                                enabled = settings.enabled,
-                                canEnable = canEnable,
-                                onCheckedChange = { turnOn ->
-                                    if (turnOn) {
-                                        SystemServiceRecovery.requestRecovery(context)
-                                    }
-                                    scope.launch { resolvedRepository.setEnabled(turnOn) }
-                                },
-                                onSetupPermissionsClick = {
-                                    transitionDirection = 1
-                                    activeDetailSection = FeatureDetailSection.PermissionsCenter
-                                }
-                            )
-
-                            // 2. Interactive Simulation Lab
-                            SimulationLabCard(
-                                activeMode = previewMode,
-                                preview = {
-                                    IslandPreview(
-                                        settings = settings,
-                                        notifications = demoNotifications.ifEmpty { sampleNotifications },
-                                        expandRequest = previewRequest,
-                                        onDismiss = { notification ->
-                                            demoRepository.removeNotification(notification.key)
-                                            if (demoNotifications.isEmpty()) sampleNotifications = emptyList()
-                                        },
-                                        onDismissAll = {
-                                            demoRepository.clearTestNotifications()
-                                            sampleNotifications = emptyList()
-                                        }
-                                    )
-                                },
-                                onModeSelect = { mode ->
-                                    previewMode = mode
-                                    demoRepository.showDemo(mode)
-                                    previewRequest++
-                                },
-                                onClearAll = {
-                                    demoRepository.clearTestNotifications()
-                                    Toast.makeText(context, context.getString(R.string.toast_cleared_test_notifications), Toast.LENGTH_SHORT).show()
-                                }
-                            )
-
-                            // 3. System Diagnostics Strip
-                            DiagnosticsSummaryCard(
-                                overlayGranted = overlayGranted,
-                                notificationGranted = notificationGranted,
-                                batteryIgnored = batteryIgnored,
-                                onOpenDiagnostics = {
-                                    transitionDirection = 1
-                                    activeDetailSection = FeatureDetailSection.PermissionsCenter
-                                }
-                            )
-                        }
-
-                        StudioTab.Position -> {
-                            PositionsSection(
-                                settings = settings,
-                                repository = resolvedRepository,
-                                onNavigateToProfiles = {
-                                    transitionDirection = 1
-                                    activeDetailSection = FeatureDetailSection.ProfilesManager
-                                }
-                            )
-                        }
-
-                        StudioTab.Settings -> {
-                            SettingsOverviewSection(
-                                settings = settings,
-                                overlayGranted = overlayGranted,
-                                notificationGranted = notificationGranted,
-                                batteryIgnored = batteryIgnored,
-                                onNavigateTo = { section ->
-                                    transitionDirection = 1
-                                    activeDetailSection = section
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.made_by),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-            } else {
+            if (detailSection != null) {
                 DetailScreenHost(
                     section = detailSection,
                     settings = settings,
@@ -435,580 +285,192 @@ fun SmartIslandHomeScreen(
                         batteryIgnored = isBatteryOptimizationIgnored(context)
                     }
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StudioTopHeader(
-    isIslandEnabled: Boolean,
-    canEnable: Boolean,
-    onHealthClick: () -> Unit
-) {
-    val context = LocalContext.current
-    val appIcon = remember(context) {
-        runCatchingLogged("HeaderSection", "Failed to get application icon") {
-            val drawable = context.packageManager.getApplicationIcon(context.packageName)
-            val width = drawable.intrinsicWidth.takeIf { it > 0 } ?: 144
-            val height = drawable.intrinsicHeight.takeIf { it > 0 } ?: 144
-            val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(bitmap)
-            drawable.setBounds(0, 0, width, height)
-            drawable.draw(canvas)
-            bitmap.asImageBitmap()
-        }
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (appIcon != null) {
-                Image(
-                    bitmap = appIcon,
-                    contentDescription = "Smart Island Logo",
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                )
             } else {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("SI", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                }
-            }
-            Column {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.app_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // Live Health Status Badge
-        val statusColor = when {
-            !canEnable -> Color(0xFFE88C25) // Action required
-            isIslandEnabled -> Color(0xFF0F9F6E) // Active
-            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f) // Ready/Off
-        }
-        val statusText = when {
-            !canEnable -> stringResource(R.string.status_setup_needed)
-            isIslandEnabled -> stringResource(R.string.status_active)
-            else -> stringResource(R.string.status_ready)
-        }
-
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(statusColor.copy(alpha = 0.12f))
-                .border(1.dp, statusColor.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
-                .clickable(onClick = onHealthClick)
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .background(statusColor, CircleShape)
-                )
-                Text(
-                    text = statusText,
-                    color = statusColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MasterPowerCard(
-    enabled: Boolean,
-    canEnable: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    onSetupPermissionsClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
+                // Leaves room for the floating navigation bar
+                val bottomPadding = navInset + 64.dp + 12.dp + 28.dp
+                when (selectedTab) {
+                    StudioTab.Studio -> Column(
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (enabled) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceVariant
+                            .fillMaxSize()
+                            .verticalScroll(tabScrollStates.getValue(selectedTab))
+                            .padding(bottom = bottomPadding),
+                        verticalArrangement = Arrangement.spacedBy(28.dp)
+                    ) {
+                        val allowed = listOf(overlayGranted, notificationGranted, batteryIgnored)
+                        HomeStage(
+                            mode = previewMode,
+                            title = stringResource(
+                                when {
+                                    settings.enabled && canEnable -> R.string.home_on
+                                    canEnable -> R.string.home_off
+                                    else -> R.string.home_setup
+                                }
                             ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.FlashOn,
-                            contentDescription = null,
-                            tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = stringResource(R.string.master_switch_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = if (canEnable) {
-                                if (enabled) stringResource(R.string.master_switch_active_desc)
-                                else stringResource(R.string.master_switch_ready_desc)
-                            } else stringResource(R.string.master_switch_missing_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Switch(
-                    checked = enabled,
-                    enabled = canEnable || enabled,
-                    onCheckedChange = onCheckedChange
-                )
-            }
+                            subtitle = when {
+                                !canEnable -> stringResource(R.string.home_setup_desc, allowed.count { it }, allowed.size)
+                                settings.enabled -> stringResource(R.string.home_on_desc)
+                                else -> stringResource(R.string.home_off_desc)
+                            },
+                            enabled = settings.enabled,
+                            canEnable = canEnable,
+                            onEnabledChange = { turnOn ->
+                                if (turnOn) SystemServiceRecovery.requestRecovery(context)
+                                scope.launch { resolvedRepository.setEnabled(turnOn) }
+                            },
+                            onSetupClick = { openSection(FeatureDetailSection.PermissionsCenter) }
+                        ) {
+                            IslandPreview(
+                                settings = settings,
+                                notifications = demoNotifications.ifEmpty { sampleNotifications },
+                                expandRequest = previewRequest,
+                                topInset = topInset,
+                                onDismiss = { notification ->
+                                    demoRepository.removeNotification(notification.key)
+                                    if (demoNotifications.isEmpty()) sampleNotifications = emptyList()
+                                },
+                                onDismissAll = {
+                                    demoRepository.clearTestNotifications()
+                                    sampleNotifications = emptyList()
+                                }
+                            )
+                        }
 
-            if (!canEnable) {
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                    thickness = 1.dp
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onSetupPermissionsClick)
-                        .background(Color(0xFFE88C25).copy(alpha = 0.08f))
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ActivityPicker(
+                            selected = previewMode,
+                            onSelect = { mode ->
+                                previewMode = mode
+                                demoRepository.showDemo(mode)
+                                previewRequest++
+                            },
+                            onClear = {
+                                demoRepository.clearTestNotifications()
+                                Toast.makeText(context, context.getString(R.string.toast_cleared_test_notifications), Toast.LENGTH_SHORT).show()
+                            }
+                        )
+
+                        if (!canEnable) {
+                            PermissionChecklist(
+                                overlayGranted = overlayGranted,
+                                notificationGranted = notificationGranted,
+                                batteryIgnored = batteryIgnored,
+                                onOpen = { openSection(FeatureDetailSection.PermissionsCenter) }
+                            )
+                        }
+                    }
+
+                    StudioTab.Position -> PositionsSection(
+                        settings = settings,
+                        repository = resolvedRepository,
+                        scrollState = tabScrollStates.getValue(selectedTab),
+                        topInset = topInset,
+                        bottomPadding = bottomPadding,
+                        onNavigateToProfiles = { openSection(FeatureDetailSection.ProfilesManager) }
+                    )
+
+                    StudioTab.Settings -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(tabScrollStates.getValue(selectedTab))
+                            .padding(start = 16.dp, end = 16.dp, top = topInset + 32.dp, bottom = bottomPadding)
                     ) {
-                        Icon(
-                            Icons.Rounded.Warning,
-                            contentDescription = null,
-                            tint = Color(0xFFE88C25),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.btn_grant_required_permissions),
-                            color = Color(0xFFE88C25),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                        SettingsOverview(settings = settings, canEnable = canEnable, onNavigateTo = openSection)
                     }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun SimulationLabCard(
-    activeMode: IslandMode,
-    preview: @Composable () -> Unit,
-    onModeSelect: (IslandMode) -> Unit,
-    onClearAll: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.simulation_lab_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.simulation_lab_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                preview()
-                Text(
-                    text = stringResource(R.string.island_preview_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            // Modes Grid in categorized rows
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Row 1: Media & Calls
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_music_player),
-                        icon = Icons.Rounded.MusicNote,
-                        iconTint = Color(0xFFFF6B9A),
-                        isSelected = activeMode == IslandMode.Music,
-                        onClick = { onModeSelect(IslandMode.Music) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_incoming_call),
-                        icon = Icons.Rounded.Call,
-                        iconTint = Color(0xFF22C55E),
-                        isSelected = activeMode == IslandMode.IncomingCall,
-                        onClick = { onModeSelect(IslandMode.IncomingCall) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 2: Notifications & Power
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_notification),
-                        icon = Icons.Rounded.Notifications,
-                        iconTint = Color(0xFF38BDF8),
-                        isSelected = activeMode == IslandMode.Notification,
-                        onClick = { onModeSelect(IslandMode.Notification) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_battery_charge),
-                        icon = Icons.Rounded.BatteryChargingFull,
-                        iconTint = Color(0xFF10B981),
-                        isSelected = activeMode == IslandMode.Battery,
-                        onClick = { onModeSelect(IslandMode.Battery) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 3: Live Activities & Maps
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_live_activity),
-                        icon = Icons.Rounded.Navigation,
-                        iconTint = Color(0xFF8B5CF6),
-                        isSelected = activeMode == IslandMode.LiveActivity,
-                        onClick = { onModeSelect(IslandMode.LiveActivity) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_turn_navigation),
-                        icon = Icons.Rounded.Explore,
-                        iconTint = Color(0xFF10B981),
-                        isSelected = activeMode == IslandMode.Navigation,
-                        onClick = { onModeSelect(IslandMode.Navigation) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 4: System Tools
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_file_transfer),
-                        icon = Icons.Rounded.FileDownload,
-                        iconTint = Color(0xFF06B6D4),
-                        isSelected = activeMode == IslandMode.DownloadUpload,
-                        onClick = { onModeSelect(IslandMode.DownloadUpload) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_hotspot_share),
-                        icon = Icons.Rounded.WifiTethering,
-                        iconTint = Color(0xFFF59E0B),
-                        isSelected = activeMode == IslandMode.Hotspot,
-                        onClick = { onModeSelect(IslandMode.Hotspot) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 5: Hardware
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_bluetooth),
-                        icon = Icons.Rounded.BluetoothConnected,
-                        iconTint = Color(0xFF38BDF8),
-                        isSelected = activeMode == IslandMode.Bluetooth,
-                        onClick = { onModeSelect(IslandMode.Bluetooth) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_flashlight),
-                        icon = Icons.Rounded.FlashlightOn,
-                        iconTint = Color(0xFFF59E0B),
-                        isSelected = activeMode == IslandMode.Flashlight,
-                        onClick = { onModeSelect(IslandMode.Flashlight) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 6: Screen Recording & Timer
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_screen_recording),
-                        icon = Icons.Rounded.Videocam,
-                        iconTint = Color(0xFFEF4444),
-                        isSelected = activeMode == IslandMode.ScreenRecording,
-                        onClick = { onModeSelect(IslandMode.ScreenRecording) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_timer),
-                        icon = Icons.Rounded.HourglassBottom,
-                        iconTint = Color(0xFFF59E0B),
-                        isSelected = activeMode == IslandMode.Timer,
-                        onClick = { onModeSelect(IslandMode.Timer) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Row 7: Stopwatch
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ModeChipButton(
-                        label = stringResource(R.string.mode_stopwatch),
-                        icon = Icons.Rounded.Timer,
-                        iconTint = Color(0xFF06B6D4),
-                        isSelected = activeMode == IslandMode.Stopwatch,
-                        onClick = { onModeSelect(IslandMode.Stopwatch) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ModeChipButton(
-                        label = stringResource(R.string.island_preview_clear),
-                        icon = Icons.Rounded.Delete,
-                        iconTint = MaterialTheme.colorScheme.error,
-                        isSelected = false,
-                        onClick = onClearAll,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
+        if (activeDetailSection == null) {
+            IslandNavigationBar(
+                items = listOf(
+                    NavItem(stringResource(R.string.tab_studio), Icons.Rounded.Home),
+                    NavItem(stringResource(R.string.tab_position), Icons.Rounded.Tune),
+                    NavItem(stringResource(R.string.tab_settings), Icons.Rounded.Settings)
+                ),
+                selectedIndex = selectedTab.ordinal,
+                onSelect = { selectedTab = StudioTab.entries[it] },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = navInset + 12.dp)
+            )
         }
     }
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ModeChipButton(
-    label: String,
-    icon: ImageVector,
-    iconTint: Color,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+private fun ActivityPicker(
+    selected: IslandMode,
+    onSelect: (IslandMode) -> Unit,
+    onClear: () -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(
-                if (isSelected) iconTint.copy(alpha = 0.15f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-            .border(
-                1.dp,
-                if (isSelected) iconTint.copy(alpha = 0.8f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                RoundedCornerShape(14.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        contentAlignment = Alignment.CenterStart
+    Column(
+        modifier = Modifier.padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
+            Text(
+                text = stringResource(R.string.home_try_title),
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(iconTint.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(16.dp)
+                    .weight(1f)
+                    .padding(start = 4.dp)
+                    .semantics { heading() }
+            )
+            TextButton(onClick = onClear) { Text(stringResource(R.string.island_preview_clear)) }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DemoActivities.forEach { activity ->
+                StudioChip(
+                    label = stringResource(activity.label),
+                    icon = activity.icon,
+                    selected = activity.mode == selected,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    onClick = { onSelect(activity.mode) }
                 )
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
 
 @Composable
-private fun DiagnosticsSummaryCard(
+private fun PermissionChecklist(
     overlayGranted: Boolean,
     notificationGranted: Boolean,
     batteryIgnored: Boolean,
-    onOpenDiagnostics: () -> Unit
+    onOpen: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpenDiagnostics),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    val rows = listOf(
+        stringResource(R.string.perm_accessibility_title) to overlayGranted,
+        stringResource(R.string.perm_notification_title) to notificationGranted,
+        stringResource(R.string.perm_battery_title) to batteryIgnored
+    )
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Rounded.Shield,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = stringResource(R.string.system_diagnostics_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.system_diagnostics_desc),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Icon(
-                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatusBadgePill(
-                    label = stringResource(R.string.diag_accessibility),
-                    isGranted = overlayGranted,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusBadgePill(
-                    label = stringResource(R.string.diag_notifications),
-                    isGranted = notificationGranted,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusBadgePill(
-                    label = stringResource(R.string.diag_battery_saver),
-                    isGranted = batteryIgnored,
-                    modifier = Modifier.weight(1f)
+        Text(
+            text = stringResource(R.string.home_permissions_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .semantics { heading() }
+        )
+        StudioCard {
+            rows.forEachIndexed { index, (title, granted) ->
+                if (index > 0) StudioRowDivider()
+                StudioRow(
+                    title = title,
+                    icon = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    value = stringResource(if (granted) R.string.perm_status_granted else R.string.perm_status_action_required),
+                    valueColor = if (granted) StatusColors.positive else StatusColors.warning,
+                    onClick = onOpen
                 )
             }
         }
@@ -1016,297 +478,106 @@ private fun DiagnosticsSummaryCard(
 }
 
 @Composable
-private fun StatusBadgePill(
-    label: String,
-    isGranted: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val color = if (isGranted) Color(0xFF0F9F6E) else Color(0xFFE88C25)
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(color.copy(alpha = 0.1f))
-            .border(1.dp, color.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
-            .padding(vertical = 6.dp, horizontal = 6.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Box(modifier = Modifier.size(6.dp).background(color, CircleShape))
-            Text(
-                text = label,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsOverviewSection(
+private fun SettingsOverview(
     settings: SmartIslandSettings,
-    overlayGranted: Boolean,
-    notificationGranted: Boolean,
-    batteryIgnored: Boolean,
+    canEnable: Boolean,
     onNavigateTo: (FeatureDetailSection) -> Unit
 ) {
-    val canEnable = overlayGranted && notificationGranted && batteryIgnored
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(R.string.tab_settings),
+            style = MaterialTheme.typography.displayMedium,
+            modifier = Modifier
+                .padding(start = 8.dp, bottom = 8.dp)
+                .semantics { heading() }
+        )
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = stringResource(R.string.settings_overview_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.settings_overview_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        // Section 1: Island Behaviors & App Launcher
-        SettingsCategoryGroup(title = stringResource(R.string.category_behaviors_launcher)) {
-            FeatureStudioNavigationCard(
+        StudioGroupTitle(stringResource(R.string.category_behaviors_launcher))
+        StudioCard {
+            StudioRow(
                 title = stringResource(R.string.card_notifications_privacy_title),
-                subtitle = stringResource(R.string.card_notifications_privacy_desc),
                 icon = Icons.Rounded.Notifications,
-                iconColor = Color(0xFF38BDF8),
-                statusText = if (settings.showOnLockScreen) stringResource(R.string.card_notifications_privacy_status_lock) else stringResource(R.string.card_notifications_privacy_status_standard),
+                value = stringResource(
+                    if (settings.showOnLockScreen) R.string.card_notifications_privacy_status_lock
+                    else R.string.card_notifications_privacy_status_standard
+                ),
                 onClick = { onNavigateTo(FeatureDetailSection.NotificationRules) }
             )
-
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_app_shortcuts_title),
-                subtitle = stringResource(R.string.card_app_shortcuts_desc),
                 icon = Icons.Rounded.Apps,
-                iconColor = Color(0xFF22D3EE),
-                statusText = stringResource(R.string.card_app_shortcuts_status, settings.shortcutPackages.size),
+                value = stringResource(R.string.card_app_shortcuts_status, settings.shortcutPackages.size),
                 onClick = { onNavigateTo(FeatureDetailSection.AppShortcuts) }
             )
-
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_notification_history_title),
-                subtitle = stringResource(R.string.card_notification_history_desc),
                 icon = Icons.Rounded.History,
-                iconColor = Color(0xFF38BDF8),
-                statusText = if (settings.enableNotificationHistory) stringResource(R.string.card_notification_history_status_active) else stringResource(R.string.card_notification_history_status_disabled),
-                statusColor = if (settings.enableNotificationHistory) Color(0xFF0F9F6E) else Color(0xFF94A3B8),
+                value = stringResource(
+                    if (settings.enableNotificationHistory) R.string.card_notification_history_status_active
+                    else R.string.card_notification_history_status_disabled
+                ),
                 onClick = { onNavigateTo(FeatureDetailSection.NotificationHistory) }
             )
         }
 
-        // Section 2: Appearance & Gesture Controls
-        SettingsCategoryGroup(title = stringResource(R.string.category_appearance_controls)) {
-            FeatureStudioNavigationCard(
+        StudioGroupTitle(stringResource(R.string.category_appearance_controls))
+        StudioCard {
+            StudioRow(
                 title = stringResource(R.string.card_profiles_title),
-                subtitle = stringResource(R.string.card_profiles_desc),
                 icon = Icons.Rounded.Bookmarks,
-                iconColor = Color(0xFFF59E0B),
-                statusText = stringResource(R.string.status_active),
-                statusColor = Color(0xFF0F9F6E),
                 onClick = { onNavigateTo(FeatureDetailSection.ProfilesManager) }
             )
-
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_color_studio_title),
-                subtitle = stringResource(R.string.card_color_studio_desc),
                 icon = Icons.Rounded.Palette,
-                iconColor = Color(0xFFA855F7),
-                statusText = stringResource(R.string.card_color_studio_status, (settings.opacity * 100).toInt()),
+                value = stringResource(R.string.card_color_studio_status, (settings.opacity * 100).toInt()),
                 onClick = { onNavigateTo(FeatureDetailSection.ColorStudio) }
             )
-
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_gestures_guide_title),
-                subtitle = stringResource(R.string.card_gestures_guide_desc),
                 icon = Icons.Rounded.Gesture,
-                iconColor = Color(0xFF6366F1),
-                statusText = stringResource(R.string.card_gestures_guide_status),
                 onClick = { onNavigateTo(FeatureDetailSection.GesturesGuide) }
             )
         }
 
-        // Section 3: System & Permissions
-        SettingsCategoryGroup(title = stringResource(R.string.category_system_core)) {
-            FeatureStudioNavigationCard(
+        StudioGroupTitle(stringResource(R.string.category_system_core))
+        StudioCard {
+            StudioRow(
                 title = stringResource(R.string.card_permissions_setup_title),
-                subtitle = stringResource(R.string.card_permissions_setup_desc),
                 icon = Icons.Rounded.Shield,
-                iconColor = Color(0xFF10B981),
-                statusText = if (canEnable) stringResource(R.string.card_permissions_setup_status_all) else stringResource(R.string.status_action_required),
-                statusColor = if (canEnable) Color(0xFF0F9F6E) else Color(0xFFE88C25),
+                value = stringResource(
+                    if (canEnable) R.string.card_permissions_setup_status_all else R.string.status_action_required
+                ),
+                valueColor = if (canEnable) StatusColors.positive else StatusColors.warning,
                 onClick = { onNavigateTo(FeatureDetailSection.PermissionsCenter) }
             )
-        }
-
-        // Section 4: About & Community
-        SettingsCategoryGroup(title = stringResource(R.string.category_about_community)) {
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_about_app_title),
-                subtitle = stringResource(R.string.card_about_app_desc, com.agupta07505.smartisland.BuildConfig.VERSION_NAME),
                 icon = Icons.Rounded.Info,
-                iconColor = Color(0xFFEC4899),
-                statusText = stringResource(R.string.card_about_app_status),
+                value = "v${com.agupta07505.smartisland.BuildConfig.VERSION_NAME}",
                 onClick = { onNavigateTo(FeatureDetailSection.AboutApp) }
             )
-
-            FeatureStudioNavigationCard(
+            StudioRowDivider()
+            StudioRow(
                 title = stringResource(R.string.card_support_requests_title),
-                subtitle = stringResource(R.string.card_support_requests_desc),
                 icon = Icons.Rounded.People,
-                iconColor = Color(0xFFF59E0B),
                 onClick = { onNavigateTo(FeatureDetailSection.SupportCommunity) }
             )
         }
-    }
-}
 
-@Composable
-private fun SettingsCategoryGroup(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-        )
-        content()
-    }
-}
-
-@Composable
-private fun FeatureStudioNavigationCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconColor: Color,
-    statusText: String? = null,
-    statusColor: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
+            text = stringResource(R.string.made_by),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(iconColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconColor,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 16.sp
-                )
-                if (statusText != null) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(statusColor.copy(alpha = 0.12f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = statusText,
-                            color = statusColor,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun StudioBottomNavigationBar(
-    selectedTab: StudioTab,
-    onTabSelected: (StudioTab) -> Unit
-) {
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp
-    ) {
-        NavigationBarItem(
-            selected = selectedTab == StudioTab.Studio,
-            onClick = { onTabSelected(StudioTab.Studio) },
-            icon = { Icon(Icons.Rounded.FlashOn, contentDescription = stringResource(R.string.tab_studio)) },
-            label = { Text(stringResource(R.string.tab_studio), fontWeight = FontWeight.SemiBold) },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary
-            )
-        )
-        NavigationBarItem(
-            selected = selectedTab == StudioTab.Position,
-            onClick = { onTabSelected(StudioTab.Position) },
-            icon = { Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.tab_position)) },
-            label = { Text(stringResource(R.string.tab_position), fontWeight = FontWeight.SemiBold) },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary
-            )
-        )
-        NavigationBarItem(
-            selected = selectedTab == StudioTab.Settings,
-            onClick = { onTabSelected(StudioTab.Settings) },
-            icon = { Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.tab_settings)) },
-            label = { Text(stringResource(R.string.tab_settings), fontWeight = FontWeight.SemiBold) },
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary
-            )
+                .padding(top = 12.dp)
         )
     }
 }
@@ -1335,49 +606,44 @@ private fun DetailScreenHost(
             .background(MaterialTheme.colorScheme.background)
             .then(scrollModifier)
             .padding(
-                start = 20.dp,
-                end = 20.dp,
+                start = 16.dp,
+                end = 16.dp,
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,
-                bottom = if (isScrollableParent) 28.dp else 12.dp
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                    if (isScrollableParent) 28.dp else 12.dp
             ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             IconButton(
                 onClick = onBack,
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onSurface
+                    contentDescription = stringResource(R.string.btn_back)
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
             val title = when (section) {
-                FeatureDetailSection.NotificationRules -> stringResource(R.string.detail_title_notifications_privacy)
-                FeatureDetailSection.AppShortcuts -> stringResource(R.string.detail_title_app_shortcuts)
-                FeatureDetailSection.NotificationHistory -> stringResource(R.string.detail_title_notification_history)
-                FeatureDetailSection.ColorStudio -> stringResource(R.string.detail_title_color_studio)
-                FeatureDetailSection.GesturesGuide -> stringResource(R.string.detail_title_gestures_guide)
-                FeatureDetailSection.PermissionsCenter -> stringResource(R.string.detail_title_permissions_center)
-                FeatureDetailSection.AboutApp -> stringResource(R.string.detail_title_about_app)
-                FeatureDetailSection.SupportCommunity -> stringResource(R.string.detail_title_support_community)
-                FeatureDetailSection.ProfilesManager -> stringResource(R.string.detail_title_profiles)
+                FeatureDetailSection.NotificationRules -> stringResource(R.string.card_notifications_privacy_title)
+                FeatureDetailSection.AppShortcuts -> stringResource(R.string.card_app_shortcuts_title)
+                FeatureDetailSection.NotificationHistory -> stringResource(R.string.card_notification_history_title)
+                FeatureDetailSection.ColorStudio -> stringResource(R.string.card_color_studio_title)
+                FeatureDetailSection.GesturesGuide -> stringResource(R.string.card_gestures_guide_title)
+                FeatureDetailSection.PermissionsCenter -> stringResource(R.string.card_permissions_setup_title)
+                FeatureDetailSection.AboutApp -> stringResource(R.string.card_about_app_title)
+                FeatureDetailSection.SupportCommunity -> stringResource(R.string.card_support_requests_title)
+                FeatureDetailSection.ProfilesManager -> stringResource(R.string.card_profiles_title)
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier
+                    .padding(start = 8.dp, bottom = 4.dp)
+                    .semantics { heading() }
             )
         }
 
@@ -1502,14 +768,7 @@ private fun WelcomeDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .padding(16.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
-        ) {
+        StudioCard(modifier = Modifier.fillMaxWidth(0.9f)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1535,7 +794,7 @@ private fun WelcomeDialog(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("SI", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("SI", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
 
@@ -1543,7 +802,7 @@ private fun WelcomeDialog(
                     text = stringResource(R.string.welcome_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
 
@@ -1560,7 +819,7 @@ private fun WelcomeDialog(
                 Button(
                     onClick = onStarClick,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondary
                     )
@@ -1572,7 +831,7 @@ private fun WelcomeDialog(
                         GithubIcon(tint = MaterialTheme.colorScheme.onSecondary)
                         Text(
                             stringResource(R.string.star_on_github),
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSecondary
                         )
                     }
@@ -1581,7 +840,7 @@ private fun WelcomeDialog(
                 OutlinedButton(
                     onClick = onJoinCommunityClick,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = CircleShape
                 ) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1594,7 +853,7 @@ private fun WelcomeDialog(
                         )
                         Text(
                             stringResource(R.string.join_telegram),
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -1602,13 +861,13 @@ private fun WelcomeDialog(
                 ElevatedButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.elevatedButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text(stringResource(R.string.btn_get_started), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_get_started), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
