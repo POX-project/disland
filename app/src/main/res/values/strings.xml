@@ -9,15 +9,12 @@
     <!-- Application Info -->
     <string name="app_name">Smart Island</string>
     <string name="app_subtitle">Floating Dynamic Overlay</string>
-    <string name="app_description">Smart Island reimagines Android notifications with a beautiful floating experience, interactive controls, and fluid animations—keeping everything important just a glance away.</string>
     <string name="accessibility_service_label">Smart Island Service</string>
     <string name="accessibility_service_description">Enables the Smart Island overlay to sit on top of the status bar so you can tap the pill around your camera cutout without touch interference.</string>
     <string name="grant_accessibility">Grant Accessibility permission to start overlay over status bar</string>
     <string name="made_by">Made with ❤️ by Animesh Gupta</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">Home</string>
-    <string name="tab_position">Layout</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_features">Features</string>
     <string name="tab_system">System &amp; About</string>
@@ -53,7 +50,6 @@
     <string name="mode_timer">Timer</string>
     <string name="mode_stopwatch">Stopwatch</string>
     <string name="btn_clear_all_test_notifications">Clear All Test Notifications</string>
-    <string name="toast_cleared_test_notifications">Cleared active demo alerts</string>
     <string name="quick_test_controls">Quick Test Controls</string>
     <string name="btn_notify">Notify</string>
     <string name="btn_call">Call</string>
@@ -71,9 +67,6 @@
     <!-- Settings Overview -->
     <string name="settings_overview_title">Settings &amp; Preferences</string>
     <string name="settings_overview_desc">Configure island behaviors, colors, gestures, system access, and updates</string>
-    <string name="category_behaviors_launcher">Behavior</string>
-    <string name="category_appearance_controls">Look &amp; feel</string>
-    <string name="category_system_core">App</string>
     <string name="category_about_community">About &amp; Community</string>
     <string name="configure_features">Configure Features</string>
     <string name="sec_permissions">Permissions</string>
@@ -96,9 +89,7 @@
     <string name="card_notification_history_desc">View and search saved notifications with day/time grouping &amp; auto-clean timer</string>
     <string name="card_notification_history_status_active">Logging Active</string>
     <string name="card_notification_history_status_disabled">Disabled</string>
-    <string name="card_color_studio_title">Colors &amp; effects</string>
     <string name="card_color_studio_desc">Adjust island background opacity/transparency, album backdrop, and vibrant color themes</string>
-    <string name="card_color_studio_status">%1$d%% Opacity</string>
     <string name="card_gestures_guide_title">Gestures</string>
     <string name="card_gestures_guide_desc">Swipe up to collapse, down for a floating window, sideways to switch</string>
     <string name="card_gestures_guide_status">Interactive Guide</string>
@@ -133,135 +124,38 @@
     <string name="btn_grant">Grant</string>
 
     <!-- Positions, Notch & Layout -->
-    <string name="presets_title">Presets</string>
-    <string name="presets_desc">Fitted to your screen (%1$d dp wide)</string>
     <string name="preset_center_hole">Center Hole</string>
-    <string name="preset_center_hole_desc">Centered punch hole camera</string>
     <string name="preset_wide_island">Wide Island</string>
-    <string name="preset_wide_island_desc">Spacious expanded layout</string>
     <string name="preset_left_corner">Left Corner</string>
-    <string name="preset_left_corner_desc">Left-aligned punch hole</string>
     <string name="preset_right_corner">Right Corner</string>
-    <string name="preset_right_corner_desc">Right-aligned camera hole</string>
     <string name="preset_compact_pill">Compact Pill</string>
-    <string name="preset_compact_pill_desc">Minimal discreet footprint for small status bars</string>
-    <string name="precision_tuning_title">Precision Sizing &amp; Fine Tuning</string>
-    <string name="precision_tuning_desc">Fine-tune dimension millimeters and offsets with precision controls</string>
-    <string name="slider_island_width">Island Width</string>
-    <string name="slider_island_height">Island Height</string>
-    <string name="slider_horizontal_offset">Horizontal (X) Offset</string>
-    <string name="slider_vertical_offset">Vertical (Y) Offset</string>
-    <string name="slider_corner_radius">Corner Radius</string>
-    <string name="slider_island_opacity">Island Opacity &amp; Transparency</string>
-    <string name="toggle_drop_shadow_title">Island Drop Shadow</string>
-    <string name="toggle_drop_shadow_desc">Add a soft ambient drop shadow for a floating depth effect</string>
     <string name="preset_pinch_notch">Pinch Notch</string>
-    <string name="preset_pinch_notch_desc">Teardrop waterdrop notch flush with top bezel</string>
-    <string name="toast_applied_pinch_preset">Applied Redmi Note 8 Pro Pinch Notch preset</string>
-    <string name="toggle_pinch_notch_title">Pinch Notch Shape (Redmi Note 8 Pro / Waterdrop)</string>
-    <string name="toggle_pinch_notch_desc">Pinches the island into the top bezel to seamlessly fit waterdrop notches like Redmi Note 8 Pro</string>
-    <string name="slider_animation_delay">Animation Delay</string>
     <string name="slider_animation_delay_desc">Content reveal and transition delay for smooth notifications and expansion animations</string>
-    <string name="title_animation_settings">Animation &amp; Physics</string>
-    <string name="desc_animation_settings">Customize dynamic island transition physics, bounciness, and delay</string>
-    <string name="slider_spring_stiffness">Spring Stiffness (Speed)</string>
-    <string name="slider_spring_damping">Spring Damping (Bounciness)</string>
     <string name="anim_preset_fast">Fast &amp; Bouncy</string>
     <string name="anim_preset_balanced">Balanced</string>
     <string name="anim_preset_apple">Apple Fluid</string>
     <string name="anim_preset_xiaomi">Xiaomi HyperOS</string>
     <string name="anim_preset_gentle">Gentle &amp; Smooth</string>
-    <string name="title_paddings_tuning">Content Spacing &amp; Paddings</string>
-    <string name="desc_paddings_tuning">Adjust inner icon margins to keep content completely clear of the camera cutout</string>
-    <string name="slider_content_horizontal_padding">Content Horizontal Padding</string>
     <string name="slider_content_horizontal_padding_desc">Adjust spacing of left and right slots from the island wings</string>
-    <string name="slider_content_vertical_padding">Content Vertical Padding</string>
     <string name="slider_content_vertical_padding_desc">Fine-tune vertical positioning of icons and visualizers inside the island</string>
-    <string name="slider_camera_clearance">Camera Cutout Clearance</string>
     <string name="slider_camera_clearance_desc">Safe center gap around camera cutout to prevent notch overlap</string>
-    <string name="btn_reset_position">Reset to Factory Position</string>
-    <string name="toast_applied_center_preset">Applied Center Hole preset</string>
-    <string name="toast_applied_wide_preset">Applied Wide Island preset</string>
-    <string name="toast_applied_left_preset">Applied Left Corner preset (%1$d dp)</string>
-    <string name="toast_applied_right_preset">Applied Right Corner preset (+%1$d dp)</string>
-    <string name="toast_applied_compact_preset">Applied Compact Pill preset</string>
-    <string name="toast_reset_position">Position reset to factory defaults</string>
+    <string name="btn_reset_position">Reset position and size</string>
 
     <!-- Visual Glassmorphism, Shadows & Specular Border -->
-    <string name="title_glassmorphism_shadows">Visual Styling, Blur &amp; Shadows</string>
-    <string name="desc_glassmorphism_shadows">Full control over specular border highlights, drop shadows, inner glow and frosted glass blur</string>
-    <string name="theme_preset_title">Aesthetic Themes</string>
     <string name="theme_oled_black">OLED Black</string>
     <string name="theme_apple_glass">Apple Glass</string>
     <string name="theme_frosted_acrylic">Frosted Glass</string>
     <string name="theme_cyber_glow">Cyber Glow</string>
     <string name="theme_neumorphic">Neumorphic</string>
-    <string name="slider_shadow_elevation">Shadow Elevation / Depth</string>
-    <string name="slider_shadow_elevation_desc">Outer drop shadow elevation and diffuse spread</string>
-    <string name="slider_shadow_alpha">Shadow Darkness &amp; Opacity</string>
-    <string name="slider_shadow_alpha_desc">Intensity of the ambient floating shadow</string>
-    <string name="color_shadow_tint">Shadow Ambient Tint Color</string>
-    <string name="slider_border_width">Inner Specular Border / Rim Width</string>
     <string name="slider_border_width_desc">Crisp glass specular hairline highlight around island curved rim</string>
-    <string name="slider_border_alpha">Specular Rim Opacity</string>
-    <string name="slider_border_alpha_desc">Transparency of the hairline rim highlight</string>
-    <string name="color_border_tint">Specular Rim Color</string>
-    <string name="slider_inner_shadow_radius">Inner Shadow / Glow Radius</string>
-    <string name="slider_inner_shadow_radius_desc">Depth of the soft inset shadow / inner rim lighting</string>
-    <string name="slider_inner_shadow_alpha">Inner Shadow Opacity</string>
-    <string name="color_inner_shadow_tint">Inner Shadow Color</string>
-    <string name="slider_background_blur">Frosted Glass Background Blur</string>
     <string name="slider_background_blur_desc">Real-time backdrop blur behind the floating island</string>
-    <string name="color_island_background">Island Base Background Color</string>
-    <string name="btn_reset_visual_styles">Reset Visual Styles to Defaults</string>
-    <string name="toast_reset_visual_styles">Visual styles reset to defaults</string>
-    <string name="toast_theme_applied">Applied %1$s theme</string>
+    <string name="btn_reset_visual_styles">Reset look</string>
 
     <!-- Customizations / Studio -->
-    <string name="opacity_card_title">Island Opacity &amp; Transparency</string>
-    <string name="opacity_card_desc">Adjust background translucency for a sleek glassmorphic look</string>
-    <string name="opacity_solid" formatted="false">100% Solid</string>
-    <string name="opacity_dark" formatted="false">85% Dark</string>
-    <string name="opacity_glass" formatted="false">70% Glass</string>
-    <string name="opacity_clear" formatted="false">50% Clear</string>
-    <string name="slider_precision_opacity">Precision Opacity</string>
-    <string name="media_player_title">Music &amp; Media Player</string>
-    <string name="media_player_desc">Configure ambient backdrop artwork and visualizer animations</string>
-    <string name="toggle_artwork_backdrop_title">Ambient Album Artwork Backdrop</string>
-    <string name="toggle_artwork_backdrop_desc">Render soft blurred album art as background glow in expanded music island</string>
-    <string name="color_studio_title">Feature Accent Colors Studio</string>
-    <string name="color_studio_desc">Customize the vibrant indicator colors for all 11 dynamic island modes</string>
-    <string name="color_battery_charging">Battery Charging</string>
-    <string name="color_battery_charging_desc">Charge percentage, lightning bolt &amp; progress ring</string>
-    <string name="color_notification_dot">Notification Alert Dot</string>
-    <string name="color_notification_dot_desc">Collapsed mode unread indicator badge</string>
-    <string name="color_music_visualizer">Music Frequency Visualizer</string>
-    <string name="color_music_visualizer_desc">Jumping live audio equalizer bars and seekbar</string>
-    <string name="color_phone_calls">Phone &amp; Incoming Calls</string>
-    <string name="color_phone_calls_desc">Call timer, wave animation and phone glyph</string>
-    <string name="color_live_activities">Live Activities &amp; Timers</string>
-    <string name="color_live_activities_desc">Food delivery, ride tracking &amp; countdown ring</string>
-    <string name="color_file_downloads">File Downloads &amp; Transfers</string>
-    <string name="color_file_downloads_desc">Progress ring and download speed indicator</string>
-    <string name="color_maps_navigation">Maps &amp; Turn Navigation</string>
-    <string name="color_maps_navigation_desc">Direction turn arrow and distance indicator</string>
-    <string name="color_hotspot_tethering">Mobile Hotspot &amp; Tethering</string>
-    <string name="color_hotspot_tethering_desc">Connected device badge and broadcast wave</string>
-    <string name="color_bluetooth_device">Bluetooth Device</string>
-    <string name="color_bluetooth_device_desc">Headset icon and battery status indicator</string>
-    <string name="color_flashlight_torch">Flashlight &amp; Torch</string>
-    <string name="color_flashlight_torch_desc">Torch indicator glow and toggle status</string>
-    <string name="color_screen_recording">Screen Recording</string>
-    <string name="color_screen_recording_desc">Active recording pulse dot and timer</string>
-    <string name="color_timer_countdown">Timer &amp; Countdown</string>
-    <string name="color_timer_countdown_desc">Countdown ring, hourglass glyph and timer digits</string>
-    <string name="color_stopwatch_laps">Stopwatch &amp; Laps</string>
-    <string name="color_stopwatch_laps_desc">Rotating stopwatch icon and elapsed time timer</string>
-    <string name="btn_reset_colors">Reset All Colors to Studio Defaults</string>
+    <string name="toggle_artwork_backdrop_title">Album art glow</string>
+    <string name="toggle_artwork_backdrop_desc">Soft, blurred album art behind the open music card.</string>
+    <string name="btn_reset_colors">Reset activity colors</string>
     <string name="dialog_color_picker_title">Select Custom Color</string>
-    <string name="color_red">Red</string>
-    <string name="color_green">Green</string>
-    <string name="color_blue">Blue</string>
     <string name="btn_save_color">Save Color</string>
     <string name="btn_cancel">Cancel</string>
 
@@ -425,29 +319,18 @@
     <string name="expanded_action_open">Open</string>
 
     <!-- Detailed (Expanded) Mode Spacing & Split Island -->
-    <string name="title_expanded_mode_tuning">Detailed (Expanded) Mode Spacing &amp; Paddings</string>
-    <string name="desc_expanded_mode_tuning">Customize screen margins and internal content spacing when the island is expanded</string>
-    <string name="slider_expanded_screen_margin">Screen Side Margin</string>
     <string name="slider_expanded_screen_margin_desc">Spacing between the expanded island card and the left/right screen edges</string>
-    <string name="slider_expanded_top_margin">Screen Top Margin</string>
     <string name="slider_expanded_top_margin_desc">Distance from the top bezel to the top of the expanded island</string>
-    <string name="slider_expanded_content_horizontal_padding">Expanded Inner Horizontal Padding</string>
     <string name="slider_expanded_content_horizontal_padding_desc">Internal left and right margin for widgets inside the expanded card</string>
-    <string name="slider_expanded_content_vertical_padding">Expanded Inner Vertical Padding</string>
     <string name="slider_expanded_content_vertical_padding_desc">Internal top and bottom padding for content inside the expanded card</string>
-    <string name="toggle_split_island_title">Split Island Multi-Tasking</string>
-    <string name="toggle_split_island_desc">Split the island into a main pill and a secondary circular bubble when multiple alerts are active</string>
+    <string name="toggle_split_island_title">Split island</string>
+    <string name="toggle_split_island_desc">With several alerts, the others wait in a small bubble next to the island.</string>
 
     <!-- Template & Custom Setup -->
-    <string name="template_section_title">Custom Configuration Template</string>
-    <string name="template_section_desc">Save your current perfect configuration as a template and restore it with one tap anytime</string>
-    <string name="btn_save_template">Save Current as Template</string>
-    <string name="btn_apply_template">Apply Saved Template</string>
+    <string name="btn_save_template">Save as my template</string>
+    <string name="btn_apply_template">Use my template</string>
     <string name="toast_template_saved">Saved current configuration as template!</string>
     <string name="toast_template_applied">Applied your custom template!</string>
-    <string name="toast_no_template_saved">No template saved yet. Tap Save Current as Template first.</string>
-    <string name="preset_custom_template">My Template</string>
-    <string name="preset_custom_template_desc">Your saved perfect configuration</string>
 
     <!-- Synced Lyrics -->
     <string name="lyrics_title">Live Synced Lyrics</string>
@@ -509,19 +392,64 @@
     <string name="island_music_pause">Pause</string>
     <string name="island_preview_title">Live Preview</string>
     <string name="island_preview_desc">Tap or swipe it to try the gestures. It uses your current settings.</string>
-    <string name="island_preview_clear">Clear</string>
     <string name="perm_bluetooth_title">Nearby devices (optional)</string>
     <string name="perm_bluetooth_desc">Needed on Android 12 and later to show the name of connected Bluetooth devices.</string>
 
     <!-- Home -->
     <string name="btn_back">Back</string>
     <string name="home_on">Island is on</string>
-    <string name="home_on_desc">Calls, music and alerts appear at the top of your screen.</string>
     <string name="home_off">Island is off</string>
-    <string name="home_off_desc">Turn it on to see calls, music and alerts at the top of your screen.</string>
     <string name="home_setup">Finish setup</string>
     <string name="home_setup_desc">%1$d of %2$d permissions allowed</string>
-    <string name="home_setup_button">Review permissions</string>
-    <string name="home_try_title">Try an activity</string>
-    <string name="home_permissions_title">What the island needs</string>
+
+    <!-- Canvas -->
+    <string name="home_edit">Edit island</string>
+    <string name="home_show">Show on my screen</string>
+    <string name="home_hide">Remove from my screen</string>
+    <string name="btn_done">Done</string>
+    <string name="btn_close">Close</string>
+    <string name="tool_place">Place</string>
+    <string name="tool_look">Look</string>
+    <string name="tool_card">Card</string>
+    <string name="tool_motion">Motion</string>
+    <string name="place_hint">Drag the island to move it. Pull a dot to change its width, height or corners.</string>
+    <string name="place_canvas">Island position and size</string>
+    <string name="place_inside">Room inside the pill</string>
+    <string name="act_left">Move left</string>
+    <string name="act_right">Move right</string>
+    <string name="act_up">Move up</string>
+    <string name="act_down">Move down</string>
+    <string name="act_wider">Make wider</string>
+    <string name="act_narrower">Make narrower</string>
+    <string name="act_taller">Make taller</string>
+    <string name="act_shorter">Make shorter</string>
+    <string name="level_sides">Sides</string>
+    <string name="level_height">Up or down</string>
+    <string name="look_color">Island color</string>
+    <string name="look_details">Details</string>
+    <string name="level_solid">Solid</string>
+    <string name="level_shadow">Shadow</string>
+    <string name="level_shadow_strength">Shadow strength</string>
+    <string name="level_edge">Edge</string>
+    <string name="level_edge_strength">Edge strength</string>
+    <string name="level_glow">Inner glow</string>
+    <string name="level_glow_strength">Glow strength</string>
+    <string name="look_blur">Blur behind an open card</string>
+    <string name="look_blur_desc">Shows on the real island, on Android 12 and later.</string>
+    <string name="choice_off">Off</string>
+    <string name="choice_soft">Soft</string>
+    <string name="choice_strong">Strong</string>
+    <string name="choice_none">None</string>
+    <string name="choice_short">Short</string>
+    <string name="choice_long">Long</string>
+    <string name="level_gap_sides">Side gap</string>
+    <string name="level_gap_top">Top gap</string>
+    <string name="level_pad_sides">Inside, sides</string>
+    <string name="level_pad_top">Inside, top and bottom</string>
+    <string name="motion_hint">Change anything and the island plays it.</string>
+    <string name="motion_wait">Wait before a new alert opens</string>
+    <string name="level_speed">Speed</string>
+    <string name="level_bounce">Bounce</string>
+    <string name="toggle_lyrics_title">Lyrics under the music controls</string>
+    <string name="toggle_lyrics_desc">Live lyrics in the open music card, when they are available.</string>
 </resources>

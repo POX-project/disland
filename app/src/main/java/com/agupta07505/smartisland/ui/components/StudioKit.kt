@@ -10,7 +10,6 @@ package com.agupta07505.smartisland.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -24,12 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -136,51 +132,4 @@ fun StudioChip(
         if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun StudioSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier,
-    onValueChangeFinished: (() -> Unit)? = null,
-    steps: Int = 0
-) {
-    val scheme = MaterialTheme.colorScheme
-    val colors = SliderDefaults.colors(
-        thumbColor = scheme.primary,
-        activeTrackColor = scheme.primary,
-        inactiveTrackColor = scheme.surfaceContainerHighest,
-        activeTickColor = Color.Transparent,
-        inactiveTickColor = Color.Transparent
-    )
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        onValueChangeFinished = onValueChangeFinished,
-        valueRange = valueRange,
-        steps = steps,
-        colors = colors,
-        thumb = {
-            Box(
-                Modifier
-                    .size(24.dp)
-                    .background(scheme.primary, CircleShape)
-                    .padding(7.dp)
-                    .background(scheme.surface, CircleShape)
-            )
-        },
-        track = { state ->
-            SliderDefaults.Track(
-                sliderState = state,
-                modifier = Modifier.height(8.dp),
-                colors = colors,
-                drawStopIndicator = null,
-                thumbTrackGapSize = 0.dp
-            )
-        }
-    )
 }

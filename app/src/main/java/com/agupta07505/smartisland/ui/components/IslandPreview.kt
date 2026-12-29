@@ -7,113 +7,68 @@
 
 package com.agupta07505.smartisland.ui.components
 
-import androidx.compose.ui.unit.Dp
 import android.widget.Toast
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
-import com.agupta07505.smartisland.ui.IslandGeometry
 import com.agupta07505.smartisland.ui.IslandOverlayView
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 
 /**
- * The real island drawn inside the app, so settings and demo cards can be tried before the
- * overlay permission is granted.
- *
- * @param expandRequest changes whenever the preview should open by itself; 0 keeps it collapsed.
+ * The settings the in-app island is drawn with: below the status bar and never hidden.
+ */
+internal fun SmartIslandSettings.onCanvas(topInset: Dp): SmartIslandSettings = copy(
+    yOffset = (topInset.value + yOffset).coerceAtLeast(0f),
+    expandedTopMargin = topInset.value + expandedTopMargin,
+    autoHidePill = false,
+    hideWhenIdle = false
+)
+
+/**
+ * The real island, drawn inside the app over the full canvas. Its size never depends on the
+ * island, so opening a card does not move anything else on screen.
  */
 @Composable
 fun IslandPreview(
     settings: SmartIslandSettings,
     notifications: List<IslandNotification>,
-    onDismiss: (IslandNotification) -> Unit,
-    onDismissAll: () -> Unit,
-    modifier: Modifier = Modifier,
-    expandRequest: Int = 0,
-    /** Height of the status bar when the preview reaches the top of the screen. */
-    topInset: Dp = 0.dp
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    topInset: Dp,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var expanded by remember { mutableStateOf(false) }
-    var selectedKey by remember { mutableStateOf<String?>(null) }
-    var cardHeight by remember { mutableFloatStateOf(0f) }
-    var handledRequest by remember { mutableIntStateOf(expandRequest) }
+    val canvasSettings = remember(settings, topInset) { settings.onCanvas(topInset) }
 
-    LaunchedEffect(expandRequest) {
-        if (expandRequest != handledRequest) {
-            handledRequest = expandRequest
-            selectedKey = notifications.lastOrNull()?.key
-            expanded = true
-        }
-    }
-
-    val previewSettings = remember(settings, topInset) {
-        settings.copy(
-            yOffset = topInset.value + settings.yOffset.coerceAtLeast(0f),
-            expandedTopMargin = topInset.value + settings.expandedTopMargin,
-            autoHidePill = false,
-            hideWhenIdle = false
-        )
-    }
-    val selectedIndex = notifications.indexOfFirst { it.key == selectedKey }
-        .takeIf { it >= 0 } ?: notifications.lastIndex.coerceAtLeast(0)
-    val collapsedSpace = previewSettings.yOffset + settings.height + BOTTOM_SPACE
-    val companionSpace = if (IslandGeometry.hasCompanion(settings, notifications.size)) settings.height + 12f else 0f
-    val previewHeight by animateDpAsState(
-        targetValue = (if (expanded) previewSettings.expandedTopMargin + cardHeight + companionSpace + BOTTOM_SPACE else collapsedSpace).dp,
-        label = "previewHeight"
-    )
-
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(previewHeight)
-    ) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         // Same theme as the overlay window
         SmartIslandTheme(darkTheme = true) {
             IslandOverlayView(
-                settings = previewSettings,
+                settings = canvasSettings,
                 expanded = expanded,
                 notifications = notifications,
-                selectedIndex = selectedIndex,
+                selectedIndex = 0,
                 launcherApps = emptyList(),
-                onPageSelected = { index -> selectedKey = notifications.getOrNull(index)?.key },
+                onPageSelected = {},
                 onOpenNotification = { notification ->
                     Toast.makeText(context, context.getString(R.string.island_demo_action, notification.appName), Toast.LENGTH_SHORT).show()
-                    expanded = false
+                    onExpandedChange(false)
                 },
                 onLaunchApp = {},
-                onToggleExpanded = { expanded = !expanded },
-                onDismissNotification = {
-                    notifications.getOrNull(selectedIndex)?.let(onDismiss)
-                    expanded = false
-                },
-                onDismissAllNotifications = {
-                    onDismissAll()
-                    expanded = false
-                },
-                onOpenFloatingWindow = { expanded = false },
+                onToggleExpanded = { onExpandedChange(!expanded) },
+                onDismissNotification = { onExpandedChange(false) },
+                onDismissAllNotifications = { onExpandedChange(false) },
+                onOpenFloatingWindow = { onExpandedChange(false) },
                 statusBarHeight = 0f,
-                onExpandedHeightChanged = { cardHeight = it },
                 containerWidth = maxWidth
             )
         }
     }
 }
-
-private const val BOTTOM_SPACE = 12f

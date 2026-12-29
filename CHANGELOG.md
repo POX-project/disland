@@ -4,6 +4,32 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [9.0.0] - 2026-12-29
+
+### Changed
+
+- **The app is one canvas with the live island on it.** The tab bar and the Studio and Layout pages are gone. Pick an activity and the island closes, changes and opens while the whole screen takes its colour.
+- **Place**: drag the island to move it, and pull the dots around it to change its width, height and corners. It settles on the centre. TalkBack has an action for every move.
+- **Look, Card and Motion** are edited under the live island: styles, colours, presets and movement are pictures to tap. The only level bar left is the one that changes the island above it while you drag.
+- **Motion**: every change is played by the island straight away.
+- **Settings** is a grid of tiles that slides up over the canvas. Permissions come first while something is missing.
+- Colours are picked from dots, with a colour field for anything else, instead of red, green and blue sliders.
+- The time before the island hides itself is a choice of times instead of a slider.
+- Trying an activity in the app no longer posts to the real island; "Show on my screen" does that.
+
+### Fixed
+
+- Text in a card wrapped again on every frame while the card opened, so the card jumped in height. It is now laid out once at its final width.
+- The card height followed two springs in a row and lagged behind its width.
+- After swiping an alert away, the dismissed content could flash and the island bounced twice.
+- The pill's content is crossfaded when the activity changes instead of being swapped in one frame, and its shadow no longer jumps.
+- The app showed default settings for a moment at launch, so the island jumped to its real place.
+- Opening the Layout page could replace a saved template with the current settings.
+
+### Removed
+
+- The camera clearance slider. It was stored but never changed how the island was drawn.
+
 ## [8.0.0] - 2026-12-29
 
 ### Changed

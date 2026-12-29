@@ -9,15 +9,12 @@
     <!-- Application Info -->
     <string name="app_name">Smart Island</string>
     <string name="app_subtitle">Sobreposição Dinâmica Flutuante</string>
-    <string name="app_description">O Smart Island reinventa as notificações do Android com uma linda experiência flutuante, controles interativos e animações fluidas — mantendo tudo o que importa a um simples toque.</string>
     <string name="accessibility_service_label">Serviço do Smart Island</string>
     <string name="accessibility_service_description">Permite que a sobreposição do Smart Island fique sobre a barra de status para que você possa tocar na pílula ao redor do recorte da câmera sem interferência de toque.</string>
     <string name="grant_accessibility">Conceder permissão de Acessibilidade para iniciar a sobreposição sobre a barra de status</string>
     <string name="made_by">Feito com ❤️ por Animesh Gupta</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">Início</string>
-    <string name="tab_position">Layout</string>
     <string name="tab_settings">Configurações</string>
     <string name="tab_features">Recursos</string>
     <string name="tab_system">Sistema e Sobre</string>
@@ -53,7 +50,6 @@
     <string name="mode_timer">Temporizador</string>
     <string name="mode_stopwatch">Cronômetro</string>
     <string name="btn_clear_all_test_notifications">Limpar Todas as Notificações de Teste</string>
-    <string name="toast_cleared_test_notifications">Alertas de demonstração ativos limpos</string>
     <string name="quick_test_controls">Controles de Teste Rápido</string>
     <string name="btn_notify">Notificar</string>
     <string name="btn_call">Chamada</string>
@@ -71,9 +67,6 @@
     <!-- Settings Overview -->
     <string name="settings_overview_title">Configurações e Preferências</string>
     <string name="settings_overview_desc">Configure comportamentos da ilha, cores, gestos, acesso ao sistema e atualizações</string>
-    <string name="category_behaviors_launcher">Comportamentos da Ilha e Inicializador</string>
-    <string name="category_appearance_controls">Aparência e Controles</string>
-    <string name="category_system_core">Sistema e Serviços Principais</string>
     <string name="category_about_community">Sobre e Comunidade</string>
     <string name="configure_features">Configurar Recursos</string>
     <string name="sec_permissions">Permissões</string>
@@ -96,9 +89,7 @@
     <string name="card_notification_history_desc">Visualize e pesquise notificações salvas com agrupamento por data e limpeza automática</string>
     <string name="card_notification_history_status_active">Registro Ativo</string>
     <string name="card_notification_history_status_disabled">Desativado</string>
-    <string name="card_color_studio_title">Estúdio de Aparência, Opacidade e Cores</string>
     <string name="card_color_studio_desc">Ajuste a opacidade do fundo da ilha, capa de álbum e temas de cores vibrantes</string>
-    <string name="card_color_studio_status">%1$d%% de Opacidade</string>
     <string name="card_gestures_guide_title">Controles de Gestos e Guia</string>
     <string name="card_gestures_guide_desc">Deslize para cima para recolher, para baixo para janela flutuante e para os lados para alternar</string>
     <string name="card_gestures_guide_status">Guia Interativo</string>
@@ -133,81 +124,18 @@
     <string name="btn_grant">Conceder</string>
 
     <!-- Positions, Notch & Layout -->
-    <string name="presets_title">Predefinições Rápidas de Layout</string>
-    <string name="presets_desc">Posicionamento instantâneo em 1 toque calibrado para a largura da tela do seu dispositivo (%1$d dp)</string>
     <string name="preset_center_hole">Furo Central</string>
-    <string name="preset_center_hole_desc">Câmera frontal centralizada no furo</string>
     <string name="preset_wide_island">Ilha Ampla</string>
-    <string name="preset_wide_island_desc">Layout expandido mais espaçoso</string>
     <string name="preset_left_corner">Canto Esquerdo</string>
-    <string name="preset_left_corner_desc">Câmera frontal alinhada à esquerda</string>
     <string name="preset_right_corner">Canto Direito</string>
-    <string name="preset_right_corner_desc">Câmera frontal alinhada à direita</string>
     <string name="preset_compact_pill">Pílula Compacta</string>
-    <string name="preset_compact_pill_desc">Dimensão discreta ideal para barras de status pequenas</string>
-    <string name="precision_tuning_title">Dimensionamento Preciso e Ajuste Fino</string>
-    <string name="precision_tuning_desc">Ajuste fino de dimensões em milímetros e deslocamentos com controles de precisão</string>
-    <string name="slider_island_width">Largura da Ilha</string>
-    <string name="slider_island_height">Altura da Ilha</string>
-    <string name="slider_horizontal_offset">Deslocamento Horizontal (X)</string>
-    <string name="slider_vertical_offset">Deslocamento Vertical (Y)</string>
-    <string name="slider_corner_radius">Raio do Canto</string>
-    <string name="slider_island_opacity">Opacidade e Transparência da Ilha</string>
-    <string name="toggle_drop_shadow_title">Sombra Projetada da Ilha</string>
-    <string name="toggle_drop_shadow_desc">Adiciona uma sombra ambiente suave para criar um efeito de profundidade flutuante</string>
     <string name="btn_reset_position">Redefinir para Posição de Fábrica</string>
-    <string name="toast_applied_center_preset">Predefinição Furo Central aplicada</string>
-    <string name="toast_applied_wide_preset">Predefinição Ilha Ampla aplicada</string>
-    <string name="toast_applied_left_preset">Predefinição Canto Esquerdo aplicada (%1$d dp)</string>
-    <string name="toast_applied_right_preset">Predefinição Canto Direito aplicada (+%1$d dp)</string>
-    <string name="toast_applied_compact_preset">Predefinição Pílula Compacta aplicada</string>
-    <string name="toast_reset_position">Posição redefinida para os padrões de fábrica</string>
 
     <!-- Customizations / Studio -->
-    <string name="opacity_card_title">Opacidade e Transparência da Ilha</string>
-    <string name="opacity_card_desc">Ajuste a translucidez do fundo para um visual moderno em vidro fosco</string>
-    <string name="opacity_solid" formatted="false">100% Sólido</string>
-    <string name="opacity_dark" formatted="false">85% Escuro</string>
-    <string name="opacity_glass" formatted="false">70% Vidro</string>
-    <string name="opacity_clear" formatted="false">50% Claro</string>
-    <string name="slider_precision_opacity">Opacidade de Precisão</string>
-    <string name="media_player_title">Player de Música e Mídia</string>
-    <string name="media_player_desc">Configure a arte de fundo ambiente e animações do visualizador</string>
     <string name="toggle_artwork_backdrop_title">Fundo com Arte do Álbum em Brilho Ambiente</string>
     <string name="toggle_artwork_backdrop_desc">Renderize a arte do álbum suavemente desfocada como brilho de fundo na ilha de música expandida</string>
-    <string name="color_studio_title">Estúdio de Cores de Destaque</string>
-    <string name="color_studio_desc">Personalize as cores vibrantes dos indicadores para todos os 11 modos dinâmicos</string>
-    <string name="color_battery_charging">Carregamento da Bateria</string>
-    <string name="color_battery_charging_desc">Porcentagem de carga, raio e anel de progresso</string>
-    <string name="color_notification_dot">Ponto de Alerta de Notificação</string>
-    <string name="color_notification_dot_desc">Ícone indicador de não lido no modo recolhido</string>
-    <string name="color_music_visualizer">Visualizador de Frequência Musical</string>
-    <string name="color_music_visualizer_desc">Barras de equalizador de áudio animadas e barra de progresso</string>
-    <string name="color_phone_calls">Telefone e Chamadas Recebidas</string>
-    <string name="color_phone_calls_desc">Temporizador de chamada, animação de onda e ícone de telefone</string>
-    <string name="color_live_activities">Atividades ao Vivo e Temporizadores</string>
-    <string name="color_live_activities_desc">Entrega de comida, rastreamento de viagens e anel de contagem regressiva</string>
-    <string name="color_file_downloads">Downloads e Transferências de Arquivos</string>
-    <string name="color_file_downloads_desc">Anel de progresso e indicador de velocidade de download</string>
-    <string name="color_maps_navigation">Mapas e Navegação GPS</string>
-    <string name="color_maps_navigation_desc">Seta de curva e indicador de distância</string>
-    <string name="color_hotspot_tethering">Ponto de Acesso Móvel (Roteador)</string>
-    <string name="color_hotspot_tethering_desc">Ícone de dispositivos conectados e ondas de transmissão</string>
-    <string name="color_bluetooth_device">Dispositivo Bluetooth</string>
-    <string name="color_bluetooth_device_desc">Ícone de fone de ouvido e indicador de bateria</string>
-    <string name="color_flashlight_torch">Lanterna</string>
-    <string name="color_flashlight_torch_desc">Brilho indicador da lanterna e estado ativado/desativado</string>
-    <string name="color_screen_recording">Gravação de Tela</string>
-    <string name="color_screen_recording_desc">Ponto de pulso de gravação ativa e cronômetro</string>
-    <string name="color_timer_countdown">Temporizador e Contagem Regressiva</string>
-    <string name="color_timer_countdown_desc">Anel de contagem, ampulheta e dígitos do temporizador</string>
-    <string name="color_stopwatch_laps">Cronômetro e Voltas</string>
-    <string name="color_stopwatch_laps_desc">Ícone giratório do cronômetro e tempo decorrido</string>
     <string name="btn_reset_colors">Redefinir Todas as Cores para os Padrões</string>
     <string name="dialog_color_picker_title">Selecionar Cor Personalizada</string>
-    <string name="color_red">Vermelho (R)</string>
-    <string name="color_green">Verde (G)</string>
-    <string name="color_blue">Azul (B)</string>
     <string name="btn_save_color">Salvar Cor</string>
     <string name="btn_cancel">Cancelar</string>
 
@@ -392,19 +320,64 @@
     <string name="island_music_pause">Pausar</string>
     <string name="island_preview_title">Prévia ao vivo</string>
     <string name="island_preview_desc">Toque ou deslize para testar os gestos. Usa suas configurações atuais.</string>
-    <string name="island_preview_clear">Limpar</string>
     <string name="perm_bluetooth_title">Dispositivos próximos (opcional)</string>
     <string name="perm_bluetooth_desc">Necessário no Android 12 ou superior para mostrar o nome dos dispositivos Bluetooth conectados.</string>
 
     <!-- Home -->
     <string name="btn_back">Voltar</string>
     <string name="home_on">A ilha está ativa</string>
-    <string name="home_on_desc">Chamadas, músicas e alertas aparecem no topo da tela.</string>
     <string name="home_off">A ilha está desativada</string>
-    <string name="home_off_desc">Ative para ver chamadas, músicas e alertas no topo da tela.</string>
     <string name="home_setup">Concluir configuração</string>
     <string name="home_setup_desc">%1$d de %2$d permissões concedidas</string>
-    <string name="home_setup_button">Ver permissões</string>
-    <string name="home_try_title">Testar uma atividade</string>
-    <string name="home_permissions_title">Do que a ilha precisa</string>
+
+    <!-- Canvas -->
+    <string name="home_edit">Editar ilha</string>
+    <string name="home_show">Mostrar na minha tela</string>
+    <string name="home_hide">Remover da minha tela</string>
+    <string name="btn_done">Concluir</string>
+    <string name="btn_close">Fechar</string>
+    <string name="tool_place">Posição</string>
+    <string name="tool_look">Visual</string>
+    <string name="tool_card">Cartão</string>
+    <string name="tool_motion">Movimento</string>
+    <string name="place_hint">Arraste a ilha para movê-la. Puxe um ponto para mudar a largura, a altura ou os cantos.</string>
+    <string name="place_canvas">Posição e tamanho da ilha</string>
+    <string name="place_inside">Espaço dentro da pílula</string>
+    <string name="act_left">Mover para a esquerda</string>
+    <string name="act_right">Mover para a direita</string>
+    <string name="act_up">Mover para cima</string>
+    <string name="act_down">Mover para baixo</string>
+    <string name="act_wider">Aumentar largura</string>
+    <string name="act_narrower">Diminuir largura</string>
+    <string name="act_taller">Aumentar altura</string>
+    <string name="act_shorter">Diminuir altura</string>
+    <string name="level_sides">Laterais</string>
+    <string name="level_height">Acima ou abaixo</string>
+    <string name="look_color">Cor da ilha</string>
+    <string name="look_details">Detalhes</string>
+    <string name="level_solid">Opacidade</string>
+    <string name="level_shadow">Sombra</string>
+    <string name="level_shadow_strength">Força da sombra</string>
+    <string name="level_edge">Borda</string>
+    <string name="level_edge_strength">Força da borda</string>
+    <string name="level_glow">Brilho interno</string>
+    <string name="level_glow_strength">Força do brilho</string>
+    <string name="look_blur">Desfoque atrás do cartão aberto</string>
+    <string name="look_blur_desc">Aparece na ilha real, no Android 12 ou posterior.</string>
+    <string name="choice_off">Desligado</string>
+    <string name="choice_soft">Suave</string>
+    <string name="choice_strong">Forte</string>
+    <string name="choice_none">Nenhuma</string>
+    <string name="choice_short">Curta</string>
+    <string name="choice_long">Longa</string>
+    <string name="level_gap_sides">Margem lateral</string>
+    <string name="level_gap_top">Margem superior</string>
+    <string name="level_pad_sides">Interno, laterais</string>
+    <string name="level_pad_top">Interno, acima e abaixo</string>
+    <string name="motion_hint">Mude algo e a ilha mostra o resultado.</string>
+    <string name="motion_wait">Espera antes de abrir um novo alerta</string>
+    <string name="level_speed">Velocidade</string>
+    <string name="level_bounce">Elasticidade</string>
+    <string name="toggle_lyrics_title">Letras abaixo dos controles de música</string>
+    <string name="toggle_lyrics_desc">Letras em tempo real no cartão de música aberto, quando disponíveis.</string>
 </resources>

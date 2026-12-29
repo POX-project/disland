@@ -9,15 +9,12 @@
     <!-- Application Info -->
     <string name="app_name">Smart Island</string>
     <string name="app_subtitle">悬浮动态灵动岛</string>
-    <string name="app_description">Smart Island 为 Android 重塑通知体验，带来精美的悬浮交互、实时动态控制与丝滑动画，让重要信息尽收眼底。</string>
     <string name="accessibility_service_label">Smart Island 服务</string>
     <string name="accessibility_service_description">允许 Smart Island 悬浮在状态栏之上，让您可以轻触摄像头挖孔周围的药丸区域，且不受触摸干扰。</string>
     <string name="grant_accessibility">授予无障碍权限以在状态栏上方启动悬浮窗</string>
     <string name="made_by">由 Animesh Gupta 用 ❤️ 制作</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_studio">主页</string>
-    <string name="tab_position">布局</string>
     <string name="tab_settings">设置</string>
     <string name="tab_features">功能</string>
     <string name="tab_system">系统与关于</string>
@@ -53,7 +50,6 @@
     <string name="mode_timer">计时器</string>
     <string name="mode_stopwatch">秒表</string>
     <string name="btn_clear_all_test_notifications">清除所有测试通知</string>
-    <string name="toast_cleared_test_notifications">已清除活跃的演示提示</string>
     <string name="quick_test_controls">快捷测试控制</string>
     <string name="btn_notify">通知</string>
     <string name="btn_call">电话</string>
@@ -71,9 +67,6 @@
     <!-- Settings Overview -->
     <string name="settings_overview_title">设置与偏好</string>
     <string name="settings_overview_desc">配置灵动岛行为、颜色、手势、系统权限与更新</string>
-    <string name="category_behaviors_launcher">灵动岛行为与启动器</string>
-    <string name="category_appearance_controls">外观与控制</string>
-    <string name="category_system_core">系统与核心服务</string>
     <string name="category_about_community">关于与社区</string>
     <string name="configure_features">功能配置</string>
     <string name="sec_permissions">权限</string>
@@ -96,9 +89,7 @@
     <string name="card_notification_history_desc">按日期分组查看并搜索已保存的通知，支持自动清理</string>
     <string name="card_notification_history_status_active">记录中</string>
     <string name="card_notification_history_status_disabled">已关闭</string>
-    <string name="card_color_studio_title">外观、透明度与色彩工作室</string>
     <string name="card_color_studio_desc">调整灵动岛背景透明度、专辑发光背景与色彩主题</string>
-    <string name="card_color_studio_status">%1$d%% 透明度</string>
     <string name="card_gestures_guide_title">手势控制与指南</string>
     <string name="card_gestures_guide_desc">上滑收起、下滑开启悬浮窗、左右滑动切换通知</string>
     <string name="card_gestures_guide_status">交互式指南</string>
@@ -133,81 +124,18 @@
     <string name="btn_grant">授予</string>
 
     <!-- Positions, Notch & Layout -->
-    <string name="presets_title">快捷布局预设</string>
-    <string name="presets_desc">根据当前屏幕宽度（%1$d dp）一键智能适配位置</string>
     <string name="preset_center_hole">居中挖孔</string>
-    <string name="preset_center_hole_desc">居中前置摄像头挖孔</string>
     <string name="preset_wide_island">宽岛布局</string>
-    <string name="preset_wide_island_desc">更宽敞的展开布局</string>
     <string name="preset_left_corner">左侧挖孔</string>
-    <string name="preset_left_corner_desc">左上角前置摄像头挖孔</string>
     <string name="preset_right_corner">右侧挖孔</string>
-    <string name="preset_right_corner_desc">右上角前置摄像头挖孔</string>
     <string name="preset_compact_pill">紧凑药丸</string>
-    <string name="preset_compact_pill_desc">适合较小状态栏的精致微型尺寸</string>
-    <string name="precision_tuning_title">精细尺寸与微调</string>
-    <string name="precision_tuning_desc">以毫米级精度微调岛屿宽高与偏移量</string>
-    <string name="slider_island_width">灵动岛宽度</string>
-    <string name="slider_island_height">灵动岛高度</string>
-    <string name="slider_horizontal_offset">水平 (X) 偏移</string>
-    <string name="slider_vertical_offset">垂直 (Y) 偏移</string>
-    <string name="slider_corner_radius">圆角半径</string>
-    <string name="slider_island_opacity">灵动岛透明度</string>
-    <string name="toggle_drop_shadow_title">岛屿环境阴影</string>
-    <string name="toggle_drop_shadow_desc">添加柔和的环境投影，营造立体的悬浮层级感</string>
     <string name="btn_reset_position">恢复默认位置</string>
-    <string name="toast_applied_center_preset">已应用居中挖孔预设</string>
-    <string name="toast_applied_wide_preset">已应用宽岛预设</string>
-    <string name="toast_applied_left_preset">已应用左侧挖孔预设（%1$d dp）</string>
-    <string name="toast_applied_right_preset">已应用右侧挖孔预设（+%1$d dp）</string>
-    <string name="toast_applied_compact_preset">已应用紧凑药丸预设</string>
-    <string name="toast_reset_position">位置已恢复为出厂默认值</string>
 
     <!-- Customizations / Studio -->
-    <string name="opacity_card_title">灵动岛透明度</string>
-    <string name="opacity_card_desc">调整背景半透明度以获得高级毛玻璃视觉效果</string>
-    <string name="opacity_solid" formatted="false">100% 不透明</string>
-    <string name="opacity_dark" formatted="false">85% 磨砂</string>
-    <string name="opacity_glass" formatted="false">70% 毛玻璃</string>
-    <string name="opacity_clear" formatted="false">50% 通透</string>
-    <string name="slider_precision_opacity">精准透明度</string>
-    <string name="media_player_title">音乐与媒体播放器</string>
-    <string name="media_player_desc">配置音乐展开界面的动态发光背景与音频可视化动画</string>
     <string name="toggle_artwork_backdrop_title">氛围专辑封面发光背景</string>
     <string name="toggle_artwork_backdrop_desc">在音乐展开卡片中将专辑封面渲染为柔和的模糊发光背景</string>
-    <string name="color_studio_title">功能色彩工作室</string>
-    <string name="color_studio_desc">为全部 11 种动态灵动岛模式自定义个性化指示灯颜色</string>
-    <string name="color_battery_charging">电池充电</string>
-    <string name="color_battery_charging_desc">充电百分比、闪电图标与电量进度环</string>
-    <string name="color_notification_dot">通知提醒红点</string>
-    <string name="color_notification_dot_desc">收缩模式下的未读指示徽标</string>
-    <string name="color_music_visualizer">音乐频谱跳动</string>
-    <string name="color_music_visualizer_desc">实时跳动的均衡器柱状图与进度条</string>
-    <string name="color_phone_calls">电话与来电呼入</string>
-    <string name="color_phone_calls_desc">通话计时器、波形动画与电话图标</string>
-    <string name="color_live_activities">实时活动与倒计时</string>
-    <string name="color_live_activities_desc">外卖进度、网约车行程与倒计时圆环</string>
-    <string name="color_file_downloads">文件下载与传输</string>
-    <string name="color_file_downloads_desc">进度环与实时下载速度指示</string>
-    <string name="color_maps_navigation">地图与路线导航</string>
-    <string name="color_maps_navigation_desc">转向箭头与距离提示指示</string>
-    <string name="color_hotspot_tethering">便携式热点与网络共享</string>
-    <string name="color_hotspot_tethering_desc">已连接设备数徽标与广播波形</string>
-    <string name="color_bluetooth_device">蓝牙设备</string>
-    <string name="color_bluetooth_device_desc">耳机图标与电量状态指示</string>
-    <string name="color_flashlight_torch">手电筒</string>
-    <string name="color_flashlight_torch_desc">手电筒发光指示与开关状态</string>
-    <string name="color_screen_recording">屏幕录制</string>
-    <string name="color_screen_recording_desc">录屏动态脉冲圆点与计时器</string>
-    <string name="color_timer_countdown">计时器与倒计时</string>
-    <string name="color_timer_countdown_desc">倒计时环、沙漏图标与计时数字</string>
-    <string name="color_stopwatch_laps">秒表与计圈</string>
-    <string name="color_stopwatch_laps_desc">旋转秒表图标与已用时间计时器</string>
     <string name="btn_reset_colors">重置所有颜色为默认值</string>
     <string name="dialog_color_picker_title">选择自定义颜色</string>
-    <string name="color_red">红 (R)</string>
-    <string name="color_green">绿 (G)</string>
-    <string name="color_blue">蓝 (B)</string>
     <string name="btn_save_color">保存颜色</string>
     <string name="btn_cancel">取消</string>
 
@@ -392,19 +320,64 @@
     <string name="island_music_pause">暂停</string>
     <string name="island_preview_title">实时预览</string>
     <string name="island_preview_desc">轻触或滑动即可体验手势，使用您当前的设置。</string>
-    <string name="island_preview_clear">清除</string>
     <string name="perm_bluetooth_title">附近的设备（可选）</string>
     <string name="perm_bluetooth_desc">Android 12 及以上版本需要此权限才能显示已连接蓝牙设备的名称。</string>
 
     <!-- Home -->
     <string name="btn_back">返回</string>
     <string name="home_on">灵动岛已开启</string>
-    <string name="home_on_desc">来电、音乐和提醒会显示在屏幕顶部。</string>
     <string name="home_off">灵动岛已关闭</string>
-    <string name="home_off_desc">开启后，来电、音乐和提醒会显示在屏幕顶部。</string>
     <string name="home_setup">完成设置</string>
     <string name="home_setup_desc">已允许 %1$d / %2$d 项权限</string>
-    <string name="home_setup_button">查看权限</string>
-    <string name="home_try_title">试用一项活动</string>
-    <string name="home_permissions_title">灵动岛所需权限</string>
+
+    <!-- Canvas -->
+    <string name="home_edit">编辑灵动岛</string>
+    <string name="home_show">在屏幕上显示</string>
+    <string name="home_hide">从屏幕上移除</string>
+    <string name="btn_done">完成</string>
+    <string name="btn_close">关闭</string>
+    <string name="tool_place">位置</string>
+    <string name="tool_look">外观</string>
+    <string name="tool_card">卡片</string>
+    <string name="tool_motion">动效</string>
+    <string name="place_hint">拖动灵动岛即可移动。拖动圆点可调整宽度、高度或圆角。</string>
+    <string name="place_canvas">灵动岛的位置和大小</string>
+    <string name="place_inside">药丸内部间距</string>
+    <string name="act_left">左移</string>
+    <string name="act_right">右移</string>
+    <string name="act_up">上移</string>
+    <string name="act_down">下移</string>
+    <string name="act_wider">加宽</string>
+    <string name="act_narrower">变窄</string>
+    <string name="act_taller">加高</string>
+    <string name="act_shorter">变矮</string>
+    <string name="level_sides">两侧</string>
+    <string name="level_height">上下位置</string>
+    <string name="look_color">灵动岛颜色</string>
+    <string name="look_details">细节</string>
+    <string name="level_solid">不透明度</string>
+    <string name="level_shadow">阴影</string>
+    <string name="level_shadow_strength">阴影强度</string>
+    <string name="level_edge">边框</string>
+    <string name="level_edge_strength">边框强度</string>
+    <string name="level_glow">内发光</string>
+    <string name="level_glow_strength">发光强度</string>
+    <string name="look_blur">展开卡片后的背景模糊</string>
+    <string name="look_blur_desc">在真实灵动岛上生效，需要 Android 12 或更高版本。</string>
+    <string name="choice_off">关闭</string>
+    <string name="choice_soft">柔和</string>
+    <string name="choice_strong">强</string>
+    <string name="choice_none">无</string>
+    <string name="choice_short">短</string>
+    <string name="choice_long">长</string>
+    <string name="level_gap_sides">两侧边距</string>
+    <string name="level_gap_top">顶部边距</string>
+    <string name="level_pad_sides">内部两侧</string>
+    <string name="level_pad_top">内部上下</string>
+    <string name="motion_hint">更改任意选项，灵动岛会立即演示。</string>
+    <string name="motion_wait">新提醒展开前的等待</string>
+    <string name="level_speed">速度</string>
+    <string name="level_bounce">弹性</string>
+    <string name="toggle_lyrics_title">在音乐控件下方显示歌词</string>
+    <string name="toggle_lyrics_desc">在展开的音乐卡片中显示实时歌词（如可用）。</string>
 </resources>

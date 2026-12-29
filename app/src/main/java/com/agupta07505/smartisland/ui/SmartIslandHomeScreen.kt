@@ -7,30 +7,8 @@
 
 package com.agupta07505.smartisland.ui
 
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.material3.TextButton
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import com.agupta07505.smartisland.ui.components.StudioRowDivider
-import com.agupta07505.smartisland.ui.components.StudioRow
-import com.agupta07505.smartisland.ui.components.StudioGroupTitle
-import com.agupta07505.smartisland.ui.components.StudioChip
-import com.agupta07505.smartisland.ui.components.StudioCard
-import com.agupta07505.smartisland.ui.components.NavItem
-import com.agupta07505.smartisland.ui.components.IslandNavigationBar
-import com.agupta07505.smartisland.ui.components.HomeStage
-import com.agupta07505.smartisland.ui.components.DemoActivities
-import com.agupta07505.smartisland.util.safeStartActivity
-import com.agupta07505.smartisland.ui.components.IslandPreview
-import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
-import androidx.compose.runtime.key
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
@@ -40,16 +18,23 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,10 +43,12 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,39 +57,43 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -116,35 +107,48 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
+import com.agupta07505.smartisland.data.SmartIslandNotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandMode
+import com.agupta07505.smartisland.model.IslandNotification
+import com.agupta07505.smartisland.ui.canvas.CanvasHome
+import com.agupta07505.smartisland.ui.canvas.EditTool
+import com.agupta07505.smartisland.ui.canvas.EditorActions
+import com.agupta07505.smartisland.ui.canvas.EditorPanel
+import com.agupta07505.smartisland.ui.canvas.IslandHandles
+import com.agupta07505.smartisland.ui.canvas.IslandStatus
+import com.agupta07505.smartisland.ui.canvas.SettingsGrid
+import com.agupta07505.smartisland.ui.canvas.SettingsTile
+import com.agupta07505.smartisland.ui.canvas.SoftPill
+import com.agupta07505.smartisland.ui.canvas.savePlace
+import com.agupta07505.smartisland.ui.components.IslandDraft
+import com.agupta07505.smartisland.ui.components.IslandPreview
+import com.agupta07505.smartisland.ui.components.StudioCard
+import com.agupta07505.smartisland.ui.components.accentOf
+import com.agupta07505.smartisland.ui.components.canvasColor
+import com.agupta07505.smartisland.ui.components.resetAccents
+import com.agupta07505.smartisland.ui.components.setAccent
+import com.agupta07505.smartisland.ui.components.withAccent
 import com.agupta07505.smartisland.ui.sections.AboutSection
 import com.agupta07505.smartisland.ui.sections.AppShortcutsSection
-import com.agupta07505.smartisland.ui.sections.CustomizationsSection
 import com.agupta07505.smartisland.ui.sections.GesturesSection
 import com.agupta07505.smartisland.ui.sections.NotificationHistorySection
 import com.agupta07505.smartisland.ui.sections.NotificationsAndPrivacySection
 import com.agupta07505.smartisland.ui.sections.PermissionsSection
-import com.agupta07505.smartisland.ui.sections.PositionsSection
 import com.agupta07505.smartisland.ui.sections.ProfilesSection
 import com.agupta07505.smartisland.ui.sections.SupportSection
 import com.agupta07505.smartisland.util.SystemServiceRecovery
 import com.agupta07505.smartisland.util.runCatchingLogged
+import com.agupta07505.smartisland.util.safeStartActivity
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private enum class StudioTab {
-    Studio,
-    Position,
-    Settings
-}
 
 private enum class FeatureDetailSection {
     NotificationRules,
     AppShortcuts,
     NotificationHistory,
-    ColorStudio,
     GesturesGuide,
     PermissionsCenter,
     AboutApp,
@@ -174,7 +178,7 @@ fun SmartIslandHomeScreen(
         }.getOrNull()
     }
 
-    val settings by resolvedRepository.settings.collectAsStateWithLifecycle(initialValue = SmartIslandSettings.Default)
+    val stored by resolvedRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
 
     var showWelcomeDialog by remember { mutableStateOf(false) }
@@ -219,367 +223,329 @@ fun SmartIslandHomeScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    var selectedTab by rememberSaveable { mutableStateOf(StudioTab.Studio) }
-    var activeDetailSection by rememberSaveable { mutableStateOf<FeatureDetailSection?>(null) }
-    var transitionDirection by remember { mutableStateOf(1) } // 1 = forward, -1 = backward
+    // Drawing defaults first made the island jump to its real place a moment after launch
+    val settings = stored
+    if (settings == null) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
+    val draft = remember { IslandDraft(settings, resolvedRepository, scope) }
+    LaunchedEffect(settings) { draft.onStored(settings) }
 
-    // Active preview mode for interactive live preview
-    var previewMode by rememberSaveable { mutableStateOf(IslandMode.Music) }
-    var previewRequest by remember { mutableStateOf(0) }
-    val demoRepository = resolvedNotificationRepository ?: remember { SmartIslandNotificationRepository() }
-    val allNotifications by demoRepository.notifications.collectAsStateWithLifecycle()
-    val demoNotifications = remember(allNotifications) { allNotifications.filter { it.key.startsWith("demo_") } }
-    // Shown until the first demo is started. Kept out of the shared repository so that opening
-    // the app does not put a demo on the real island.
-    var sampleNotifications by remember {
-        mutableStateOf(SmartIslandNotificationRepository().apply { showDemo(IslandMode.Music) }.notifications.value)
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var tool by rememberSaveable { mutableStateOf(EditTool.Place) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var detail by rememberSaveable { mutableStateOf<FeatureDetailSection?>(null) }
+    // Opened straight from the canvas: back returns there, not to the settings overview
+    var detailIsDirect by rememberSaveable { mutableStateOf(false) }
+    val sheetState = remember { MutableTransitionState(settingsOpen) }
+    sheetState.targetState = settingsOpen
+
+    var requestedMode by rememberSaveable { mutableStateOf(IslandMode.Music) }
+    var shownMode by rememberSaveable { mutableStateOf(IslandMode.Music) }
+    var expanded by remember { mutableStateOf(false) }
+    var playRequest by remember { mutableStateOf(0) }
+
+    val sharedNotifications = resolvedNotificationRepository ?: remember { SmartIslandNotificationRepository() }
+    val allNotifications by sharedNotifications.notifications.collectAsStateWithLifecycle()
+    val shownOnScreen = allNotifications.any { it.key.startsWith("demo_") }
+    val hasTemplate by resolvedRepository.hasSavedTemplate.collectAsStateWithLifecycle(initialValue = false)
+
+    // Close, change, open: the way the island itself moves from one activity to the next
+    LaunchedEffect(requestedMode) {
+        if (requestedMode != shownMode) {
+            if (expanded) {
+                expanded = false
+                delay(CLOSE_MS)
+            }
+            shownMode = requestedMode
+            delay(SWAP_MS)
+            expanded = !editing || tool == EditTool.Card
+        }
+    }
+    LaunchedEffect(editing, tool) {
+        if (editing) expanded = tool == EditTool.Card
+    }
+    LaunchedEffect(playRequest) {
+        if (playRequest > 0) {
+            expanded = false
+            delay(CLOSE_MS)
+            expanded = true
+            delay(HOLD_MS)
+            if (editing && tool == EditTool.Motion) expanded = false
+        }
     }
 
-    // One scroll position per tab, kept while a detail screen is open
-    val tabScrollStates = StudioTab.entries.associateWith { tab -> key(tab) { rememberScrollState() } }
-
-    val canEnable = overlayGranted && notificationGranted && batteryIgnored
-
-    BackHandler(enabled = activeDetailSection != null) {
-        transitionDirection = -1
-        activeDetailSection = null
-    }
-
+    val status = IslandStatus(
+        enabled = settings.enabled,
+        allowed = listOf(overlayGranted, notificationGranted, batteryIgnored).count { it },
+        required = 3
+    )
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val openSection = { section: FeatureDetailSection ->
-        transitionDirection = 1
-        activeDetailSection = section
+
+    fun openDirect(section: FeatureDetailSection) {
+        detail = section
+        detailIsDirect = true
+        settingsOpen = true
     }
 
+    fun back() {
+        when {
+            settingsOpen && detail != null && !detailIsDirect -> detail = null
+            settingsOpen -> settingsOpen = false
+            editing -> {
+                editing = false
+                expanded = false
+            }
+        }
+    }
+    BackHandler(enabled = settingsOpen || editing, onBack = ::back)
+
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        AnimatedContent(
-            targetState = activeDetailSection,
-            transitionSpec = {
-                val direction = transitionDirection
-                (slideInHorizontally { it * direction / 4 } + fadeIn())
-                    .togetherWith(slideOutHorizontally { -it * direction / 4 } + fadeOut())
-            },
-            label = "ScreenTransition"
-        ) { detailSection ->
-            if (detailSection != null) {
-                DetailScreenHost(
-                    section = detailSection,
-                    settings = settings,
-                    repository = resolvedRepository,
-                    overlayGranted = overlayGranted,
-                    notificationGranted = notificationGranted,
-                    batteryIgnored = batteryIgnored,
-                    onBack = {
-                        transitionDirection = -1
-                        activeDetailSection = null
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(canvasColor(draft.value.accentOf(requestedMode)))
+        ) {
+            val screenWidth = maxWidth
+            val panelHeight = maxHeight * 0.54f
+            val canvasCovered = sheetState.isIdle && sheetState.currentState
+            if (!canvasCovered) {
+                AnimatedContent(
+                    targetState = editing,
+                    transitionSpec = {
+                        (slideInVertically(tween(320)) { it / 3 } + fadeIn(tween(220)))
+                            .togetherWith(slideOutVertically(tween(260)) { it / 3 } + fadeOut(tween(160)))
+                            .using(null)
                     },
-                    onRefreshPermissions = {
-                        overlayGranted = isAccessibilityServiceEnabled(context)
-                        notificationGranted = isNotificationListenerEnabled(context)
-                        batteryIgnored = isBatteryOptimizationIgnored(context)
-                    }
-                )
-            } else {
-                // Leaves room for the floating navigation bar
-                val bottomPadding = navInset + 64.dp + 12.dp + 28.dp
-                when (selectedTab) {
-                    StudioTab.Studio -> Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(tabScrollStates.getValue(selectedTab))
-                            .padding(bottom = bottomPadding),
-                        verticalArrangement = Arrangement.spacedBy(28.dp)
-                    ) {
-                        val allowed = listOf(overlayGranted, notificationGranted, batteryIgnored)
-                        HomeStage(
-                            mode = previewMode,
-                            title = stringResource(
-                                when {
-                                    settings.enabled && canEnable -> R.string.home_on
-                                    canEnable -> R.string.home_off
-                                    else -> R.string.home_setup
-                                }
-                            ),
-                            subtitle = when {
-                                !canEnable -> stringResource(R.string.home_setup_desc, allowed.count { it }, allowed.size)
-                                settings.enabled -> stringResource(R.string.home_on_desc)
-                                else -> stringResource(R.string.home_off_desc)
+                    contentAlignment = Alignment.BottomCenter,
+                    label = "canvasMode"
+                ) { isEditing ->
+                    if (isEditing) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                            EditorPanel(
+                                tool = tool,
+                                onToolChange = { tool = it },
+                                draft = draft,
+                                screenWidth = screenWidth,
+                                hasTemplate = hasTemplate,
+                                navInset = navInset,
+                                actions = EditorActions(
+                                    onDone = ::back,
+                                    onPlay = { playRequest++ },
+                                    onShowMusic = { requestedMode = IslandMode.Music },
+                                    onProfiles = { openDirect(FeatureDetailSection.ProfilesManager) },
+                                    onSaveTemplate = {
+                                        scope.launch { resolvedRepository.saveCurrentAsTemplate() }
+                                        Toast.makeText(context, context.getString(R.string.toast_template_saved), Toast.LENGTH_SHORT).show()
+                                    },
+                                    onApplyTemplate = {
+                                        draft.save { applySavedTemplate() }
+                                        Toast.makeText(context, context.getString(R.string.toast_template_applied), Toast.LENGTH_SHORT).show()
+                                    }
+                                ),
+                                modifier = Modifier
+                                    .widthIn(max = 640.dp)
+                                    .height(panelHeight)
+                            )
+                        }
+                    } else {
+                        CanvasHome(
+                            mode = requestedMode,
+                            accent = draft.value.accentOf(requestedMode),
+                            status = status,
+                            shownOnScreen = shownOnScreen,
+                            navInset = navInset,
+                            onModeChange = { requestedMode = it },
+                            onAccentChange = { color ->
+                                val target = requestedMode
+                                draft.preview { it.withAccent(target, color) }
+                                draft.save { setAccent(target, color) }
                             },
-                            enabled = settings.enabled,
-                            canEnable = canEnable,
-                            onEnabledChange = { turnOn ->
+                            onPower = { turnOn ->
                                 if (turnOn) SystemServiceRecovery.requestRecovery(context)
                                 scope.launch { resolvedRepository.setEnabled(turnOn) }
                             },
-                            onSetupClick = { openSection(FeatureDetailSection.PermissionsCenter) }
-                        ) {
-                            IslandPreview(
-                                settings = settings,
-                                notifications = demoNotifications.ifEmpty { sampleNotifications },
-                                expandRequest = previewRequest,
-                                topInset = topInset,
-                                onDismiss = { notification ->
-                                    demoRepository.removeNotification(notification.key)
-                                    if (demoNotifications.isEmpty()) sampleNotifications = emptyList()
-                                },
-                                onDismissAll = {
-                                    demoRepository.clearTestNotifications()
-                                    sampleNotifications = emptyList()
-                                }
-                            )
-                        }
-
-                        ActivityPicker(
-                            selected = previewMode,
-                            onSelect = { mode ->
-                                previewMode = mode
-                                demoRepository.showDemo(mode)
-                                previewRequest++
+                            onSetup = { openDirect(FeatureDetailSection.PermissionsCenter) },
+                            onShowOnScreen = { show ->
+                                sharedNotifications.clearTestNotifications()
+                                if (show) sharedNotifications.showDemo(requestedMode)
                             },
-                            onClear = {
-                                demoRepository.clearTestNotifications()
-                                Toast.makeText(context, context.getString(R.string.toast_cleared_test_notifications), Toast.LENGTH_SHORT).show()
+                            onEdit = { editing = true },
+                            onSettings = {
+                                detail = null
+                                detailIsDirect = false
+                                settingsOpen = true
                             }
                         )
+                    }
+                }
 
-                        if (!canEnable) {
-                            PermissionChecklist(
+                val withCompanion = editing && tool == EditTool.Card && draft.value.splitIslandEnabled
+                IslandPreview(
+                    settings = draft.value,
+                    notifications = remember(shownMode, withCompanion) { sampleNotifications(shownMode, withCompanion) },
+                    expanded = expanded,
+                    onExpandedChange = { expanded = it },
+                    topInset = topInset
+                )
+
+                if (editing && tool == EditTool.Place && !expanded) {
+                    IslandHandles(
+                        settings = draft.value,
+                        topInset = topInset,
+                        onDrag = draft::preview,
+                        onRelease = { draft.save { savePlace(it) } },
+                        modifier = Modifier.height(maxHeight - panelHeight)
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visibleState = sheetState,
+                enter = slideInVertically(tween(380, easing = FastOutSlowInEasing)) { it },
+                exit = slideOutVertically(tween(300, easing = FastOutSlowInEasing)) { it }
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground
+                ) {
+                    val overviewScroll = rememberScrollState()
+                    AnimatedContent(
+                        targetState = detail,
+                        transitionSpec = {
+                            val direction = if (targetState != null) 1 else -1
+                            (slideInHorizontally(tween(300)) { it * direction / 5 } + fadeIn(tween(220, delayMillis = 60)))
+                                .togetherWith(slideOutHorizontally(tween(300)) { -it * direction / 5 } + fadeOut(tween(120)))
+                                .using(null)
+                        },
+                        label = "settingsPage"
+                    ) { section ->
+                        if (section == null) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(overviewScroll)
+                                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = navInset + 28.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                SettingsOverview(
+                                    settings = settings,
+                                    canEnable = status.ready,
+                                    onClose = ::back,
+                                    onNavigateTo = { detail = it },
+                                    onResetColors = { scope.launch { resolvedRepository.resetAccents() } }
+                                )
+                            }
+                        } else {
+                            DetailScreenHost(
+                                section = section,
+                                settings = settings,
+                                repository = resolvedRepository,
                                 overlayGranted = overlayGranted,
                                 notificationGranted = notificationGranted,
                                 batteryIgnored = batteryIgnored,
-                                onOpen = { openSection(FeatureDetailSection.PermissionsCenter) }
+                                onBack = ::back,
+                                onRefreshPermissions = {
+                                    overlayGranted = isAccessibilityServiceEnabled(context)
+                                    notificationGranted = isNotificationListenerEnabled(context)
+                                    batteryIgnored = isBatteryOptimizationIgnored(context)
+                                }
                             )
                         }
-                    }
-
-                    StudioTab.Position -> PositionsSection(
-                        settings = settings,
-                        repository = resolvedRepository,
-                        scrollState = tabScrollStates.getValue(selectedTab),
-                        topInset = topInset,
-                        bottomPadding = bottomPadding,
-                        onNavigateToProfiles = { openSection(FeatureDetailSection.ProfilesManager) }
-                    )
-
-                    StudioTab.Settings -> Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(tabScrollStates.getValue(selectedTab))
-                            .padding(start = 16.dp, end = 16.dp, top = topInset + 32.dp, bottom = bottomPadding)
-                    ) {
-                        SettingsOverview(settings = settings, canEnable = canEnable, onNavigateTo = openSection)
                     }
                 }
             }
         }
-
-        if (activeDetailSection == null) {
-            IslandNavigationBar(
-                items = listOf(
-                    NavItem(stringResource(R.string.tab_studio), Icons.Rounded.Home),
-                    NavItem(stringResource(R.string.tab_position), Icons.Rounded.Tune),
-                    NavItem(stringResource(R.string.tab_settings), Icons.Rounded.Settings)
-                ),
-                selectedIndex = selectedTab.ordinal,
-                onSelect = { selectedTab = StudioTab.entries[it] },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = navInset + 12.dp)
-            )
-        }
-    }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ActivityPicker(
-    selected: IslandMode,
-    onSelect: (IslandMode) -> Unit,
-    onClear: () -> Unit
-) {
-    Column(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.home_try_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp)
-                    .semantics { heading() }
-            )
-            TextButton(onClick = onClear) { Text(stringResource(R.string.island_preview_clear)) }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            DemoActivities.forEach { activity ->
-                StudioChip(
-                    label = stringResource(activity.label),
-                    icon = activity.icon,
-                    selected = activity.mode == selected,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    onClick = { onSelect(activity.mode) }
-                )
-            }
-        }
-    }
-}
+private const val CLOSE_MS = 300L
+private const val SWAP_MS = 180L
+private const val HOLD_MS = 1500L
 
-@Composable
-private fun PermissionChecklist(
-    overlayGranted: Boolean,
-    notificationGranted: Boolean,
-    batteryIgnored: Boolean,
-    onOpen: () -> Unit
-) {
-    val rows = listOf(
-        stringResource(R.string.perm_accessibility_title) to overlayGranted,
-        stringResource(R.string.perm_notification_title) to notificationGranted,
-        stringResource(R.string.perm_battery_title) to batteryIgnored
-    )
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.home_permissions_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .semantics { heading() }
-        )
-        StudioCard {
-            rows.forEachIndexed { index, (title, granted) ->
-                if (index > 0) StudioRowDivider()
-                StudioRow(
-                    title = title,
-                    icon = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    value = stringResource(if (granted) R.string.perm_status_granted else R.string.perm_status_action_required),
-                    valueColor = if (granted) StatusColors.positive else StatusColors.warning,
-                    onClick = onOpen
-                )
-            }
-        }
-    }
+/** What the in-app island shows. Kept apart from the real island's notifications. */
+private fun sampleNotifications(mode: IslandMode, withCompanion: Boolean): List<IslandNotification> {
+    fun sample(of: IslandMode) = SmartIslandNotificationRepository().apply { showDemo(of) }.notifications.value
+    val companion = if (mode == IslandMode.Notification) IslandMode.Music else IslandMode.Notification
+    return if (withCompanion) sample(mode) + sample(companion) else sample(mode)
 }
 
 @Composable
 private fun SettingsOverview(
     settings: SmartIslandSettings,
     canEnable: Boolean,
-    onNavigateTo: (FeatureDetailSection) -> Unit
+    onClose: () -> Unit,
+    onNavigateTo: (FeatureDetailSection) -> Unit,
+    onResetColors: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(R.string.tab_settings),
             style = MaterialTheme.typography.displayMedium,
             modifier = Modifier
-                .padding(start = 8.dp, bottom = 8.dp)
+                .weight(1f)
+                .padding(start = 8.dp)
                 .semantics { heading() }
         )
-
-        StudioGroupTitle(stringResource(R.string.category_behaviors_launcher))
-        StudioCard {
-            StudioRow(
-                title = stringResource(R.string.card_notifications_privacy_title),
-                icon = Icons.Rounded.Notifications,
-                value = stringResource(
-                    if (settings.showOnLockScreen) R.string.card_notifications_privacy_status_lock
-                    else R.string.card_notifications_privacy_status_standard
-                ),
-                onClick = { onNavigateTo(FeatureDetailSection.NotificationRules) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_app_shortcuts_title),
-                icon = Icons.Rounded.Apps,
-                value = stringResource(R.string.card_app_shortcuts_status, settings.shortcutPackages.size),
-                onClick = { onNavigateTo(FeatureDetailSection.AppShortcuts) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_notification_history_title),
-                icon = Icons.Rounded.History,
-                value = stringResource(
-                    if (settings.enableNotificationHistory) R.string.card_notification_history_status_active
-                    else R.string.card_notification_history_status_disabled
-                ),
-                onClick = { onNavigateTo(FeatureDetailSection.NotificationHistory) }
-            )
-        }
-
-        StudioGroupTitle(stringResource(R.string.category_appearance_controls))
-        StudioCard {
-            StudioRow(
-                title = stringResource(R.string.card_profiles_title),
-                icon = Icons.Rounded.Bookmarks,
-                onClick = { onNavigateTo(FeatureDetailSection.ProfilesManager) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_color_studio_title),
-                icon = Icons.Rounded.Palette,
-                value = stringResource(R.string.card_color_studio_status, (settings.opacity * 100).toInt()),
-                onClick = { onNavigateTo(FeatureDetailSection.ColorStudio) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_gestures_guide_title),
-                icon = Icons.Rounded.Gesture,
-                onClick = { onNavigateTo(FeatureDetailSection.GesturesGuide) }
-            )
-        }
-
-        StudioGroupTitle(stringResource(R.string.category_system_core))
-        StudioCard {
-            StudioRow(
-                title = stringResource(R.string.card_permissions_setup_title),
-                icon = Icons.Rounded.Shield,
-                value = stringResource(
-                    if (canEnable) R.string.card_permissions_setup_status_all else R.string.status_action_required
-                ),
-                valueColor = if (canEnable) StatusColors.positive else StatusColors.warning,
-                onClick = { onNavigateTo(FeatureDetailSection.PermissionsCenter) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_about_app_title),
-                icon = Icons.Rounded.Info,
-                value = "v${com.agupta07505.smartisland.BuildConfig.VERSION_NAME}",
-                onClick = { onNavigateTo(FeatureDetailSection.AboutApp) }
-            )
-            StudioRowDivider()
-            StudioRow(
-                title = stringResource(R.string.card_support_requests_title),
-                icon = Icons.Rounded.People,
-                onClick = { onNavigateTo(FeatureDetailSection.SupportCommunity) }
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.made_by),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+        IconButton(
+            onClick = onClose,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp)
-        )
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.btn_close))
+        }
     }
+    @Composable
+    fun tile(title: Int, icon: ImageVector, section: FeatureDetailSection, value: String? = null, urgent: Boolean = false) =
+        SettingsTile(stringResource(title), icon, value, urgent) { onNavigateTo(section) }
+
+    val permissions = tile(
+        R.string.card_permissions_setup_title, Icons.Rounded.Shield, FeatureDetailSection.PermissionsCenter,
+        stringResource(if (canEnable) R.string.card_permissions_setup_status_all else R.string.status_action_required),
+        urgent = !canEnable
+    )
+    val rest = listOf(
+        tile(
+            R.string.card_notifications_privacy_title, Icons.Rounded.Notifications, FeatureDetailSection.NotificationRules,
+            stringResource(
+                if (settings.showOnLockScreen) R.string.card_notifications_privacy_status_lock
+                else R.string.card_notifications_privacy_status_standard
+            )
+        ),
+        tile(
+            R.string.card_app_shortcuts_title, Icons.Rounded.Apps, FeatureDetailSection.AppShortcuts,
+            stringResource(R.string.card_app_shortcuts_status, settings.shortcutPackages.size)
+        ),
+        tile(
+            R.string.card_notification_history_title, Icons.Rounded.History, FeatureDetailSection.NotificationHistory,
+            stringResource(
+                if (settings.enableNotificationHistory) R.string.card_notification_history_status_active
+                else R.string.card_notification_history_status_disabled
+            )
+        ),
+        tile(R.string.card_profiles_title, Icons.Rounded.Bookmarks, FeatureDetailSection.ProfilesManager),
+        tile(R.string.card_gestures_guide_title, Icons.Rounded.Gesture, FeatureDetailSection.GesturesGuide),
+        tile(R.string.card_support_requests_title, Icons.Rounded.People, FeatureDetailSection.SupportCommunity),
+        tile(
+            R.string.card_about_app_title, Icons.Rounded.Info, FeatureDetailSection.AboutApp,
+            "v${com.agupta07505.smartisland.BuildConfig.VERSION_NAME}"
+        )
+    )
+    // First while something is missing, last once it is done
+    SettingsGrid(if (canEnable) rest + permissions else listOf(permissions) + rest)
+    SoftPill(stringResource(R.string.btn_reset_colors), onResetColors, Modifier.fillMaxWidth())
+    Text(
+        text = stringResource(R.string.made_by),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @SuppressLint("BatteryLife")
@@ -631,7 +597,6 @@ private fun DetailScreenHost(
                 FeatureDetailSection.NotificationRules -> stringResource(R.string.card_notifications_privacy_title)
                 FeatureDetailSection.AppShortcuts -> stringResource(R.string.card_app_shortcuts_title)
                 FeatureDetailSection.NotificationHistory -> stringResource(R.string.card_notification_history_title)
-                FeatureDetailSection.ColorStudio -> stringResource(R.string.card_color_studio_title)
                 FeatureDetailSection.GesturesGuide -> stringResource(R.string.card_gestures_guide_title)
                 FeatureDetailSection.PermissionsCenter -> stringResource(R.string.card_permissions_setup_title)
                 FeatureDetailSection.AboutApp -> stringResource(R.string.card_about_app_title)
@@ -662,9 +627,6 @@ private fun DetailScreenHost(
                 ) {
                     NotificationHistorySection(settings = settings, repository = repository)
                 }
-            }
-            FeatureDetailSection.ColorStudio -> {
-                CustomizationsSection(settings = settings, repository = repository)
             }
             FeatureDetailSection.GesturesGuide -> {
                 GesturesSection()

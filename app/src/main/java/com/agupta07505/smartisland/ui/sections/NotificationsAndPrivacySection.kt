@@ -6,6 +6,8 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.agupta07505.smartisland.ui.components.StudioChip
 import androidx.compose.foundation.shape.CircleShape
 import com.agupta07505.smartisland.ui.components.StudioCard
@@ -43,10 +45,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import com.agupta07505.smartisland.ui.SliderSettingItem
-import kotlin.math.roundToInt
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -62,12 +60,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -77,6 +73,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import com.agupta07505.smartisland.data.AppShortcutProvider
 import com.agupta07505.smartisland.data.LaunchableApp
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -402,36 +400,23 @@ fun NotificationsAndPrivacySection(
                             .padding(top = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Text(
+                            text = stringResource(R.string.auto_hide_timeout_label),
+                            style = MaterialTheme.typography.titleSmall
+                        )
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            listOf(3, 5, 10, 15, 30).forEach { sec ->
-                                val isSelected = settings.autoHideTimeoutSeconds == sec
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        scope.launch { repository.setAutoHideTimeoutSeconds(sec) }
-                                    },
-                                    label = { Text("${sec}s", fontSize = 12.sp) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
+                            // Keeps a time that was set with an older version
+                            (listOf(3, 5, 10, 15, 30, 60) + settings.autoHideTimeoutSeconds).distinct().sorted().forEach { sec ->
+                                StudioChip(
+                                    label = "$sec s",
+                                    selected = settings.autoHideTimeoutSeconds == sec,
+                                    onClick = { scope.launch { repository.setAutoHideTimeoutSeconds(sec) } }
                                 )
                             }
                         }
-
-                        SliderSettingItem(
-                            label = stringResource(R.string.auto_hide_timeout_label),
-                            value = settings.autoHideTimeoutSeconds.toFloat(),
-                            range = 1f..60f,
-                            step = 1f,
-                            suffix = "s",
-                            onValueChange = { newVal ->
-                                scope.launch { repository.setAutoHideTimeoutSeconds(newVal.roundToInt()) }
-                            }
-                        )
                     }
                 }
             }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.changedToUp
@@ -34,7 +33,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -55,7 +53,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -72,7 +69,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
-import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.data.LaunchableApp
@@ -81,16 +77,18 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.ui.res.painterResource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun IslandOverlayView(
@@ -157,14 +155,11 @@ fun IslandOverlayView(
         dampingRatio = 0.74f,
         stiffness = (settings.animationSpringStiffness * 0.95f).coerceIn(350f, 700f)
     )
-    val alphaSpec = tween<Float>(
-        durationMillis = 190,
-        easing = FastOutSlowInEasing
-    )
 
     val safeIndex = selectedIndex.coerceIn(0, (notifications.size - 1).coerceAtLeast(0))
     val activeNotification = notifications.getOrNull(safeIndex)
     val activeMode = activeNotification?.mode ?: IslandMode.Empty
+    val currentKey by rememberUpdatedState(activeNotification?.key)
 
     val initialEstimatedHeight = remember(activeMode, notifications.isEmpty()) {
         if (notifications.isEmpty()) 135.dp else defaultEstimatedHeightForMode(activeMode)
@@ -220,12 +215,6 @@ fun IslandOverlayView(
 
     val isHiding = isIdleHiding || (settings.autoHidePill && isAutoHidden)
 
-    val animatedExpandedHeight by animateDpAsState(
-        targetValue = expandedHeight,
-        animationSpec = heightSpec,
-        label = "animatedExpandedHeight"
-    )
-
     val width by transition.animateDp(
         transitionSpec = {
             if (targetState) widthSpec else collapseWidthSpec
@@ -240,17 +229,14 @@ fun IslandOverlayView(
         },
         label = "islandHeight"
     ) {
-        if (it) animatedExpandedHeight else if (isHiding) 0.dp else effectiveCollapsedHeight
+        if (it) expandedHeight else if (isHiding) 0.dp else effectiveCollapsedHeight
     }
     val yOffset by transition.animateDp(
         transitionSpec = {
             if (targetState) {
                 heightSpec
             } else {
-                // When collapsing: anchor eagerly to the top of the screen (0.dp)
-                // so the island card retracts straight upward into the notch/top bezel
-                // without stopping or lingering under the camera cutout!
-                tween(durationMillis = 80, easing = FastOutLinearInEasing)
+                collapseHeightSpec
             }
         },
         label = "islandYOffset"
@@ -262,7 +248,7 @@ fun IslandOverlayView(
         transitionSpec = { if (targetState) heightSpec else collapseHeightSpec },
         label = "companionDrop"
     ) {
-        if (it) animatedExpandedHeight + IslandGeometry.COMPANION_GAP.dp else 0.dp
+        if (it) expandedHeight + IslandGeometry.COMPANION_GAP.dp else 0.dp
     }
     val radius by transition.animateDp(
         transitionSpec = { radiusSpec },
@@ -366,6 +352,8 @@ fun IslandOverlayView(
         if (it) 1f else 0.90f
     }
 
+    val shadowLift by transition.animateFloat(label = "shadowLift") { if (it) 1.25f else 1f }
+
     val contentSlideY by transition.animateDp(
         transitionSpec = {
             if (targetState) {
@@ -406,6 +394,8 @@ fun IslandOverlayView(
         }
         if (lastSelectedIndex != selectedIndex) {
             lastSelectedIndex = selectedIndex
+            // An open card already slides between pages; a second motion on top looks like a glitch
+            if (currentExpanded) return@LaunchedEffect
             switchScaleAnim.animateTo(
                 targetValue = 0.92f,
                 animationSpec = tween(40, easing = FastOutSlowInEasing)
@@ -540,7 +530,7 @@ fun IslandOverlayView(
                 .then(
                     if (settings.enableShadow && !isHiding && settings.shadowElevation > 0f) {
                         Modifier.shadow(
-                            elevation = if (currentExpanded) (settings.shadowElevation * 1.25f).dp else settings.shadowElevation.dp,
+                            elevation = settings.shadowElevation.dp * shadowLift,
                             shape = islandShape,
                             clip = false,
                             ambientColor = Color(settings.shadowColor).copy(alpha = settings.shadowAlpha),
@@ -620,7 +610,16 @@ fun IslandOverlayView(
                                                         targetValue = exitTarget,
                                                         animationSpec = tween(150, easing = FastOutLinearInEasing)
                                                     ) { value, _ -> dragOffsetX = value }
+                                                    val dismissedKey = currentKey
                                                     currentOnDismiss()
+                                                    // Stay off screen until the next content is in,
+                                                    // otherwise the dismissed one flashes back.
+                                                    kotlinx.coroutines.withTimeoutOrNull(DISMISS_SETTLE_MS) {
+                                                        snapshotFlow { currentKey }.first { it != dismissedKey }
+                                                    }
+                                                    dragOffsetX = 0f
+                                                    switchScaleAnim.snapTo(0.6f)
+                                                    switchScaleAnim.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 480f))
                                                 } finally {
                                                     dragOffsetX = 0f
                                                 }
@@ -714,12 +713,19 @@ fun IslandOverlayView(
                             scaleY = collapsedScale
                         }
                 ) {
-                    IslandCollapsedContent(
-                        mode = activeMode,
-                        notification = activeNotification,
-                        collapsedAlpha = collapsedAlpha,
-                        settings = settings
-                    )
+                    AnimatedContent(
+                        targetState = activeNotification,
+                        contentKey = { it?.key },
+                        transitionSpec = { (fadeIn(tween(160, delayMillis = 60)) togetherWith fadeOut(tween(90))).using(null) },
+                        label = "collapsedContent"
+                    ) { notification ->
+                        IslandCollapsedContent(
+                            mode = notification?.mode ?: IslandMode.Empty,
+                            notification = notification,
+                            collapsedAlpha = collapsedAlpha,
+                            settings = settings
+                        )
+                    }
                 }
             }
 
@@ -727,8 +733,10 @@ fun IslandOverlayView(
             if (expanded || showExpandedAlpha) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
+                        // Laid out at its final width from the first frame; the growing pill only
+                        // reveals it. Following the pill's width re-wrapped the text every frame.
+                        .requiredWidth(expandedWidth)
+                        .wrapContentHeight(Alignment.Top, unbounded = true)
                         .graphicsLayer {
                             alpha = expandedAlpha
                             scaleX = contentScale
@@ -1013,6 +1021,7 @@ private const val DISMISS_THRESHOLD_DP = 45f
 private const val DRAG_START_DP = 6f
 private const val DRAG_MAX_OFFSET_DP = 100f
 private const val HOLD_GESTURE_THRESHOLD_MS = 300L
+private const val DISMISS_SETTLE_MS = 400L
 
 internal fun triggerHapticVibration(context: android.content.Context) {
     runCatching {
