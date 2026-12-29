@@ -1,27 +1,27 @@
-# Smart Island Application Analysis
+# Disland Application Analysis
 
-This document provides a comprehensive, deep-dive analysis of the **Smart Island** Android application (reflecting the **v6.0.0** baseline). It acts as the ultimate reference point for the application's architecture, components, features, and implementation details.
+This document provides a comprehensive, deep-dive analysis of the **Disland** Android application (reflecting the **v6.0.0** baseline). It acts as the ultimate reference point for the application's architecture, components, features, and implementation details.
 
 ---
 
 ## 1. Architectural Overview
 
-The **Smart Island** app is an Android application built using **Jetpack Compose** that mimics the iOS "Dynamic Island" feature. It intercepts incoming system notifications, clock states (timers/stopwatches), system events, and media playback, displaying them in a highly animated, interactive overlay pill floating at the top of the screen.
+The **Disland** app is an Android application built using **Jetpack Compose** that mimics the iOS "Dynamic Island" feature. It intercepts incoming system notifications, clock states (timers/stopwatches), system events, and media playback, displaying them in a highly animated, interactive overlay pill floating at the top of the screen.
 
 ```mermaid
 graph TD
-    A[Android System] -->|System Notifications| B[SmartIslandNotificationListenerService]
+    A[Android System] -->|System Notifications| B[DislandNotificationListenerService]
     A -->|Power, Battery, BT Broadcasts| SER[SystemEventReceiver]
     B -->|Filter & Suppress Sync| NF[NotificationFilter]
     B -->|Parse Timers & Stopwatches| TSP[TimerStopwatchParser]
     B -->|Persist Notification Alerts| NHD[NotificationHistoryRepository / SQLite DB]
-    NF --> NR[SmartIslandNotificationRepository]
+    NF --> NR[DislandNotificationRepository]
     TSP --> NR
     SER --> NR
-    F[MainActivity / Settings Screen] -->|Save Preferences, Opacity & AutoHide| G[SmartIslandSettingsRepository]
+    F[MainActivity / Settings Screen] -->|Save Preferences, Opacity & AutoHide| G[DislandSettingsRepository]
     NR -->|Flow Active Notifications & State| VM[IslandViewModel]
     G -->|Reactive Settings Flow| VM
-    VM -->|Compose State| C[SmartIslandOverlayService]
+    VM -->|Compose State| C[DislandOverlayService]
     C -->|Manage Overlay Window, Opacity, Inactivity & IME Focus| D[ComposeView Overlay]
     D -->|Render UI / Interact| E[IslandOverlayView / IslandExpandedContent]
     E -->|Gestures: 5-Gesture Engine, Tap-to-Open & Inline Reply| VM
@@ -32,11 +32,11 @@ graph TD
 
 ## 2. Core Service Components
 
-### 2.1. `SmartIslandNotificationListenerService`
-* **File:** [SmartIslandNotificationListenerService.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/service/SmartIslandNotificationListenerService.kt)
+### 2.1. `DislandNotificationListenerService`
+* **File:** [DislandNotificationListenerService.kt](app/src/main/java/io/github/poxproject/disland/service/DislandNotificationListenerService.kt)
 * **Purpose:** A system-bound service that listens to incoming status bar notifications.
 * **Key Mechanisms:**
-  * **Heads-Up Notification Interception:** Checks if the notification importance is `IMPORTANCE_HIGH` (Heads-Up). If it is, the service **cancels the notification in the system tray** (`cancelNotification(sbn.key)`) to suppress the default system heads-up banner, and forwards the event to `SmartIslandOverlayService` with `autoExpand = true`.
+  * **Heads-Up Notification Interception:** Checks if the notification importance is `IMPORTANCE_HIGH` (Heads-Up). If it is, the service **cancels the notification in the system tray** (`cancelNotification(sbn.key)`) to suppress the default system heads-up banner, and forwards the event to `DislandOverlayService` with `autoExpand = true`.
   * **System Notification Dismissal Sync:** Tracks suppressed keys inside `suppressedKeys` to ensure self-cancelled notifications are not removed from the overlay state during the suppression process.
   * **Clock Notification Parsing (`TimerStopwatchParser`):** Automatically decodes clock alerts (Google Clock, Samsung Clock, MIUI/HyperOS, ColorOS, Huawei) into dedicated `IslandMode.Timer` or `IslandMode.Stopwatch` states.
   * **Virtualized SQLite Notification History Tracking:** Records incoming notifications locally in the `NotificationHistoryRepository` with background LRU icon caching and throttled pruning for post-alert search, filtering, and bulk app deletion.
@@ -48,8 +48,8 @@ graph TD
     * Otherwise &rarr; `IslandMode.Notification`
   * **Media Info Extraction:** Retrieves playback info (duration, position, play/pause state, album art) via the `MediaSession.Token` attached to the notification or from active system media controllers.
 
-### 2.2. `SmartIslandOverlayService`
-* **File:** [SmartIslandOverlayService.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/service/SmartIslandOverlayService.kt)
+### 2.2. `DislandOverlayService`
+* **File:** [DislandOverlayService.kt](app/src/main/java/io/github/poxproject/disland/service/DislandOverlayService.kt)
 * **Purpose:** A foreground service that manages the window overlay lifecycle and renders the floating Dynamic Island UI using Jetpack Compose.
 * **Key Mechanisms:**
   * **Window Overlay Creation:** Inflates a custom `ComposeView` into the `WindowManager` using the `TYPE_APPLICATION_OVERLAY` flag.
@@ -67,14 +67,14 @@ graph TD
   * **Freeform Window Launching:** Enables notifications to be opened in a floating window (Freeform Mode) by setting the launch windowing mode to `5` (`WINDOWING_MODE_FREEFORM`) and calculating coordinates to position it center-screen.
 
 ### 2.3. `SystemEventReceiver`
-* **File:** [SystemEventReceiver.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/service/SystemEventReceiver.kt)
+* **File:** [SystemEventReceiver.kt](app/src/main/java/io/github/poxproject/disland/service/SystemEventReceiver.kt)
 * **Purpose:** A broadcast receiver listening for power connection status and battery state changes.
 * **Key Mechanisms:**
   * **Charging Detection:** Registers for `ACTION_POWER_CONNECTED` to post a battery charging notification with `autoExpand = true` and `ACTION_POWER_DISCONNECTED` to clear the battery state.
   * **Battery Level Updates:** Observes `ACTION_BATTERY_CHANGED` to retrieve battery level percentage and updates the repository state silently (`autoExpand = false`) to deduplicate unchanged percentages and avoid unnecessary auto-expand animations.
 
 ### 2.4. `OverlayViewTreeOwners`
-* **File:** [OverlayViewTreeOwners.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/service/OverlayViewTreeOwners.kt)
+* **File:** [OverlayViewTreeOwners.kt](app/src/main/java/io/github/poxproject/disland/service/OverlayViewTreeOwners.kt)
 * **Purpose:** Provides custom implementations of `LifecycleOwner`, `ViewModelStoreOwner`, and `SavedStateRegistryOwner` for the overlay view tree.
 * **Why it's needed:** Because the Compose overlay resides in a background Service rather than an Activity, Compose views need these owners explicitly attached to prevent runtime crashes (e.g. during animations or recompositions that access ViewModel or SavedState context).
 
@@ -82,8 +82,8 @@ graph TD
 
 ## 3. Data & Settings Management
 
-### 3.1. `SmartIslandSettings`
-* **File:** [SmartIslandSettings.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/data/SmartIslandSettings.kt)
+### 3.1. `DislandSettings`
+* **File:** [DislandSettings.kt](app/src/main/java/io/github/poxproject/disland/data/DislandSettings.kt)
 * **Parameters:**
   * `enabled` (Boolean): Controls service lifecycle.
   * `width` (Float): Collapsed width of the pill (Default: `112f`).
@@ -95,16 +95,16 @@ graph TD
   * `autoHideTimeoutSeconds` (Int): Inactivity duration (Default: `5s`).
   * `showInLandscape` (Boolean): Overlay visibility in landscape orientation (Default: `false`).
 
-### 3.2. `SmartIslandSettingsRepository`
-* **File:** [SmartIslandSettingsRepository.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/data/SmartIslandSettingsRepository.kt)
-* **Purpose:** Uses Android Jetpack `DataStore` (Preferences) to persist the values reactively. It exposes a Kotlin Coroutines `Flow<SmartIslandSettings>` that is collected inside the service to reposition/resize the window.
+### 3.2. `DislandSettingsRepository`
+* **File:** [DislandSettingsRepository.kt](app/src/main/java/io/github/poxproject/disland/data/DislandSettingsRepository.kt)
+* **Purpose:** Uses Android Jetpack `DataStore` (Preferences) to persist the values reactively. It exposes a Kotlin Coroutines `Flow<DislandSettings>` that is collected inside the service to reposition/resize the window.
 
 ---
 
 ## 4. UI Components
 
-### 4.1. `SmartIslandHomeScreen`
-* **File:** [SmartIslandHomeScreen.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/SmartIslandHomeScreen.kt)
+### 4.1. `DislandHomeScreen`
+* **File:** [DislandHomeScreen.kt](app/src/main/java/io/github/poxproject/disland/ui/DislandHomeScreen.kt)
 * **Purpose:** The main settings screen of the app. It manages:
   * Master toggles for the overlay service.
   * Permission cards with deep links to system settings for:
@@ -116,14 +116,14 @@ graph TD
   * **Gesture Guide:** Displays a dedicated tabbed tutorial screen (`GesturesSection.kt`) with looping finger path overlays and Try-It-Yourself gesture play sandboxes.
 
 ### 4.2. `IslandOverlayView`
-* **File:** [IslandOverlayView.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/IslandOverlayView.kt)
+* **File:** [IslandOverlayView.kt](app/src/main/java/io/github/poxproject/disland/ui/IslandOverlayView.kt)
 * **Purpose:** The core Compose layout container for the Dynamic Island.
 * **Key Features:**
   * **Ultra-Fluid Spring Physics:** Synchronized width and height transitions using Compose's `updateTransition` with calibrated spring physics (`dampingRatio = 0.72f`, `stiffness = 520f`) and 190ms alpha cross-fades.
   * **Notification Stack Indicator:** If `notifications.size > 1` when collapsed, it draws elegant concentric black arcs (`drawArc`) behind the left/right sides of the pill, visually signifying a stack of items.
   * **Auto-Hide & Tap-to-Awaken:** Shrinks pill to 0 size when inactive for `autoHideTimeoutSeconds`; displays an invisible touch target allowing 1-tap awaken and 2-tap expand.
   * **Gesture Controls:**
-    * **Tap Collapsed Pill:** Expands into the full interactive Smart Island card.
+    * **Tap Collapsed Pill:** Expands into the full interactive Disland card.
     * **Tap Neutral Expanded Background:** Opens the target application directly and collapses the card.
     * **Tap Outside:** Collapses the expanded island.
     * **Swipe Up (Vertical Drag < -35dp):** Dismisses and clears the active notification.
@@ -132,7 +132,7 @@ graph TD
     * **Swipe Left/Right (Horizontal Drag):** Swipes pages between multiple active notifications in the stack.
 
 ### 4.3. `IslandCollapsedContent`
-* **File:** [IslandCollapsedContent.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/IslandCollapsedContent.kt)
+* **File:** [IslandCollapsedContent.kt](app/src/main/java/io/github/poxproject/disland/ui/IslandCollapsedContent.kt)
 * **Purpose:** Manages the visual elements when the pill is collapsed.
 * **Structure:**
   * **Left Slot:** App Icon / Contact Icon / Music album art.
@@ -143,7 +143,7 @@ graph TD
     * Battery: Pulsing charging battery icon (infinite scale transition) next to the charging percentage text.
 
 ### 4.4. `IslandExpandedContent`
-* **File:** [IslandExpandedContent.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/expanded/IslandExpandedContent.kt)
+* **File:** [IslandExpandedContent.kt](app/src/main/java/io/github/poxproject/disland/ui/expanded/IslandExpandedContent.kt)
 * **Purpose:** Displays the full interactive dialog when expanded.
 * **Key Features:**
   * **HorizontalPager:** Allows user to swipe left/right to browse multiple incoming notifications.
@@ -156,7 +156,7 @@ graph TD
     4. **Battery:** A custom battery charging visual progress layout featuring a circular status indicator with flowing multicolor gradients, dynamic charging time remaining estimates, and large charging percentage display.
 
 ### 4.5. Custom Modifiers
-* **`bounceClick`:** ([BounceClick.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/BounceClick.kt)) Animates button scale down to `0.90f` on press and rebounds with high-frequency tactile spring physics (`dampingRatio = MediumBouncy`, `stiffness = StiffnessMedium`) upon release.
+* **`bounceClick`:** ([BounceClick.kt](app/src/main/java/io/github/poxproject/disland/ui/BounceClick.kt)) Animates button scale down to `0.90f` on press and rebounds with high-frequency tactile spring physics (`dampingRatio = MediumBouncy`, `stiffness = StiffnessMedium`) upon release.
 
 ---
 
@@ -174,9 +174,9 @@ graph TD
 
 ## 6. Support & Feedback Section (Main Screen)
 
-Located in [SmartIslandHomeScreen.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/SmartIslandHomeScreen.kt) right above the About section, this card handles options for user contribution and app reviews:
+Located in [DislandHomeScreen.kt](app/src/main/java/io/github/poxproject/disland/ui/DislandHomeScreen.kt) right above the About section, this card handles options for user contribution and app reviews:
 
-* **Star on GitHub**: Opens the main repository URL (`https://github.com/agupta07505/SmartIsland`) to allow starring. Uses `Icons.Rounded.Star`.
+* **Star on GitHub**: Opens the main repository URL (`https://github.com/POX-project/disland`) to allow starring. Uses `Icons.Rounded.Star`.
 * **Request a Feature**: Opens the GitHub issues page with preconfigured query parameters for a new enhancement request. Uses `Icons.Rounded.Feedback`.
 * **Report a Bug**: Opens the GitHub issues page preconfigured for a new bug report. Uses `Icons.Rounded.BugReport`.
 * **App Review**: Attempts to launch the Play Store review interface using `market://details?id=...` with a browser backup. Uses `Icons.Rounded.RateReview`.
@@ -186,18 +186,12 @@ Located in [SmartIslandHomeScreen.kt](file:///a:/SmartIsland/app/src/main/java/c
 
 ## 7. About & Contact Information (Main Screen Bottom)
 
-Located at the bottom of the scrollable layout in [SmartIslandHomeScreen.kt](file:///a:/SmartIsland/app/src/main/java/com/agupta07505/smartisland/ui/SmartIslandHomeScreen.kt), this card displays app metadata, links, and contact buttons:
+Located at the bottom of the scrollable layout in [DislandHomeScreen.kt](app/src/main/java/io/github/poxproject/disland/ui/DislandHomeScreen.kt), this card displays app metadata, links, and contact buttons:
 
 * **App Metadata & Options**:
-  * **Version**: Dynamically queries the app package manifest information using `PackageManager` (reflecting the `versionName` defined in [build.gradle.kts](file:///a:/SmartIsland/app/build.gradle.kts)) with `Icons.Rounded.Info`.
+  * **Version**: Dynamically queries the app package manifest information using `PackageManager` (reflecting the `versionName` defined in [build.gradle.kts](app/build.gradle.kts)) with `Icons.Rounded.Info`.
   * **Privacy Policy**: Opens target URL (`PRIVACY.md` link) in a browser.
   * **Terms of Use**: Opens target URL (`TERMS.md` link) in a browser.
   * **Open Source**: Opens main GitHub codebase URL.
-* **Developer Contact Details**:
-  * **GitHub**: Launches `https://github.com/agupta07505` with a custom Canvas path.
-  * **LinkedIn**: Launches `https://linkedin.com/in/agupta07505` with a custom Canvas background and overlaid text.
-  * **Instagram**: Launches `https://instagram.com/agupta07505` with custom Canvas drawing.
-  * **Email**: Launches `mailto:agupta07505@gmail.com` with custom Canvas envelope drawing.
-* **Footer Signature**: Centered text at the very bottom displaying *"Made with ❤️ by Animesh Gupta"*.
-
-
+* **Maker**: Opens the POX Project page on GitHub.
+* **Based on**: Credits Smart Island by Animesh Gupta and opens its repository.

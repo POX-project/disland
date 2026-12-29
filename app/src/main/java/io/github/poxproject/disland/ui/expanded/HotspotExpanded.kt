@@ -1,0 +1,241 @@
+/*
+ * Smart Island (2026)
+ * © Animesh Gupta — github.com/agupta07505
+ * Licensed under the GNU GPL v3 License
+ * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ */
+// Modified for Disland by POX Project, 2026
+
+package io.github.poxproject.disland.ui.expanded
+
+import io.github.poxproject.disland.R
+import androidx.compose.ui.res.stringResource
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.WifiTethering
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.poxproject.disland.data.DislandSettings
+import io.github.poxproject.disland.model.IslandNotification
+import io.github.poxproject.disland.util.formatNotificationTime
+import io.github.poxproject.disland.util.HotspotUtil
+
+@Composable
+fun HotspotExpanded(
+    notification: IslandNotification,
+    bottomPadding: Dp,
+    onOpenNotification: () -> Unit,
+    onCollapse: () -> Unit,
+    settings: DislandSettings = DislandSettings.Default
+) {
+    val context = LocalContext.current
+    val accentColor = Color(settings.hotspotColor)
+    val badgeBg = Color(settings.hotspotColor).copy(alpha = 0.2f)
+
+    val deviceCountText = remember(notification.text, notification.title) {
+        val count = HotspotUtil.parseDeviceCount(notification.title, notification.text)
+        "$count connected"
+    }
+
+    // Strip "Active . 2 device" string from subtitle so it displays clean description
+    val cleanSubtitle = remember(notification.text) {
+        notification.text
+            .replace(Regex("""(?i)active\s*[•·.-]?\s*\d+\s*device.*"""), "")
+            .replace(Regex("""(?i)\d+\s*device\s*connected"""), "")
+            .trim()
+            .ifBlank { "Sharing mobile data" }
+    }
+
+    val extraActionIntents = remember(notification.actionIntents) {
+        notification.actionIntents.filterNot { action ->
+            val titleLower = action.title.lowercase()
+            titleLower.contains("hotspot") || titleLower.contains("setting")
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .clickable {
+                HotspotUtil.openHotspotSettings(context, notification.contentIntent)
+                onCollapse()
+            }
+            .padding(
+                start = settings.expandedContentHorizontalPadding.dp,
+                top = settings.expandedContentVerticalPadding.dp,
+                end = settings.expandedContentHorizontalPadding.dp,
+                bottom = bottomPadding
+            ),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Top Header Row matching NotificationExpanded alignment
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Default Hotspot Icon (42.dp matching NotificationExpanded)
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(accentColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.WifiTethering,
+                    contentDescription = "Hotspot",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            // Title & Subtitle Column matching NotificationExpanded font sizes
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Mobile Hotspot",
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 17.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = cleanSubtitle,
+                    color = Color(0xFFD5DAE0),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp
+                )
+            }
+
+            // Right side: Badge Tag ("Active") & Timestamp
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(badgeBg)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WifiTethering,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "Active",
+                            color = accentColor,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Text(
+                    text = formatNotificationTime(notification.timeMillis),
+                    color = Color(0xFFB7C0CA),
+                    fontSize = 11.sp
+                )
+            }
+        }
+
+        // Connected Devices Detail Card
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0x22FFFFFF))
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Devices,
+                        contentDescription = "Devices",
+                        tint = accentColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Connected Devices",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Text(
+                    text = deviceCountText,
+                    color = accentColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        // Action Buttons Row (Single Hotspot Settings + unique extra system actions)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            IslandActionChip(
+                text = stringResource(R.string.island_hotspot_settings),
+                onClick = {
+                    HotspotUtil.openHotspotSettings(context, notification.contentIntent)
+                    onCollapse()
+                }
+            )
+
+            extraActionIntents.forEach { action ->
+                IslandActionChip(
+                    text = action.title,
+                    containerColor = Color(0x33FFFFFF),
+                    contentColor = Color.White,
+                    onClick = { performOngoingAction(context, notification, action, onCollapse) }
+                )
+            }
+        }
+    }
+}

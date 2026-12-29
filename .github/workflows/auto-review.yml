@@ -145,13 +145,13 @@ jobs:
             }
 
             // 6. Construct Review Comment Markdown
-            const marker = '<!-- smart-island-pr-review -->';
+            const marker = '<!-- disland-pr-review -->';
             const statusEmoji = checksWarning.length === 0 ? '✅' : '⚠️';
             const statusTitle = checksWarning.length === 0 ? 'All PR Checks Passed' : 'PR Review Summary & Feedback';
 
-            let commentBody = `${marker}\n## 🤖 Smart Island Automated Code & PR Review\n\n`;
+            let commentBody = `${marker}\n## 🤖 Disland Automated Code & PR Review\n\n`;
             commentBody += `### ${statusEmoji} ${statusTitle}\n\n`;
-            commentBody += `Thank you for contributing to **Smart Island**! Here is the automated review summary for PR #${pr.number} (targeting \`${pr.base.ref}\` from \`${pr.head.ref}\`):\n\n`;
+            commentBody += `Thank you for contributing to **Disland**! Here is the automated review summary for PR #${pr.number} (targeting \`${pr.base.ref}\` from \`${pr.head.ref}\`):\n\n`;
 
             if (isDraft) {
               commentBody += `> 📝 **Note**: This pull request is currently marked as a **Draft**. Ready it for review when you are ready for final merge checks.\n\n`;
@@ -181,7 +181,7 @@ jobs:
               commentBody += `\n`;
             }
 
-            commentBody += `\n---\n*Smart Island CI: Automated Review & Triage Bot* 🏝️`;
+            commentBody += `\n---\n*Disland CI: Automated Review & Triage Bot* 🏝️`;
 
             // 7. Find existing bot comment or create a new one
             try {
@@ -228,7 +228,7 @@ jobs:
             const body = issue.body || '';
             const title = issue.title || '';
             const labelsToAdd = [];
-            const marker = '<!-- smart-island-issue-triage -->';
+            const marker = '<!-- disland-issue-triage -->';
 
             // Detect category
             let isBug = title.toLowerCase().startsWith('[bug]') || body.toLowerCase().includes('steps to reproduce') || body.toLowerCase().includes('actual behavior');
@@ -280,7 +280,7 @@ jobs:
             }
 
             // Construct Triage Comment
-            let triageComment = `${marker}\n## 🏝️ Smart Island Issue Triage\n\n`;
+            let triageComment = `${marker}\n## 🏝️ Disland Issue Triage\n\n`;
             triageComment += `Thank you for reaching out and opening this issue! @${issue.user.login}\n\n`;
 
             if (isBug) {
@@ -293,18 +293,17 @@ jobs:
               triageComment += `> 🔒 **Privacy Reminder**: Please do not paste logs or screenshots containing personal notification messages or sensitive tokens.\n\n`;
             } else if (isFeature) {
               triageComment += `### 💡 Feature Request Received\n`;
-              triageComment += `We appreciate ideas that expand Smart Island while keeping it lightweight, privacy-focused (100% on-device), and battery-friendly!\n`;
-              triageComment += `Feel free to join our [Telegram Community](https://telegram.me/SmartIslandApp) to discuss design prototypes and animation ideas.\n\n`;
+              triageComment += `We appreciate ideas that expand Disland while keeping it lightweight, privacy-focused (100% on-device), and battery-friendly!\n`;
             } else {
               triageComment += `### 💬 Issue Registered\n`;
-              triageComment += `A maintainer will review your issue shortly. For real-time community chat and support, you can also join the [Telegram Group](https://telegram.me/SmartIslandApp).\n\n`;
+              triageComment += `A maintainer will review your issue shortly.\n\n`;
             }
 
             if (detectedOems.length > 0) {
               triageComment += `**Detected OEM Platform(s)**: ${detectedOems.join(', ')}\n\n`;
             }
 
-            triageComment += `---\n*Smart Island Automated Issue Triage Bot*`;
+            triageComment += `---\n*Disland Automated Issue Triage Bot*`;
 
             // Post or update comment
             try {

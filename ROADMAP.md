@@ -1,10 +1,10 @@
-# Smart Island Product Roadmap
+# Disland Product Roadmap
 
 Last updated: August 29, 2026
 
 ## Product direction
 
-Smart Island should become the most reliable, privacy-first, and customizable glanceable activity overlay for Android. It makes important live information easier to act on without replacing the notification shade or collecting personal data.
+Disland should become the most reliable, privacy-first, and customizable glanceable activity overlay for Android. It makes important live information easier to act on without replacing the notification shade or collecting personal data.
 
 The roadmap follows three core principles:
 
@@ -16,7 +16,7 @@ The roadmap follows three core principles:
 
 ## Current baseline (v6.0.0)
 
-Smart Island currently provides:
+Disland currently provides:
 
 - A Compose-based floating overlay on Android 8+ (API 26 through API 36)
 - **Ultra-Fluid Spring Physics Engine**: Unified 520f spring morphing, instant 190ms cross-fades, and 220ms overlay window resize
@@ -79,7 +79,7 @@ Released August 29, 2026.
 - **Ultra-Fluid Spring Animation Engine**: Synchronized width and height morphing to high-fluidity spring curves (`stiffness = 520f`, `dampingRatio = 0.72f`), reduced cross-fade durations to 190ms, and tuned window collapse cleanup to 220ms.
 - **Tap Anywhere on Expanded Cards to Open App**: Direct application launch from background/text/artwork on all expanded cards with ongoing music state preservation.
 - **Auto-Hide Pill Inactivity Timer with Tap-to-Reveal**: Customizable timeout (1s to 60s) with 1-tap presets and invisible touch target to awaken the pill on tap.
-- **Landscape Mode Visibility Toggle**: Option to keep Smart Island active and dynamically repositioned during device rotation.
+- **Landscape Mode Visibility Toggle**: Option to keep Disland active and dynamically repositioned during device rotation.
 - **Animation Flicker & Cutout Artifact Fixes**: Eliminated height jumps, window clipping, redundant updateLayout churn, and cutout double alpha blending.
 - **Complete Chinese & Portuguese Localization**: 100% translation parity across all new settings and dialogs.
 
@@ -174,7 +174,7 @@ Released July 27, 2026.
 **Goal:** Enable modular community widgets and private multi-device glanceability.
 
 - **Plugin Extension Architecture**:
-  - Expose a secure, local IPC API for third-party Android apps to feed live activity status into Smart Island.
+  - Expose a secure, local IPC API for third-party Android apps to feed live activity status into Disland.
 - **Local Cross-Device Status Sync**:
   - Peer-to-peer sync over Bluetooth Low Energy (BLE) or local Wi-Fi to view tablet or secondary phone battery, call, or media status on your primary device.
   - Strictly zero cloud servers or remote accounts required.

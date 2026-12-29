@@ -7,12 +7,12 @@
 -->
 <resources>
     <!-- Application Info -->
-    <string name="app_name">Smart Island</string>
+    <string name="app_name">Disland</string>
     <string name="app_subtitle">Sobreposição Dinâmica Flutuante</string>
-    <string name="accessibility_service_label">Serviço do Smart Island</string>
-    <string name="accessibility_service_description">Permite que a sobreposição do Smart Island fique sobre a barra de status para que você possa tocar na pílula ao redor do recorte da câmera sem interferência de toque.</string>
+    <string name="accessibility_service_label">Serviço do Disland</string>
+    <string name="accessibility_service_description">Permite que a sobreposição do Disland fique sobre a barra de status para que você possa tocar na pílula ao redor do recorte da câmera sem interferência de toque.</string>
     <string name="grant_accessibility">Conceder permissão de Acessibilidade para iniciar a sobreposição sobre a barra de status</string>
-    <string name="made_by">Feito com ❤️ por Animesh Gupta</string>
+    <string name="made_by">Feito com ❤️ por POX Project</string>
 
     <!-- Navigation Tabs -->
     <string name="tab_settings">Configurações</string>
@@ -20,7 +20,7 @@
     <string name="tab_system">Sistema e Sobre</string>
 
     <!-- Master Switch & Status -->
-    <string name="master_switch_title">Interruptor Principal do Smart Island</string>
+    <string name="master_switch_title">Interruptor Principal do Disland</string>
     <string name="master_switch_active_desc">Sobreposição ativa e flutuando sobre a barra de status</string>
     <string name="master_switch_ready_desc">Pronto para executar. Ative o interruptor para iniciar.</string>
     <string name="master_switch_missing_desc">Permissões necessárias ausentes antes de iniciar</string>
@@ -29,13 +29,13 @@
     <string name="status_setup_needed">Configuração Necessária</string>
     <string name="status_action_required">Ação Necessária</string>
     <string name="btn_grant_required_permissions">Conceder permissões necessárias para ativar →</string>
-    <string name="enable_smart_island">Ativar Smart Island</string>
+    <string name="enable_disland">Ativar Disland</string>
     <string name="overlay_ready">O serviço de sobreposição está pronto</string>
     <string name="grant_overlay">Conceder permissão de sobreposição para iniciar</string>
 
     <!-- Simulation Lab & Test Controls -->
     <string name="simulation_lab_title">Laboratório de Simulação Dinâmica</string>
-    <string name="simulation_lab_desc">Teste e simule qualquer modo do Smart Island com 1 toque</string>
+    <string name="simulation_lab_desc">Teste e simule qualquer modo do Disland com 1 toque</string>
     <string name="mode_music_player">Player de Música</string>
     <string name="mode_incoming_call">Chamada Recebida</string>
     <string name="mode_notification">Notificação</string>
@@ -96,11 +96,11 @@
     <string name="card_permissions_setup_title">Permissões e Configuração do Sistema</string>
     <string name="card_permissions_setup_desc">Concessão automática com Shizuku, Acessibilidade, acesso a notificações e otimização de bateria</string>
     <string name="card_permissions_setup_status_all">Todas Concedidas</string>
-    <string name="card_about_app_title">Sobre o Smart Island</string>
+    <string name="card_about_app_title">Sobre o Disland</string>
     <string name="card_about_app_desc">Versão v%1$s • Atualizações do GitHub no App • Contribuidores e Commits</string>
     <string name="card_about_app_status">Código Aberto</string>
     <string name="card_support_requests_title">Suporte e Pedidos de Recursos</string>
-    <string name="card_support_requests_desc">Dê uma estrela no GitHub, relate problemas e participe da nossa comunidade no Telegram</string>
+    <string name="card_support_requests_desc">Dê uma estrela no GitHub, relate problemas e peça recursos</string>
 
     <!-- Detail Screen Titles -->
 
@@ -113,7 +113,7 @@
     <string name="shizuku_success">Permissões concedidas com sucesso via Shizuku</string>
     <string name="shizuku_failed">Falha na configuração do Shizuku: %1$s</string>
     <string name="perm_accessibility_title">Sobreposição de Acessibilidade</string>
-    <string name="perm_accessibility_desc">Permite que o Smart Island flutue dinamicamente sobre a barra de status e a área do entalhe</string>
+    <string name="perm_accessibility_desc">Permite que o Disland flutue dinamicamente sobre a barra de status e a área do entalhe</string>
     <string name="perm_notification_title">Acesso a Notificações</string>
     <string name="perm_notification_desc">Lê mensagens recebidas, chamadas, metadados de mídia e alertas em tempo real</string>
     <string name="perm_battery_title">Ignorar Otimização de Bateria</string>
@@ -140,7 +140,7 @@
     <string name="btn_cancel">Cancelar</string>
 
     <!-- Gestures Guide -->
-    <string name="gestures_guide_title">Guia de Gestos do Smart Island</string>
+    <string name="gestures_guide_title">Guia de Gestos do Disland</string>
     <string name="gestures_guide_desc">5 gestos intuitivos para controlar notificações, chamadas e multitarefa</string>
     <string name="gesture_1_tap_tab">1. Toque</string>
     <string name="gesture_2_swipe_up_tab">2. Deslizar para Cima</string>
@@ -173,7 +173,7 @@
     <string name="lock_screen_title">Tela de Bloqueio e Proteção de Privacidade</string>
     <string name="lock_screen_desc">Controle o comportamento da ilha quando o dispositivo estiver bloqueado e proteja o conteúdo de notificações confidenciais</string>
     <string name="toggle_show_lock_screen_title">Mostrar Ilha na Tela de Bloqueio</string>
-    <string name="toggle_show_lock_screen_desc">Manter o Smart Island flutuando quando o dispositivo estiver bloqueado</string>
+    <string name="toggle_show_lock_screen_desc">Manter o Disland flutuando quando o dispositivo estiver bloqueado</string>
     <string name="privacy_level_title">Nível de Privacidade do Conteúdo na Tela de Bloqueio</string>
     <string name="privacy_app_icon_only">Apenas Ícone do App (Privado)</string>
     <string name="privacy_full_content">Prévia Completa do Conteúdo</string>
@@ -186,14 +186,14 @@
     <string name="toggle_quick_actions_title">Ações Rápidas de Notificação</string>
     <string name="toggle_quick_actions_desc">Mostrar botões de ação como Responder, Marcar como lida e Dispensar no cartão expandido</string>
     <string name="toggle_mirror_only_title">Apenas Espelhar (Ocultar da Barra de Notificações)</string>
-    <string name="toggle_mirror_only_desc">Exibir a notificação apenas no Smart Island e ocultar da barra de notificações padrão do sistema</string>
+    <string name="toggle_mirror_only_desc">Exibir a notificação apenas no Disland e ocultar da barra de notificações padrão do sistema</string>
     <string name="toggle_auto_hide_idle_title">Ocultar Pílula Automaticamente Quando Ocioso</string>
     <string name="toggle_auto_hide_idle_desc">Ocultar a pílula completamente quando não houver alertas ativos, música ou eventos dinâmicos</string>
     <string name="toggle_auto_hide_pill_title">Ocultar Pílula Automaticamente Após Inatividade</string>
     <string name="toggle_auto_hide_pill_desc">Ocultar automaticamente a pílula e o círculo após um tempo determinado, mesmo com notificações ativas. Toque na área para exibir novamente.</string>
     <string name="auto_hide_timeout_label">Tempo Limite para Ocultar</string>
     <string name="toggle_show_in_landscape_title">Exibir no Modo Paisagem</string>
-    <string name="toggle_show_in_landscape_desc">Manter o Smart Island visível ao girar o dispositivo para o modo paisagem</string>
+    <string name="toggle_show_in_landscape_desc">Manter o Disland visível ao girar o dispositivo para o modo paisagem</string>
     <string name="live_nav_services_title">Atividades ao Vivo e Navegação GPS</string>
     <string name="live_nav_services_desc">Rastreamento de entregas, viagens e setas de direção de mapas em tempo real</string>
     <string name="toggle_live_activities_title">Rastreamento de Entregas e Viagens ao Vivo</string>
@@ -242,8 +242,6 @@
     <string name="support_title">Suporte e Comunidade</string>
     <string name="star_on_github">Dê uma Estrela no GitHub</string>
     <string name="star_on_github_desc">Apoie o desenvolvimento de código aberto</string>
-    <string name="join_telegram">Entrar na Comunidade do Telegram</string>
-    <string name="join_telegram_desc">Converse com o desenvolvedor e testadores beta</string>
     <string name="request_feature">Sugerir um Recurso</string>
     <string name="request_feature_desc">Proponha novos widgets ou ideias de animação para a ilha</string>
     <string name="report_bug">Relatar um Erro</string>
@@ -252,21 +250,19 @@
     <string name="license_desc">Software Livre e de Código Aberto</string>
 
     <!-- About & GitHub Updates -->
-    <string name="about_title">Sobre o Smart Island</string>
+    <string name="about_title">Sobre o Disland</string>
     <string name="github_update_center_title">Central de Atualizações do GitHub</string>
     <string name="current_version_label">Versão Atual: v%1$s</string>
     <string name="btn_check_updates">Verificar</string>
     <string name="btn_checking_updates">Verificando…</string>
     <string name="update_available_title">Atualização Disponível: %1$s</string>
-    <string name="update_up_to_date_title">O Smart Island está atualizado</string>
+    <string name="update_up_to_date_title">O Disland está atualizado</string>
     <string name="offline_mode_title">Modo Offline Ativo</string>
     <string name="offline_mode_desc">As verificações de rede estão desativadas nas Configurações. Ative o acesso à rede para verificar atualizações.</string>
     <string name="repo_insights_title">Estatísticas do Repositório</string>
-    <string name="contributors_title">Principais Contribuidores</string>
-    <string name="recent_commits_title">Commits Recentes</string>
 
     <!-- Welcome Dialog -->
-    <string name="welcome_title">Bem-vindo ao Smart Island Studio</string>
+    <string name="welcome_title">Bem-vindo ao Disland Studio</string>
     <string name="welcome_desc">Uma experiência de sobreposição flutuante privada e personalizável para Android. Sem anúncios, zero rastreamento e totalmente de código aberto.</string>
     <string name="btn_get_started">Começar</string>
 
@@ -380,4 +376,6 @@
     <string name="level_bounce">Elasticidade</string>
     <string name="toggle_lyrics_title">Letras abaixo dos controles de música</string>
     <string name="toggle_lyrics_desc">Letras em tempo real no cartão de música aberto, quando disponíveis.</string>
+    <string name="about_maker_desc">Gratuito e de código aberto</string>
+    <string name="about_based_on">Baseado em</string>
 </resources>

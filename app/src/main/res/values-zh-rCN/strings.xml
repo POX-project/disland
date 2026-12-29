@@ -7,12 +7,12 @@
 -->
 <resources>
     <!-- Application Info -->
-    <string name="app_name">Smart Island</string>
+    <string name="app_name">Disland</string>
     <string name="app_subtitle">悬浮动态灵动岛</string>
-    <string name="accessibility_service_label">Smart Island 服务</string>
-    <string name="accessibility_service_description">允许 Smart Island 悬浮在状态栏之上，让您可以轻触摄像头挖孔周围的药丸区域，且不受触摸干扰。</string>
+    <string name="accessibility_service_label">Disland 服务</string>
+    <string name="accessibility_service_description">允许 Disland 悬浮在状态栏之上，让您可以轻触摄像头挖孔周围的药丸区域，且不受触摸干扰。</string>
     <string name="grant_accessibility">授予无障碍权限以在状态栏上方启动悬浮窗</string>
-    <string name="made_by">由 Animesh Gupta 用 ❤️ 制作</string>
+    <string name="made_by">由 POX Project 用 ❤️ 制作</string>
 
     <!-- Navigation Tabs -->
     <string name="tab_settings">设置</string>
@@ -20,7 +20,7 @@
     <string name="tab_system">系统与关于</string>
 
     <!-- Master Switch & Status -->
-    <string name="master_switch_title">Smart Island 总开关</string>
+    <string name="master_switch_title">Disland 总开关</string>
     <string name="master_switch_active_desc">悬浮窗已激活并浮动在状态栏上方</string>
     <string name="master_switch_ready_desc">准备就绪。开启开关即可启动。</string>
     <string name="master_switch_missing_desc">启动前缺少必要权限</string>
@@ -29,7 +29,7 @@
     <string name="status_setup_needed">需要配置</string>
     <string name="status_action_required">需要操作</string>
     <string name="btn_grant_required_permissions">授予必要权限以启用 →</string>
-    <string name="enable_smart_island">启用 Smart Island</string>
+    <string name="enable_disland">启用 Disland</string>
     <string name="overlay_ready">悬浮窗服务已就绪</string>
     <string name="grant_overlay">授予悬浮窗权限以启动</string>
 
@@ -96,11 +96,11 @@
     <string name="card_permissions_setup_title">权限与系统配置</string>
     <string name="card_permissions_setup_desc">Shizuku 一键授权、无障碍服务、通知权限与保活设置</string>
     <string name="card_permissions_setup_status_all">已全部授予</string>
-    <string name="card_about_app_title">关于 Smart Island</string>
+    <string name="card_about_app_title">关于 Disland</string>
     <string name="card_about_app_desc">版本 v%1$s • 应用内 GitHub 更新 • 贡献者与提交</string>
     <string name="card_about_app_status">开源软件</string>
     <string name="card_support_requests_title">支持与功能建议</string>
-    <string name="card_support_requests_desc">在 GitHub 点赞 Star、反馈问题并加入 Telegram 社区</string>
+    <string name="card_support_requests_desc">在 GitHub 点赞 Star、反馈问题并提交功能建议</string>
 
     <!-- Detail Screen Titles -->
 
@@ -113,7 +113,7 @@
     <string name="shizuku_success">已通过 Shizuku 成功授予权限</string>
     <string name="shizuku_failed">Shizuku 配置失败：%1$s</string>
     <string name="perm_accessibility_title">无障碍悬浮窗</string>
-    <string name="perm_accessibility_desc">允许 Smart Island 动态悬浮在状态栏与挖孔区域上方</string>
+    <string name="perm_accessibility_desc">允许 Disland 动态悬浮在状态栏与挖孔区域上方</string>
     <string name="perm_notification_title">通知访问权限</string>
     <string name="perm_notification_desc">读取收到的消息、来电、媒体元数据与实时动态提示</string>
     <string name="perm_battery_title">忽略电池优化</string>
@@ -140,7 +140,7 @@
     <string name="btn_cancel">取消</string>
 
     <!-- Gestures Guide -->
-    <string name="gestures_guide_title">Smart Island 手势操作指南</string>
+    <string name="gestures_guide_title">Disland 手势操作指南</string>
     <string name="gestures_guide_desc">5 种直观手势，轻松掌控通知、通话与多任务</string>
     <string name="gesture_1_tap_tab">1. 轻触</string>
     <string name="gesture_2_swipe_up_tab">2. 上滑</string>
@@ -173,7 +173,7 @@
     <string name="lock_screen_title">锁屏与隐私守护</string>
     <string name="lock_screen_desc">控制设备锁定时灵动岛的行为，并保护敏感通知内容</string>
     <string name="toggle_show_lock_screen_title">在锁屏界面显示灵动岛</string>
-    <string name="toggle_show_lock_screen_desc">手机锁屏时保持 Smart Island 悬浮显示</string>
+    <string name="toggle_show_lock_screen_desc">手机锁屏时保持 Disland 悬浮显示</string>
     <string name="privacy_level_title">锁屏通知内容隐私级别</string>
     <string name="privacy_app_icon_only">仅显示应用图标（私密）</string>
     <string name="privacy_full_content">显示完整通知预览</string>
@@ -186,7 +186,7 @@
     <string name="toggle_quick_actions_title">通知快捷操作按钮</string>
     <string name="toggle_quick_actions_desc">在展开卡片中显示回复、标为已读和忽略等快捷按钮</string>
     <string name="toggle_mirror_only_title">仅灵动岛显示（从系统通知栏隐藏）</string>
-    <string name="toggle_mirror_only_desc">仅在 Smart Island 中呈现通知，并在系统默认下拉通知栏中隐藏</string>
+    <string name="toggle_mirror_only_desc">仅在 Disland 中呈现通知，并在系统默认下拉通知栏中隐藏</string>
     <string name="toggle_auto_hide_idle_title">空闲时自动隐藏药丸</string>
     <string name="toggle_auto_hide_idle_desc">没有活跃通知、音乐或动态事件时完全隐藏药丸</string>
     <string name="toggle_auto_hide_pill_title">无操作后自动隐藏药丸</string>
@@ -242,8 +242,6 @@
     <string name="support_title">支持与社区</string>
     <string name="star_on_github">在 GitHub 上点亮 Star</string>
     <string name="star_on_github_desc">支持独立开源项目的发展</string>
-    <string name="join_telegram">加入 Telegram 官方交流群</string>
-    <string name="join_telegram_desc">与开发者及内测用户交流探讨</string>
     <string name="request_feature">提出功能建议</string>
     <string name="request_feature_desc">提交新的灵动岛小组件或动画创意</string>
     <string name="report_bug">提交问题反馈</string>
@@ -252,21 +250,19 @@
     <string name="license_desc">自由且开放源代码软件</string>
 
     <!-- About & GitHub Updates -->
-    <string name="about_title">关于 Smart Island</string>
+    <string name="about_title">关于 Disland</string>
     <string name="github_update_center_title">GitHub 更新中心</string>
     <string name="current_version_label">当前版本：v%1$s</string>
     <string name="btn_check_updates">检查更新</string>
     <string name="btn_checking_updates">正在检查…</string>
     <string name="update_available_title">发现新版本：%1$s</string>
-    <string name="update_up_to_date_title">Smart Island 已是最新版本</string>
+    <string name="update_up_to_date_title">Disland 已是最新版本</string>
     <string name="offline_mode_title">当前为离线模式</string>
     <string name="offline_mode_desc">设置中已关闭网络检查。如需检查更新，请开启网络访问权限。</string>
     <string name="repo_insights_title">开源仓库概览</string>
-    <string name="contributors_title">主要贡献者</string>
-    <string name="recent_commits_title">近期提交记录</string>
 
     <!-- Welcome Dialog -->
-    <string name="welcome_title">欢迎使用 Smart Island 工作室</string>
+    <string name="welcome_title">欢迎使用 Disland 工作室</string>
     <string name="welcome_desc">专为 Android 打造的私密、高自由度悬浮灵动岛。无广告、零数据追踪，且完全开源。</string>
     <string name="btn_get_started">开始使用</string>
 
@@ -380,4 +376,6 @@
     <string name="level_bounce">弹性</string>
     <string name="toggle_lyrics_title">在音乐控件下方显示歌词</string>
     <string name="toggle_lyrics_desc">在展开的音乐卡片中显示实时歌词（如可用）。</string>
+    <string name="about_maker_desc">免费开源</string>
+    <string name="about_based_on">基于</string>
 </resources>

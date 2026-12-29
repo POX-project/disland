@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Smart Island"
+rootProject.name = "Disland"
 include(":app")

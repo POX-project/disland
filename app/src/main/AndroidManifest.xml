@@ -32,7 +32,7 @@
     </queries>
 
     <application
-        android:name=".SmartIslandApp"
+        android:name=".DislandApp"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -44,13 +44,13 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config"
-        android:theme="@style/Theme.SmartIsland">
+        android:theme="@style/Theme.Disland">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.SmartIsland">
+            android:theme="@style/Theme.Disland">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -58,7 +58,7 @@
         </activity>
 
         <service
-            android:name=".service.SmartIslandOverlayService"
+            android:name=".service.DislandOverlayService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
@@ -76,7 +76,7 @@
         </service>
 
         <service
-            android:name=".service.SmartIslandNotificationListenerService"
+            android:name=".service.DislandNotificationListenerService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">

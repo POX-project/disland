@@ -1,6 +1,6 @@
-# Contributing To Smart Island
+# Contributing To Disland
 
-Thanks for helping make Smart Island better. This project is public, so please keep issues, pull requests, screenshots, and logs free of private notification content, secrets, keystores, tokens, and local machine paths.
+Thanks for helping make Disland better. This project is public, so please keep issues, pull requests, screenshots, and logs free of private notification content, secrets, keystores, tokens, and local machine paths.
 
 ## Ways To Contribute
 

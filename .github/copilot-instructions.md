@@ -1,15 +1,15 @@
-# SmartIsland Copilot Instructions
+# Disland Copilot Instructions
 
 ## Project Context
 
-SmartIsland is an Android overlay application that displays notifications,
+Disland is an Android overlay application that displays notifications,
 calls, media, charging & battery status, navigation, live activities, downloads,
 timers, stopwatches, flashlight, screen recording, bluetooth devices, and system events inside a floating
 Dynamic Island-style interface.
 
 Project details:
 
-- Package: `com.agupta07505.smartisland`
+- Package: `io.github.poxproject.disland`
 - Language: Kotlin
 - UI: Jetpack Compose and Material 3
 - Dependency injection: Hilt
@@ -22,7 +22,7 @@ Project details:
 - Java and Kotlin JVM target: 17
 - License: GNU GPL v3
 
-SmartIsland is privacy-first. All notification data, history, and user settings must remain strictly on
+Disland is privacy-first. All notification data, history, and user settings must remain strictly on
 the device. The `INTERNET` permission is used solely for optional, user-controlled GitHub release update
 checks (`allowNetworkChecks` setting via `GitHubApiService`). Do not introduce networking, analytics,
 tracking or notification-content transmission.
@@ -31,14 +31,14 @@ tracking or notification-content transmission.
 
 Preserve the existing event flow:
 
-1. `SmartIslandNotificationListenerService` receives notification and media events.
+1. `DislandNotificationListenerService` receives notification and media events.
 2. `NotificationFilter` decides filtering, suppression, and mode classification.
 3. `TimerStopwatchParser` extracts live countdowns, elapsed tickers, and controls.
 4. `NavigationParser` parses turn-by-turn routing instructions and maneuver glyphs.
 5. `SystemEventReceiver` listens to battery, power, bluetooth, and system broadcasts.
 6. `NotificationHistoryRepository` persists past notification alerts to the local SQLite database.
-7. `SmartIslandNotificationRepository` manages centralized notification & system island state.
-8. `SmartIslandOverlayService` manages the floating WindowManager overlay lifecycle and dynamic IME focus.
+7. `DislandNotificationRepository` manages centralized notification & system island state.
+8. `DislandOverlayService` manages the floating WindowManager overlay lifecycle and dynamic IME focus.
 9. `WindowManager` hosts the Jetpack Compose collapsed pill and expanded cards.
 
 Use existing models, repositories, services and utilities before creating
@@ -46,7 +46,7 @@ new abstractions. Prefer small, focused changes over broad rewrites.
 
 ## Island Modes & Event Handling
 
-SmartIsland supports 13 primary modes:
+Disland supports 13 primary modes:
 
 - `Notification`: Standard incoming app notifications with full-color app launcher icons, actions, and **Inline Reply**.
 - `Timer`: Live countdown timer, circular/linear progress indicators, and pause/resume/stop controls.
@@ -124,7 +124,7 @@ Check for:
 Check for:
 
 - **Inline Reply Focus**: When an inline reply is initiated, the WindowManager overlay must dynamically switch from `FLAG_NOT_FOCUSABLE` to input-capable focus (`FLAG_ALT_FOCUSABLE_IM`) and set `isInputActive` to true to prevent premature auto-collapsing while the keyboard is open.
-- **App Icon Fidelity**: `SmartIslandNotificationListenerService` must load full-color application launcher icons via `loadAppIconBitmap(packageName)`. Do not substitute monochromatic 1-bit status bar `smallIcon` for the main app launcher icon in the collapsed pill or expanded card.
+- **App Icon Fidelity**: `DislandNotificationListenerService` must load full-color application launcher icons via `loadAppIconBitmap(packageName)`. Do not substitute monochromatic 1-bit status bar `smallIcon` for the main app launcher icon in the collapsed pill or expanded card.
 - **Message Sync Exclusion**: Background polling or message sync notifications (e.g. *"Syncing messages..."*, *"Checking for messages..."*) must be suppressed from hijacking the download/upload progress mode.
 - **Expanded Pager Snapping**: Horizontal notification pagers in `IslandExpandedContent` must synchronize against `pagerState.settledPage` and guard programmatic scrolling with `!pagerState.isScrollInProgress` to avoid mid-swipe freezing.
 - Duplicate notifications or incorrect system-shade suppression.
@@ -135,7 +135,7 @@ Check for:
 - Race conditions between notifications, calls, charging and media events.
 - A single malformed notification causing the listener service to crash.
 
-Notification suppression must fail safely. SmartIsland must not accidentally
+Notification suppression must fail safely. Disland must not accidentally
 remove or hide a notification that it cannot represent correctly.
 
 ### Jetpack Compose
@@ -191,7 +191,7 @@ Then explain:
 
 - What can go wrong.
 - The exact condition that triggers it.
-- Why it matters to SmartIsland users.
+- Why it matters to Disland users.
 - A focused fix or code suggestion.
 
 Severity levels:

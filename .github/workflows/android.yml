@@ -67,7 +67,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' }}
         uses: actions/upload-artifact@v4
         with:
-          name: SmartIsland-Debug-apk
+          name: Disland-Debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -112,18 +112,18 @@ jobs:
           fi
 
           echo "VERSION_TAG=$VERSION_TAG" >> "$GITHUB_ENV"
-          echo "APK_NAME=SmartIsland-$VERSION_TAG.apk" >> "$GITHUB_ENV"
+          echo "APK_NAME=Disland-$VERSION_TAG.apk" >> "$GITHUB_ENV"
           echo "version_tag=$VERSION_TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_name=SmartIsland-$VERSION_TAG.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=Disland-$VERSION_TAG.apk" >> "$GITHUB_OUTPUT"
 
       - name: Prepare release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          KEYSTORE_PATH="$RUNNER_TEMP/smartIsland.jks"
-          KEY_PASS="smartislandpass"
-          KEY_ALIAS="smartisland"
+          KEYSTORE_PATH="$RUNNER_TEMP/disland.jks"
+          KEY_PASS="dislandpass"
+          KEY_ALIAS="disland"
 
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n[:space:]' | base64 --decode > "$KEYSTORE_PATH"
@@ -132,7 +132,7 @@ jobs:
             test -n "$DETECTED_ALIAS" && KEY_ALIAS="$DETECTED_ALIAS"
           else
             echo "Signing secret not configured; generating ephemeral CI release keystore"
-            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=Smart Island CI, OU=POX Project, O=POX, C=US"
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=Disland CI, OU=POX Project, O=POX, C=US"
           fi
 
           echo "SIGNING_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
@@ -156,8 +156,8 @@ jobs:
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmartIsland-release-${{ github.run_attempt }}
-          path: app/build/outputs/apk/release/SmartIsland-v*.apk
+          name: Disland-release-${{ github.run_attempt }}
+          path: app/build/outputs/apk/release/Disland-v*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -174,7 +174,7 @@ jobs:
       - name: Download release APK
         uses: actions/download-artifact@v4
         with:
-          name: SmartIsland-release-${{ github.run_attempt }}
+          name: Disland-release-${{ github.run_attempt }}
 
       - name: Publish GitHub release
         env:
@@ -188,22 +188,22 @@ jobs:
           ASSET="$APK_NAME"
 
           RELEASE_INTRO=$(cat <<EOF
-          > **Smart Island $TAG** brings a lightweight, privacy-conscious Dynamic Island experience to Android with glanceable notifications, calls, media controls, battery status, and quick app shortcuts.
+          > **Disland $TAG** brings a lightweight, privacy-conscious Dynamic Island experience to Android with glanceable notifications, calls, media controls, battery status, and quick app shortcuts.
 
           ## Download and install
 
           Download the signed Android APK: **[$APK_NAME](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$APK_NAME)**
 
-          Smart Island supports **Android 8.0 and newer**.
+          Disland supports **Android 8.0 and newer**.
 
-          > Android may ask you to allow installation from your browser or file manager. After installation, Smart Island guides you through the overlay and notification permissions it needs.
+          > Android may ask you to allow installation from your browser or file manager. After installation, Disland guides you through the overlay and notification permissions it needs.
 
           ## Highlights
 
           - Animated floating island for notifications, calls, music, and charging
           - Quick access to selected and recently used apps
           - Customizable size, position, colors, and corner radius
-          - Local, on-device processing with no analytics or Internet permission
+          - Local, on-device processing with no analytics
           - Free and open-source Android app built with Kotlin and Jetpack Compose
 
           ## Project links
@@ -218,7 +218,7 @@ jobs:
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
-              --title "Smart Island $TAG - Android Dynamic Island" \
+              --title "Disland $TAG - Android Dynamic Island" \
               --notes "$RELEASE_INTRO" \
               --generate-notes
           fi

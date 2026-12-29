@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="1024" height="1024">
+  <!-- Disland (2026) © POX Project. Same shapes as res/drawable/ic_launcher_foreground.xml -->
+  <rect x="18" y="18" width="72" height="72" rx="18" fill="#0B0B0C"/>
+  <path fill="#fff" fill-rule="evenodd" d="M41,32H54A22,22 0 0 1 54,76H41A8,8 0 0 1 33,68V40A8,8 0 0 1 41,32ZM48.5,47.5H57.5A6.5,6.5 0 0 1 57.5,60.5H48.5A6.5,6.5 0 0 1 48.5,47.5Z"/>
+  <path fill="#FF6B9A" d="M57.5,51A3,3 0 1 1 57.4,51Z"/>
+</svg>

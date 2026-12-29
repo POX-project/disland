@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Disland (2026) © POX Project. Licensed under the GNU GPL v3 License -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M41,32H54A22,22 0 0 1 54,76H41A8,8 0 0 1 33,68V40A8,8 0 0 1 41,32ZM48.5,47.5H57.5A6.5,6.5 0 0 1 57.5,60.5H48.5A6.5,6.5 0 0 1 48.5,47.5Z" />
+    <path
+        android:fillColor="#FFFF6B9A"
+        android:fillType="evenOdd"
+        android:pathData="M57.5,51A3,3 0 1 1 57.4,51Z" />
+</vector>

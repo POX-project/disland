@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes to Smart Island should be documented in this file.
+All notable changes to Disland should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
+
+## [10.0.0] - 2026-12-29
+
+### Changed
+
+- **Smart Island is now Disland, by POX Project**, with a new icon and its own notification icon.
+- The app ID is now `io.github.poxproject.disland`. Android treats it as a new app: it installs next to Smart Island, and permissions and settings have to be set up again.
+- Update checks, bug reports, lyrics requests and all links go to the POX Project repository.
+- About credits Smart Island by Animesh Gupta, which Disland is based on. See `NOTICE.md`.
+- New screenshots in the README.
+
+### Removed
+
+- The previous developer's profiles, email address and Telegram group, and the contributor and commit lists in About.
 
 ## [9.1.0] - 2026-12-29
 

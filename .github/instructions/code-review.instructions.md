@@ -1,6 +1,6 @@
 # Code Review Guidelines for GitHub Copilot
 
-Apply these checks whenever reviewing code changes in Smart Island:
+Apply these checks whenever reviewing code changes in Disland:
 
 1. **Privacy Guard**:
    - Check if any new network calls or third-party SDKs are introduced.

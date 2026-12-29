@@ -23,15 +23,15 @@ val hasReleaseSigning = signingStoreFile.isPresent &&
     signingKeyPassword.isPresent
 
 android {
-    namespace = "com.agupta07505.smartisland"
+    namespace = "io.github.poxproject.disland"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.agupta07505.smartisland"
+        applicationId = "io.github.poxproject.disland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "9.1.0"
+        versionCode = 14
+        versionName = "10.0.0"
     }
 
     buildFeatures {
@@ -106,7 +106,7 @@ android {
                 // Lets PixelCopy render Compose content so UI tests can assert on real pixels.
                 test.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 test.maxHeapSize = "2g"
-                listOf("smartisland.screenshots", "robolectric.dependency.repo.url").forEach { key ->
+                listOf("disland.screenshots", "robolectric.dependency.repo.url").forEach { key ->
                     providers.gradleProperty(key).orNull?.let { test.systemProperty(key, it) }
                 }
             }

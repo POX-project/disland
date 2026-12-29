@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Smart Island is an open-source Android application (`com.agupta07505.smartisland`) built with Kotlin 2.0+, Jetpack Compose (Material 3), Dagger Hilt, and Android System Services. It transforms notifications, media playback, incoming calls, charging/battery states, timers, stopwatches, navigation, and live activities into a floating Dynamic Island overlay.
+Disland is an open-source Android application (`io.github.poxproject.disland`) built with Kotlin 2.0+, Jetpack Compose (Material 3), Dagger Hilt, and Android System Services. It transforms notifications, media playback, incoming calls, charging/battery states, timers, stopwatches, navigation, and live activities into a floating Dynamic Island overlay.
 
 - Target SDK: API 36 | Minimum SDK: API 26 | JDK: 17
 - License: GNU General Public License v3.0 (GPLv3)

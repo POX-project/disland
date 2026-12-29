@@ -7,12 +7,12 @@
 -->
 <resources>
     <!-- Application Info -->
-    <string name="app_name">Smart Island</string>
+    <string name="app_name">Disland</string>
     <string name="app_subtitle">Floating Dynamic Overlay</string>
-    <string name="accessibility_service_label">Smart Island Service</string>
-    <string name="accessibility_service_description">Enables the Smart Island overlay to sit on top of the status bar so you can tap the pill around your camera cutout without touch interference.</string>
+    <string name="accessibility_service_label">Disland Service</string>
+    <string name="accessibility_service_description">Enables the Disland overlay to sit on top of the status bar so you can tap the pill around your camera cutout without touch interference.</string>
     <string name="grant_accessibility">Grant Accessibility permission to start overlay over status bar</string>
-    <string name="made_by">Made with ❤️ by Animesh Gupta</string>
+    <string name="made_by">Made with ❤️ by POX Project</string>
 
     <!-- Navigation Tabs -->
     <string name="tab_settings">Settings</string>
@@ -20,7 +20,7 @@
     <string name="tab_system">System &amp; About</string>
 
     <!-- Master Switch & Status -->
-    <string name="master_switch_title">Smart Island Master Switch</string>
+    <string name="master_switch_title">Disland Master Switch</string>
     <string name="master_switch_active_desc">Overlay active and floating above status bar</string>
     <string name="master_switch_ready_desc">Ready to run. Toggle switch on to start.</string>
     <string name="master_switch_missing_desc">Required permissions missing before start</string>
@@ -29,7 +29,7 @@
     <string name="status_setup_needed">Setup Needed</string>
     <string name="status_action_required">Action Required</string>
     <string name="btn_grant_required_permissions">Grant required permissions to enable →</string>
-    <string name="enable_smart_island">Enable Smart Island</string>
+    <string name="enable_disland">Enable Disland</string>
     <string name="overlay_ready">Overlay service is ready</string>
     <string name="grant_overlay">Grant overlay permission to start</string>
 
@@ -100,7 +100,7 @@
     <string name="card_about_app_desc">Version v%1$s • In-App GitHub Updates • Contributors &amp; Commits</string>
     <string name="card_about_app_status">Open Source</string>
     <string name="card_support_requests_title">Support &amp; feedback</string>
-    <string name="card_support_requests_desc">Star on GitHub, report issues, and join our active Telegram community</string>
+    <string name="card_support_requests_desc">Star on GitHub, report issues and request features</string>
 
     <!-- Detail Screen Titles -->
 
@@ -113,7 +113,7 @@
     <string name="shizuku_success">Permissions granted via Shizuku</string>
     <string name="shizuku_failed">Shizuku setup failed: %1$s</string>
     <string name="perm_accessibility_title">Accessibility overlay</string>
-    <string name="perm_accessibility_desc">Allows Smart Island to float dynamically above the status bar and notch area</string>
+    <string name="perm_accessibility_desc">Allows Disland to float dynamically above the status bar and notch area</string>
     <string name="perm_notification_title">Notification access</string>
     <string name="perm_notification_desc">Reads incoming messages, calls, media metadata, and live tracking alerts</string>
     <string name="perm_battery_title">Battery optimization</string>
@@ -160,7 +160,7 @@
     <string name="btn_cancel">Cancel</string>
 
     <!-- Gestures Guide -->
-    <string name="gestures_guide_title">Smart Island Gesture Guide</string>
+    <string name="gestures_guide_title">Disland Gesture Guide</string>
     <string name="gestures_guide_desc">5 intuitive gestures to control notifications, calls &amp; multitasking</string>
     <string name="gesture_1_tap_tab">1. Tap</string>
     <string name="gesture_2_swipe_up_tab">2. Swipe Up</string>
@@ -193,7 +193,7 @@
     <string name="lock_screen_title">Lock Screen &amp; Privacy Guard</string>
     <string name="lock_screen_desc">Control island behavior when device is locked and protect sensitive notification contents</string>
     <string name="toggle_show_lock_screen_title">Show Island on Lock Screen</string>
-    <string name="toggle_show_lock_screen_desc">Keep Smart Island floating when device is locked</string>
+    <string name="toggle_show_lock_screen_desc">Keep Disland floating when device is locked</string>
     <string name="privacy_level_title">Lock Screen Content Privacy Level</string>
     <string name="privacy_app_icon_only">App Icon Only (Private)</string>
     <string name="privacy_full_content">Full Content Preview</string>
@@ -206,14 +206,14 @@
     <string name="toggle_quick_actions_title">Notification Quick Actions</string>
     <string name="toggle_quick_actions_desc">Show actionable buttons like Reply, Mark Read, and Dismiss in expanded card</string>
     <string name="toggle_mirror_only_title">Mirror Only (Hide from System Shade)</string>
-    <string name="toggle_mirror_only_desc">Show notification only in Smart Island and hide from default notification shade</string>
+    <string name="toggle_mirror_only_desc">Show notification only in Disland and hide from default notification shade</string>
     <string name="toggle_auto_hide_idle_title">Auto-Hide Pill When Idle</string>
     <string name="toggle_auto_hide_idle_desc">Hide the pill completely when there are no active alerts, music, or dynamic events</string>
     <string name="toggle_auto_hide_pill_title">Auto-Hide Pill After Inactivity</string>
     <string name="toggle_auto_hide_pill_desc">Automatically hide pill and circle after a set time, even when notifications are active. Tap the area to reveal again.</string>
     <string name="auto_hide_timeout_label">Hide Inactivity Timeout</string>
     <string name="toggle_show_in_landscape_title">Show in Landscape Mode</string>
-    <string name="toggle_show_in_landscape_desc">Keep Smart Island visible when rotating device to landscape orientation</string>
+    <string name="toggle_show_in_landscape_desc">Keep Disland visible when rotating device to landscape orientation</string>
     <string name="live_nav_services_title">Live Activities &amp; Navigation</string>
     <string name="live_nav_services_desc">Real-time delivery progress, rideshare tracking, and map direction arrows</string>
     <string name="toggle_live_activities_title">Live Delivery &amp; Ride Tracking</string>
@@ -262,8 +262,6 @@
     <string name="support_title">Support &amp; Community</string>
     <string name="star_on_github">Star on GitHub</string>
     <string name="star_on_github_desc">Support open-source development</string>
-    <string name="join_telegram">Join Telegram Community</string>
-    <string name="join_telegram_desc">Chat with the developer &amp; beta testers</string>
     <string name="request_feature">Request a Feature</string>
     <string name="request_feature_desc">Propose new island widgets or animation ideas</string>
     <string name="report_bug">Report a Bug</string>
@@ -272,21 +270,19 @@
     <string name="license_desc">Free &amp; Open Source Software</string>
 
     <!-- About & GitHub Updates -->
-    <string name="about_title">About Smart Island</string>
+    <string name="about_title">About Disland</string>
     <string name="github_update_center_title">GitHub Update Center</string>
     <string name="current_version_label">Current Version: v%1$s</string>
     <string name="btn_check_updates">Check</string>
     <string name="btn_checking_updates">Checking…</string>
     <string name="update_available_title">Update Available: %1$s</string>
-    <string name="update_up_to_date_title">Smart Island is Up to Date</string>
+    <string name="update_up_to_date_title">Disland is Up to Date</string>
     <string name="offline_mode_title">Offline Mode Active</string>
     <string name="offline_mode_desc">Network checks are disabled in Settings. Enable network access to check for updates.</string>
     <string name="repo_insights_title">Repository Insights</string>
-    <string name="contributors_title">Top Contributors</string>
-    <string name="recent_commits_title">Recent Commits</string>
 
     <!-- Welcome Dialog -->
-    <string name="welcome_title">Welcome to Smart Island Studio</string>
+    <string name="welcome_title">Welcome to Disland Studio</string>
     <string name="welcome_desc">A private, customizable floating overlay experience for Android. No advertisements, zero tracking, and completely open source.</string>
     <string name="btn_get_started">Get Started</string>
 
@@ -452,4 +448,6 @@
     <string name="level_bounce">Bounce</string>
     <string name="toggle_lyrics_title">Lyrics under the music controls</string>
     <string name="toggle_lyrics_desc">Live lyrics in the open music card, when they are available.</string>
+    <string name="about_maker_desc">Free and open source</string>
+    <string name="about_based_on">Based on</string>
 </resources>

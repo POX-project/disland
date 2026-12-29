@@ -12,4 +12,4 @@
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_service_description"
     android:showOnLockScreen="true"
-    android:settingsActivity="com.agupta07505.smartisland.MainActivity" />
+    android:settingsActivity="io.github.poxproject.disland.MainActivity" />

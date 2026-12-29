@@ -1,11 +1,13 @@
-<h1 align="center">Smart Island</h1>
+<p align="center"><img src="assets/logo.png" width="112" alt="Disland icon" /></p>
+
+<h1 align="center">Disland</h1>
 
 <p align="center">
   A lightweight, privacy-first Android overlay that turns notifications, calls, media playback, battery states, timers, stopwatches, and system activities into a floating glanceable Dynamic Island.
 </p>
 
 <p align="center">
-  <strong>Current release: v9.1.0</strong>
+  <strong>Current release: v10.0.0</strong>
 </p>
 
 <p align="center">
@@ -13,10 +15,6 @@
   <img src="https://img.shields.io/badge/Kotlin-JVM%2017-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin JVM 17" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose Material 3" />
   <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="GNU GPLv3" />
-  <img src="https://img.shields.io/github/downloads/agupta07505/SmartIsland/total?color=2ea44f&logo=github" alt="Total Downloads" />
-  <a href="https://www.virustotal.com/gui/file/c07da408e7fa3e3fdeb25ec6415af07f1d56eff099840221138e9364c6065102/details" target="_blank">
-    <img src="https://img.shields.io/badge/VirusTotal-Scan-007ACC" alt="VirusTotal Scan" />
-  </a>
 </p>
 
 <p align="center">
@@ -27,15 +25,14 @@
   <a href="#getting-started">Getting Started</a> |
   <a href="#privacy-and-permissions">Privacy</a> |
   <a href="ROADMAP.md">Roadmap</a> |
-  <a href="CHANGELOG.md">Changelog</a> |
-  <a href="https://telegram.me/SmartIslandApp">Telegram Community</a>
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
 ## Overview
 
-Smart Island is an open-source Android application that renders a fluid, dynamic floating pill near your device's camera notch or status bar. It intercepts system notifications, live activities, media playback, calls, charging events, hotspot connections, navigation instructions, timers, stopwatches, and battery alerts locally—expanding into rich interactive cards with zero cloud tracking.
+Disland is an open-source Android application that renders a fluid, dynamic floating pill near your device's camera notch or status bar. It intercepts system notifications, live activities, media playback, calls, charging events, hotspot connections, navigation instructions, timers, stopwatches, and battery alerts locally—expanding into rich interactive cards with zero cloud tracking.
 
 The project is designed to be 100% transparent, hackable, and privacy-conscious: all notification processing and history storage are strictly on-device, preferences are stored in local DataStore, and network access is solely opt-in for in-app release checks.
 
@@ -43,41 +40,24 @@ The project is designed to be 100% transparent, hackable, and privacy-conscious:
 
 ## Downloads & Safety
 
-* **Download APK**: Obtain the pre-compiled APK directly from the [GitHub Releases](https://github.com/agupta07505/SmartIsland/releases/latest) page.
-* **Total Downloads**: ![Total Downloads](https://img.shields.io/github/downloads/agupta07505/SmartIsland/total?color=2ea44f&logo=github)
-* **Telegram Channel**: Join our active community at [telegram.me/SmartIslandApp](https://telegram.me/SmartIslandApp) to suggest features, get support, and discuss updates.
-* **Security Verification**: To ensure complete safety, inspect packages via [VirusTotal](https://www.virustotal.com/gui/file/c07da408e7fa3e3fdeb25ec6415af07f1d56eff099840221138e9364c6065102/details) or review automatic GitHub Actions CI builds.
+* **Download APK**: Obtain the pre-compiled APK directly from the [GitHub Releases](https://github.com/POX-project/disland/releases/latest) page.
+* **Check what you install**: Every release lists its SHA-256 checksum, and you can build the app yourself from this repository.
 
 ---
 
 ## Screenshots
 
 <p align="center">
-  <img src="/assets/screenshots/01_studio_simulation_lab.jpg" width="24%" alt="Studio Simulation Lab" />
-  <img src="/assets/screenshots/02_notch_layout_presets.jpg" width="24%" alt="Notch & Layout Presets" />
-  <img src="/assets/screenshots/03_precision_sizing_controls.jpg" width="24%" alt="Precision Sizing & Drop Shadow" />
-  <img src="/assets/screenshots/04_features_hub.jpg" width="24%" alt="Features & Settings Hub" />
+  <img src="assets/screenshots/home.png" width="24%" alt="Home" />
+  <img src="assets/screenshots/call.png" width="24%" alt="Incoming call" />
+  <img src="assets/screenshots/live_activity.png" width="24%" alt="Live activity in the dark theme" />
+  <img src="assets/screenshots/place.png" width="24%" alt="Placing the island" />
 </p>
-
 <p align="center">
-  <img src="/assets/screenshots/05_notifications_privacy_rules.jpg" width="24%" alt="Notifications & Privacy Rules" />
-  <img src="/assets/screenshots/06_live_activities_navigation.jpg" width="24%" alt="Live Activities & Navigation" />
-  <img src="/assets/screenshots/07_app_shortcuts_launcher.jpg" width="24%" alt="App Shortcuts Launcher" />
-  <img src="/assets/screenshots/08_feature_accent_colors.jpg" width="24%" alt="Feature Accent Colors Studio" />
-</p>
-
-<p align="center">
-  <img src="/assets/screenshots/09_custom_rgb_picker_flashlight.jpg" width="24%" alt="Custom RGB Color Picker & Flashlight" />
-  <img src="/assets/screenshots/10_system_hub.jpg" width="24%" alt="System, Gestures & About Hub" />
-  <img src="/assets/screenshots/11_expanded_music_card.jpg" width="24%" alt="Expanded Music Player Card" />
-  <img src="/assets/screenshots/12_about_smartisland.jpg" width="24%" alt="About Smart Island" />
-</p>
-
-<p align="center">
-  <img src="/assets/screenshots/13_support_feedback.jpg" width="24%" alt="Support & Community Feedback" />
-  <img src="/assets/screenshots/14_gesture_guide_5gestures.jpg" width="24%" alt="5 Gestures Step-by-Step Guide" />
-  <img src="/assets/screenshots/15_permissions_setup_center.jpg" width="24%" alt="Permissions & Shizuku Setup" />
-  <img src="/assets/screenshots/16_homescreen_music_floating.jpg" width="24%" alt="Home Screen Floating Music Island" />
+  <img src="assets/screenshots/look.png" width="24%" alt="Look" />
+  <img src="assets/screenshots/card.png" width="24%" alt="Card" />
+  <img src="assets/screenshots/motion.png" width="24%" alt="Motion" />
+  <img src="assets/screenshots/settings.png" width="24%" alt="Settings" />
 </p>
 
 ---
@@ -90,7 +70,7 @@ The project is designed to be 100% transparent, hackable, and privacy-conscious:
 | **Ultra-Fluid Spring Physics** | iOS-grade synchronized spring curves (`stiffness = 520f`, `dampingRatio = 0.72f`), snappy 190ms cross-fades, organic companion bubble pops, and tactile button bounce. |
 | **Tap Anywhere to Open App** | Tapping anywhere on expanded notification and music cards outside interactive buttons launches the source app and collapses the island. |
 | **Auto-Hide Pill Inactivity Timer** | Automatically hides the pill and companion bubble after a customizable inactivity timeout (1s to 60s with 1-tap presets), with tap-to-awaken gesture. |
-| **Landscape Mode Control** | User toggle to keep Smart Island visible in landscape orientation with automated screen width repositioning, or auto-hide for distraction-free gaming and video. |
+| **Landscape Mode Control** | User toggle to keep Disland visible in landscape orientation with automated screen width repositioning, or auto-hide for distraction-free gaming and video. |
 | **Island Opacity & Transparency** | Set how solid the island is, with shadow, edge and glow, while the live island shows each change. |
 | **Inline Reply & IME Focus** | Direct text reply input right inside the expanded Island notification card with dynamic WindowManager focus switching, soft keyboard integration, and `RemoteInput` dispatch. |
 | **Timer & Stopwatch Modes** | Intelligent clock notification parsing for Google Clock, Samsung Clock, MIUI/HyperOS, ColorOS, and Huawei Clock. Collapsed countdown/elapsed badges, expanded circular/linear timer progress, live millisecond stopwatch ticker, and interactive pause/resume/lap/reset controls. |
@@ -119,7 +99,7 @@ The project is designed to be 100% transparent, hackable, and privacy-conscious:
 
 ## 13 Dynamic Island Modes
 
-Smart Island intelligently categorizes and presents live activities into 13 dedicated modes:
+Disland intelligently categorizes and presents live activities into 13 dedicated modes:
 
 1. **Notification**: Standard incoming app alerts with full-color launcher icons, action buttons, and **Inline Reply**.
 2. **Timer**: Live countdown timer with circular/linear progress indicator and pause/resume/stop controls.
@@ -139,7 +119,7 @@ Smart Island intelligently categorizes and presents live activities into 13 dedi
 
 ## Gesture Guide
 
-Smart Island features a comprehensive gesture engine to manage notifications, multitasking, and media effortlessly:
+Disland features a comprehensive gesture engine to manage notifications, multitasking, and media effortlessly:
 
 | # | Gesture | Action | Instructions & Feedback |
 |---|---|---|---|
@@ -156,7 +136,7 @@ Smart Island features a comprehensive gesture engine to manage notifications, mu
 ```mermaid
 flowchart TD
     subgraph System["Android OS & System Services"]
-        A[Status Bar Notifications] --> B[SmartIslandNotificationListenerService]
+        A[Status Bar Notifications] --> B[DislandNotificationListenerService]
         Sys[System Broadcasts: Power, Battery, BT, Torch] --> SER[SystemEventReceiver]
     end
 
@@ -169,21 +149,21 @@ flowchart TD
     end
 
     subgraph Repositories["Data Repositories & State"]
-        NF --> NR[SmartIslandNotificationRepository]
+        NF --> NR[DislandNotificationRepository]
         TSP --> NR
         NP --> NR
         HU --> NR
         SER --> NR
         ODR --> NR
         B -->|Persist Alerts| NHD[NotificationHistoryRepository / SQLite DB]
-        DS[(AndroidX DataStore Settings)] --> SR[SmartIslandSettingsRepository]
+        DS[(AndroidX DataStore Settings)] --> SR[DislandSettingsRepository]
         GH[GitHub Releases API] -->|User Opt-In| GHS[GitHubApiService]
     end
 
     subgraph Presentation["UI & Overlay Presentation"]
         NR --> VM[IslandViewModel]
         SR --> VM
-        VM --> OS[SmartIslandOverlayService]
+        VM --> OS[DislandOverlayService]
         OS --> WM[WindowManager Overlay]
         WM -->|Compose State| OV[IslandOverlayView / IslandExpandedContent]
         OV -->|Inline Reply Focus Switch| OS
@@ -221,8 +201,8 @@ flowchart TD
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/agupta07505/SmartIsland.git
-cd SmartIsland
+git clone https://github.com/POX-project/disland.git
+cd disland
 ```
 
 ### 2. Build the debug APK
@@ -239,14 +219,14 @@ cd SmartIsland
 ### 3. Install on a connected device
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.agupta07505.smartisland/.MainActivity
+adb shell am start -n io.github.poxproject.disland/.MainActivity
 ```
 
 ---
 
 ## Privacy And Permissions
 
-Smart Island is strictly privacy-first:
+Disland is strictly privacy-first:
 
 | Permission | Purpose |
 | --- | --- |
@@ -266,12 +246,13 @@ Contributions are warmly welcomed! Please read [CONTRIBUTING.md](CONTRIBUTING.md
 
 ---
 
-## License
+## License and credits
 
-Smart Island is licensed under the [GNU General Public License v3.0](LICENSE).
+Disland is made by [POX Project](https://github.com/POX-project) and licensed under the [GNU General Public License v3.0](LICENSE).
 
-The app uses the [Figtree](https://github.com/erikdkennedy/figtree) typeface under the [SIL Open Font License 1.1](docs/licenses/Figtree-OFL.txt).  
-Copyright (C) 2026 **Animesh Gupta**.
+It is based on [Smart Island](https://github.com/agupta07505/SmartIsland), Copyright (C) 2026 Animesh Gupta, and has been changed since. See [NOTICE.md](NOTICE.md).
+
+The app uses the [Figtree](https://github.com/erikdkennedy/figtree) typeface under the [SIL Open Font License 1.1](docs/licenses/Figtree-OFL.txt).
 
 ---
 
