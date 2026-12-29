@@ -54,14 +54,11 @@ internal object IslandGeometry {
     ): Collapsed {
         val companionSpace = if (hasCompanion) COMPANION_GAP + settings.height else 0f
         val groupWidth = settings.width + companionSpace
-        // A pinched notch is tied to the hardware cutout, so the main pill never moves for the
-        // companion bubble or the screen edges; otherwise the whole group is kept on screen.
+        // The main pill stays where it was placed (usually over the camera) and the companion
+        // sits beside it; only the screen edges move the group. A pinched notch never moves.
         val maxShift = (containerWidth / 2f - EDGE_PADDING - groupWidth / 2f).coerceAtLeast(0f)
-        val groupCenter = if (settings.pinchNotchEnabled) {
-            settings.xOffset + companionSpace / 2f
-        } else {
-            settings.xOffset.coerceIn(-maxShift, maxShift)
-        }
+        val wanted = settings.xOffset + companionSpace / 2f
+        val groupCenter = if (settings.pinchNotchEnabled) wanted else wanted.coerceIn(-maxShift, maxShift)
         val groupLeft = groupCenter - groupWidth / 2f
         return Collapsed(
             mainCenter = groupLeft + settings.width / 2f,
@@ -77,6 +74,45 @@ internal object IslandGeometry {
         (containerWidth - settings.expandedScreenMargin * 2f)
             .coerceAtMost(MAX_EXPANDED_WIDTH)
             .coerceAtLeast(MIN_EXPANDED_WIDTH.coerceAtMost(containerWidth))
+
+    data class Area(val left: Float, val top: Float, val right: Float, val bottom: Float)
+
+    /**
+     * The parts of the screen that belong to the island. Touches anywhere else go to the app
+     * underneath, so this follows the visible shapes and not the box around them.
+     */
+    fun touchAreas(
+        settings: SmartIslandSettings,
+        containerWidth: Float,
+        expanded: Boolean,
+        cardHeight: Float,
+        notificationCount: Int
+    ): List<Area> {
+        val companion = hasCompanion(settings, notificationCount)
+        if (!expanded) {
+            val pill = collapsed(settings, containerWidth, companion)
+            return listOf(
+                Area(
+                    pill.groupLeft - TOUCH_PADDING, pill.top - TOUCH_PADDING,
+                    pill.groupRight + TOUCH_PADDING, pill.top + pill.height + TOUCH_PADDING
+                )
+            )
+        }
+        val halfCard = expandedWidth(settings, containerWidth) / 2f
+        val cardBottom = settings.expandedTopMargin + cardHeight
+        val card = Area(-halfCard, settings.expandedTopMargin, halfCard, cardBottom)
+        if (!companion) return listOf(card)
+        // Two notifications: one pill below the card. More: a pill and a circle.
+        val rowWidth = settings.width + if (notificationCount > 2) COMPANION_GAP + settings.height else 0f
+        val rowTop = cardBottom + COMPANION_GAP
+        return listOf(
+            card,
+            Area(
+                -rowWidth / 2f - TOUCH_PADDING, rowTop - TOUCH_PADDING,
+                rowWidth / 2f + TOUCH_PADDING, rowTop + settings.height + TOUCH_PADDING
+            )
+        )
+    }
 
     /** The other notifications sit in a row below the card in split mode. */
     fun expandedBottom(settings: SmartIslandSettings, cardHeight: Float, hasCompanion: Boolean): Float =

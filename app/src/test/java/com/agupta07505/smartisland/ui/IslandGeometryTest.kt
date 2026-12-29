@@ -42,6 +42,24 @@ class IslandGeometryTest {
         assertEquals(IslandGeometry.MAX_EXPANDED_WIDTH, IslandGeometry.expandedWidth(base, 1000f), 0.01f)
     }
 
+    @Test fun `placed pill never moves for the companion`() {
+        val alone = IslandGeometry.collapsed(base.copy(xOffset = 0f), 412f, hasCompanion = false)
+        val split = IslandGeometry.collapsed(base.copy(xOffset = 0f), 412f, hasCompanion = true)
+        assertEquals(alone.mainCenter, split.mainCenter, 0.01f)
+    }
+
+    @Test fun `open card leaves the space around it to the app`() {
+        val split = base.copy(splitIslandEnabled = true)
+        fun hit(x: Float, y: Float, count: Int) = IslandGeometry.touchAreas(split, 412f, true, 100f, count)
+            .any { x > it.left && x < it.right && y > it.top && y < it.bottom }
+        val below = base.expandedTopMargin + 100f + IslandGeometry.COMPANION_GAP + base.height / 2f
+        assertTrue(hit(0f, base.expandedTopMargin + 50f, 1))
+        assertTrue("companion pill", hit(0f, below, 2))
+        assertTrue("beside the companion", !hit(150f, below, 2))
+        assertTrue("below a single card", !hit(0f, below, 1))
+        assertTrue("circle of three", hit(split.width / 2f + 10f, below, 3))
+    }
+
     @Test fun `companion row extends the touch area`() {
         val without = IslandGeometry.expandedBottom(base, 100f, hasCompanion = false)
         val with = IslandGeometry.expandedBottom(base, 100f, hasCompanion = true)

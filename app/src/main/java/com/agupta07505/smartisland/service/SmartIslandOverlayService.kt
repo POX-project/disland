@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.service
 
+import com.agupta07505.smartisland.ui.InAppIsland
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.app.KeyguardManager
@@ -72,6 +73,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private var torchCallbackRegistered = false
     private var foregroundStarted = false
     private var isTouchableRegionSupported = false
+    private var touchRegion: TouchRegion? = null
     private var registeredProxyListener: Any? = null
     private var registeredViewTreeObserver: android.view.ViewTreeObserver? = null
     @Volatile private var destroyed = false
@@ -314,6 +316,15 @@ class SmartIslandOverlayService : AccessibilityService() {
         }
 
         serviceScope.launch {
+            runSuspendCatchingLogged(TAG, "In-app island collector failed") {
+                InAppIsland.isShown.collect {
+                    if (destroyed || !viewModel.settings.value.enabled) return@collect
+                    updateWindowLayoutParams(isWindowExpanded, viewModel.settings.value)
+                }
+            }
+        }
+
+        serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Notifications-state collector failed") {
                 viewModel.visibleNotifications.collectLatest {
                     if (destroyed || !viewModel.settings.value.enabled) {
@@ -470,7 +481,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                 val isLocked = keyguardManager?.isKeyguardLocked == true
                 isLockScreenActive = isLocked
                 val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-                val isHidden = (!viewModel.settings.value.showOnLockScreen && isLocked) || (isLandscape && !viewModel.settings.value.showInLandscape)
+                val isHidden = (!viewModel.settings.value.showOnLockScreen && isLocked) || (isLandscape && !viewModel.settings.value.showInLandscape) || InAppIsland.isShown.value
                 visibility = if (isHidden) android.view.View.GONE else android.view.View.VISIBLE
 
                 installOverlayViewTreeOwners()
@@ -490,7 +501,14 @@ class SmartIslandOverlayService : AccessibilityService() {
                     }
                 }
 
-                setupTouchableRegion(this)
+                onTouchOutside {
+                    if (viewModel.expanded.value && !viewModel.isInputActive.value) viewModel.collapse()
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    limitTouchesToIsland(this)
+                } else {
+                    setupTouchableRegion(this)
+                }
             }
             runCatchingLogged(TAG, "windowManager.addView failed") {
                 windowManager.addView(islandView, collapsedParams(viewModel.settings.value))
@@ -503,7 +521,31 @@ class SmartIslandOverlayService : AccessibilityService() {
         }
     }
 
-    // Use reflection to set up OnComputeInternalInsetsListener since it is a hidden system API.
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun limitTouchesToIsland(view: ComposeView) {
+        // Known before the window is added, so it is created at its final size
+        isTouchableRegionSupported = true
+        view.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: android.view.View) {
+                val region = TouchRegion(view) { applyTouchableRegion(view, it) }
+                val started = runCatchingLogged(TAG, "Failed to limit the touchable region") { region.start() } == true
+                if (started) {
+                    touchRegion = region
+                } else {
+                    // Never leave a full-screen window that takes every touch
+                    isTouchableRegionSupported = false
+                    updateWindowLayoutParams(isWindowExpanded, viewModel.settings.value)
+                }
+            }
+
+            override fun onViewDetachedFromWindow(v: android.view.View) {
+                touchRegion?.stop()
+                touchRegion = null
+            }
+        })
+    }
+
+    // Before Android 13 only a hidden system API can do this, reached through reflection.
     // This allows the overlay window to pass through touches outside the pill boundary.
     // Keep the suppression local: this best-effort workaround is guarded by
     // runCatchingLogged so unsupported devices fall back without crashing.
@@ -604,23 +646,20 @@ class SmartIslandOverlayService : AccessibilityService() {
         val windowWidthPx = view.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val centerPx = windowWidthPx / 2f
         val settings = viewModel.settings.value
-        val touch = IslandGeometry.TOUCH_PADDING
-
-        if (viewModel.expanded.value) {
-            val halfWidth = IslandGeometry.expandedWidth(settings, screenWidth) / 2f + touch
-            region.set(
-                (centerPx - halfWidth * density).toInt().coerceAtLeast(0),
-                (settings.expandedTopMargin * density).toInt().coerceAtLeast(0),
-                (centerPx + halfWidth * density).toInt().coerceAtMost(windowWidthPx),
-                (IslandGeometry.expandedBottom(settings, viewModel.expandedHeightDp.value, hasCompanion(settings)) * density).toInt()
-            )
-        } else {
-            val pill = IslandGeometry.collapsed(settings, screenWidth, hasCompanion(settings))
-            region.set(
-                (centerPx + (pill.groupLeft - touch) * density).toInt().coerceAtLeast(0),
-                ((pill.top - touch) * density).toInt().coerceAtLeast(0),
-                (centerPx + (pill.groupRight + touch) * density).toInt().coerceAtMost(windowWidthPx),
-                ((pill.top + pill.height + touch) * density).toInt()
+        region.setEmpty()
+        IslandGeometry.touchAreas(
+            settings = settings,
+            containerWidth = screenWidth,
+            expanded = viewModel.expanded.value,
+            cardHeight = viewModel.expandedHeightDp.value,
+            notificationCount = viewModel.visibleNotifications.value.size
+        ).forEach { area ->
+            region.op(
+                (centerPx + area.left * density).toInt().coerceAtLeast(0),
+                (area.top * density).toInt().coerceAtLeast(0),
+                (centerPx + area.right * density).toInt().coerceAtMost(windowWidthPx),
+                (area.bottom * density).toInt(),
+                android.graphics.Region.Op.UNION
             )
         }
     }
@@ -656,7 +695,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         viewModel.isLocked.value = isLocked
         
         val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val isHidden = (!settings.showOnLockScreen && isLocked) || (isLandscape && !settings.showInLandscape)
+        val isHidden = (!settings.showOnLockScreen && isLocked) || (isLandscape && !settings.showInLandscape) ||
+            InAppIsland.isShown.value
 
         val targetVisibility = if (isHidden) android.view.View.GONE else android.view.View.VISIBLE
         if (view.visibility != targetVisibility) {
@@ -673,7 +713,10 @@ class SmartIslandOverlayService : AccessibilityService() {
         val blurFlags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.backgroundBlur > 0f && expanded) {
             WindowManager.LayoutParams.FLAG_BLUR_BEHIND
         } else 0
+        // Told about touches elsewhere while the card is open, to close it; they still reach the app
+        val outsideFlag = if (expanded) WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH else 0
         val currentFlags = focusFlags or
+            outsideFlag or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or

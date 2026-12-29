@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Current release: v9.0.0</strong>
+  <strong>Current release: v9.1.0</strong>
 </p>
 
 <p align="center">

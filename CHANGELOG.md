@@ -4,6 +4,22 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [9.1.0] - 2026-12-29
+
+### Changed
+
+- **Touching the screen anywhere outside an open island closes it**, and the same touch reaches the app you are using. It stays open while you type a reply.
+- An open island only takes touches on what you can see: the card and the small pills below it. The space around them belongs to the app underneath.
+- The main pill stays where you placed it when a second one appears beside it. It used to move left to make room.
+
+### Fixed
+
+- The island jumped sideways for a moment when it opened, and moved left after it closed. On Android 13 and later its window no longer changes size.
+- Swiping between cards: the card now grows and shrinks with the swipe. The next card used to be cut off until the swipe was over, and its content slid diagonally.
+- The small pill below an open card moves with the card while it is dragged, and slides out from behind it instead of over it.
+- The app showed its own island under the real one, about a status bar too low. Now there is only ever one, in the exact same place.
+- Resizing the island in the editor no longer lags behind the finger.
+
 ## [9.0.0] - 2026-12-29
 
 ### Changed

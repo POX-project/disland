@@ -58,7 +58,8 @@ fun IslandExpandedContent(
     onLaunchApp: (String) -> Unit,
     onCollapse: () -> Unit,
     statusBarHeight: Dp,
-    onHeightMeasured: (Dp) -> Unit,
+    /** The card height, and whether it is following a swipe between pages right now. */
+    onHeightMeasured: (Dp, Boolean) -> Unit,
     settings: SmartIslandSettings,
     modifier: Modifier = Modifier,
     onReplyStateChanged: (Boolean) -> Unit = {},
@@ -74,7 +75,7 @@ fun IslandExpandedContent(
                     val measuredHeight = with(density) { it.height.toDp() }
                     if (measuredHeight > 0.dp) {
                         val clamped = measuredHeight.coerceIn(MIN_CARD_HEIGHT, MAX_CARD_HEIGHT)
-                        onHeightMeasured(clamped)
+                        onHeightMeasured(clamped, false)
                     }
                 }
         ) {
@@ -161,7 +162,7 @@ fun IslandExpandedContent(
         }
 
         LaunchedEffect(targetHeight) {
-            onHeightMeasured(targetHeight)
+            onHeightMeasured(targetHeight, offsetFraction != 0f)
         }
 
         Box(
@@ -175,7 +176,9 @@ fun IslandExpandedContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     // unbounded = true: pages measure at natural height even when parent Box has explicit height
-                    .wrapContentHeight(unbounded = true)
+                    .wrapContentHeight(Alignment.Top, unbounded = true),
+                // Pages keep their top edge while the card changes height around them
+                verticalAlignment = Alignment.Top
             ) { page ->
                 val notification = notifications.getOrNull(page)
                 if (notification != null) {

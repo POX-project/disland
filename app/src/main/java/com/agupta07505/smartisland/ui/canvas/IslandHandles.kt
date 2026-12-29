@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -78,7 +77,6 @@ private const val CENTER_SNAP = 5f
 @Composable
 fun IslandHandles(
     settings: SmartIslandSettings,
-    topInset: Dp,
     onDrag: ((SmartIslandSettings) -> SmartIslandSettings) -> Unit,
     onRelease: () -> Unit,
     modifier: Modifier = Modifier
@@ -120,12 +118,12 @@ fun IslandHandles(
             }
     ) {
         val containerWidth = maxWidth.value
-        fun frame(of: SmartIslandSettings) = PillFrame(of.onCanvas(topInset), containerWidth)
+        fun frame(of: SmartIslandSettings) = PillFrame(of.onCanvas(), containerWidth)
 
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(containerWidth, topInset) {
+                .pointerInput(containerWidth) {
                     detectDragGestures(
                         onDragStart = { at ->
                             val pill = frame(current)

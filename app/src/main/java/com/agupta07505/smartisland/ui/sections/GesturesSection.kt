@@ -65,7 +65,7 @@ fun GesturesSection() {
                     "Touch Position: Tap once anywhere on the black collapsed island pill at the top of your screen.",
                     "Finger Motion: Tap cleanly without dragging or swiping.",
                     "Visual Response: The pill smoothly expands into the full card showing notification details, action buttons, and media scrubber.",
-                    "To Collapse Back: Tap an empty area of the card, swipe it up, or wait 5 seconds. Touches outside the card go to the app underneath."
+                    "To Collapse Back: Touch anywhere outside the card, tap an empty area of it, swipe it up, or wait 5 seconds. A touch outside also reaches the app you are using."
                 ),
                 proTip = "When 'Hide when idle' is enabled, tapping the camera cutout region still awakens the pill and opens your favorite app shortcuts."
             ),

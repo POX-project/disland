@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.components
 
+import com.agupta07505.smartisland.ui.InAppIsland
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.widget.Toast
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,19 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.IslandOverlayView
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 
-/**
- * The settings the in-app island is drawn with: below the status bar and never hidden.
- */
-internal fun SmartIslandSettings.onCanvas(topInset: Dp): SmartIslandSettings = copy(
-    yOffset = (topInset.value + yOffset).coerceAtLeast(0f),
-    expandedTopMargin = topInset.value + expandedTopMargin,
+/** The settings the in-app island is drawn with: exactly where the overlay is, and never hidden. */
+internal fun SmartIslandSettings.onCanvas(): SmartIslandSettings = copy(
     autoHidePill = false,
     hideWhenIdle = false
 )
@@ -41,11 +38,14 @@ fun IslandPreview(
     notifications: List<IslandNotification>,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    topInset: Dp,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val canvasSettings = remember(settings, topInset) { settings.onCanvas(topInset) }
+    LifecycleResumeEffect(Unit) {
+        InAppIsland.isShown.value = true
+        onPauseOrDispose { InAppIsland.isShown.value = false }
+    }
+    val canvasSettings = remember(settings) { settings.onCanvas() }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         // Same theme as the overlay window

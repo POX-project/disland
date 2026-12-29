@@ -7,6 +7,9 @@
 
 package com.agupta07505.smartisland.ui.render
 
+import org.junit.Assert.assertTrue
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,5 +76,53 @@ class IslandMotionTest {
             rule.runOnUiThread { expanded = false }
             settle()
         }
+    }
+
+    /** Swiping from a small card to a tall one: the card grows with the finger, not afterwards. */
+    @Test
+    fun cardGrowsWhileSwitchingPages() {
+        val list = SmartIslandNotificationRepository().apply {
+            showDemo(IslandMode.ScreenRecording); showDemo(IslandMode.Music)
+        }.notifications.value.sortedBy { it.mode == IslandMode.Music }
+        var selected by mutableStateOf(0)
+        var target = 0f
+        val settings = SmartIslandSettings.Default.copy(enableShadow = false, xOffset = 0f)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            SmartIslandTheme(darkTheme = true) {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White)
+                ) {
+                    IslandOverlayView(
+                        settings = settings, expanded = true, notifications = list, selectedIndex = selected,
+                        launcherApps = emptyList(), onPageSelected = {}, onOpenNotification = {}, onLaunchApp = {},
+                        onToggleExpanded = {}, onDismissNotification = {}, onOpenFloatingWindow = {},
+                        statusBarHeight = 0f, onExpandedHeightChanged = { target = it }
+                    )
+                }
+            }
+        }
+        repeat(90) { frame() }
+        val small = drawnHeight(settings)
+        rule.runOnUiThread { selected = 1 }
+        var worstLag = 0f
+        repeat(90) {
+            val expected = target
+            frame()
+            worstLag = maxOf(worstLag, kotlin.math.abs(drawnHeight(settings) - expected))
+        }
+        assertTrue("music is taller", drawnHeight(settings) > small + 40f)
+        assertTrue("drawn card lags $worstLag dp behind the swipe", worstLag < 24f)
+    }
+
+    /** Height in dp of the card, measured in a column near its left edge. */
+    private fun drawnHeight(settings: SmartIslandSettings): Float = rule.runOnUiThread {
+        val view = rule.activity.findViewById<android.view.View>(android.R.id.content)
+        val image = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(image))
+        val x = view.width / 2
+        var y = image.height - 1
+        while (y > 0 && image.getPixel(x, y) == android.graphics.Color.WHITE) y--
+        y / view.resources.displayMetrics.density - settings.expandedTopMargin
     }
 }

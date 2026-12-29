@@ -7,6 +7,11 @@
 
 package com.agupta07505.smartisland.ui
 
+import com.agupta07505.smartisland.service.SmartIslandOverlayService
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.annotation.SuppressLint
@@ -245,6 +250,8 @@ fun SmartIslandHomeScreen(
     var shownMode by rememberSaveable { mutableStateOf(IslandMode.Music) }
     var expanded by remember { mutableStateOf(false) }
     var playRequest by remember { mutableStateOf(0) }
+    // An activity was picked: the app plays it, and gives way to the real island once it is closed
+    var trying by rememberSaveable { mutableStateOf(false) }
 
     val sharedNotifications = resolvedNotificationRepository ?: remember { SmartIslandNotificationRepository() }
     val allNotifications by sharedNotifications.notifications.collectAsStateWithLifecycle()
@@ -266,6 +273,13 @@ fun SmartIslandHomeScreen(
     LaunchedEffect(editing, tool) {
         if (editing) expanded = tool == EditTool.Card
     }
+    LaunchedEffect(trying, expanded, editing) {
+        if (trying && !expanded && !editing) {
+            // Longer than the pause between two activities
+            delay(CLOSE_MS + SWAP_MS * 3)
+            trying = false
+        }
+    }
     LaunchedEffect(playRequest) {
         if (playRequest > 0) {
             expanded = false
@@ -275,6 +289,13 @@ fun SmartIslandHomeScreen(
             if (editing && tool == EditTool.Motion) expanded = false
         }
     }
+
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val overlayShows = settings.enabled && overlayGranted && SmartIslandOverlayService.isSystemConnected &&
+        (allNotifications.isNotEmpty() || !settings.hideWhenIdle) && (!isLandscape || settings.showInLandscape)
+    val isCallComing = allNotifications.any { it.mode == IslandMode.IncomingCall && !it.key.startsWith("demo_") }
+    // Never two islands: the overlay hides while the app shows one. A real call always wins.
+    val showInApp = !isCallComing && (editing || trying || !overlayShows)
 
     val status = IslandStatus(
         enabled = settings.enabled,
@@ -307,6 +328,8 @@ fun SmartIslandHomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(canvasColor(draft.value.accentOf(requestedMode)))
+                // Like the overlay: touching anything else closes the card
+                .pointerInput(editing) { if (!editing) detectTapGestures { expanded = false } }
         ) {
             val screenWidth = maxWidth
             val panelHeight = maxHeight * 0.54f
@@ -357,7 +380,11 @@ fun SmartIslandHomeScreen(
                             status = status,
                             shownOnScreen = shownOnScreen,
                             navInset = navInset,
-                            onModeChange = { requestedMode = it },
+                            onModeChange = {
+                                trying = true
+                                if (it == shownMode) expanded = true
+                                requestedMode = it
+                            },
                             onAccentChange = { color ->
                                 val target = requestedMode
                                 draft.preview { it.withAccent(target, color) }
@@ -370,7 +397,11 @@ fun SmartIslandHomeScreen(
                             onSetup = { openDirect(FeatureDetailSection.PermissionsCenter) },
                             onShowOnScreen = { show ->
                                 sharedNotifications.clearTestNotifications()
-                                if (show) sharedNotifications.showDemo(requestedMode)
+                                if (show) {
+                                    trying = false
+                                    expanded = false
+                                    sharedNotifications.showDemo(requestedMode)
+                                }
                             },
                             onEdit = { editing = true },
                             onSettings = {
@@ -383,18 +414,16 @@ fun SmartIslandHomeScreen(
                 }
 
                 val withCompanion = editing && tool == EditTool.Card && draft.value.splitIslandEnabled
-                IslandPreview(
+                if (showInApp) IslandPreview(
                     settings = draft.value,
                     notifications = remember(shownMode, withCompanion) { sampleNotifications(shownMode, withCompanion) },
                     expanded = expanded,
-                    onExpandedChange = { expanded = it },
-                    topInset = topInset
+                    onExpandedChange = { expanded = it }
                 )
 
-                if (editing && tool == EditTool.Place && !expanded) {
+                if (showInApp && editing && tool == EditTool.Place && !expanded) {
                     IslandHandles(
                         settings = draft.value,
-                        topInset = topInset,
                         onDrag = draft::preview,
                         onRelease = { draft.save { savePlace(it) } },
                         modifier = Modifier.height(maxHeight - panelHeight)

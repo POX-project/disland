@@ -7,6 +7,12 @@
 
 package com.agupta07505.smartisland.ui
 
+import androidx.compose.ui.unit.lerp
+import androidx.compose.runtime.State
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.Animatable
+import kotlin.math.roundToInt
+import androidx.compose.ui.zIndex
 import com.agupta07505.smartisland.ui.expanded.IslandExpandedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -133,28 +139,23 @@ fun IslandOverlayView(
     val screenWidth = containerWidth ?: with(density) { displayMetrics.widthPixels.toDp() }
     val expandedWidth = IslandGeometry.expandedWidth(settings, screenWidth.value).dp
     val transition = updateTransition(targetState = expanded, label = "islandTransition")
+    var isSwipingPages by remember { mutableStateOf(false) }
 
     // Apple & Xiaomi fluid physics spring curves
-    val widthSpec = spring<androidx.compose.ui.unit.Dp>(
-        dampingRatio = settings.animationSpringDamping,
-        stiffness = settings.animationSpringStiffness
+    val widthSpec = openSpring(settings.animationSpringDamping, settings.animationSpringStiffness)
+    val heightSpec = openSpring(
+        (settings.animationSpringDamping - 0.03f).coerceIn(0.66f, 0.85f),
+        (settings.animationSpringStiffness * 0.84f).coerceIn(300f, 650f)
     )
-    val heightSpec = spring<androidx.compose.ui.unit.Dp>(
-        dampingRatio = (settings.animationSpringDamping - 0.03f).coerceIn(0.66f, 0.85f),
-        stiffness = (settings.animationSpringStiffness * 0.84f).coerceIn(300f, 650f)
+    val collapseWidthSpec = openSpring(
+        settings.animationSpringDamping,
+        (settings.animationSpringStiffness * 1.08f).coerceIn(380f, 800f)
     )
-    val collapseWidthSpec = spring<androidx.compose.ui.unit.Dp>(
-        dampingRatio = settings.animationSpringDamping,
-        stiffness = (settings.animationSpringStiffness * 1.08f).coerceIn(380f, 800f)
+    val collapseHeightSpec = openSpring(
+        settings.animationSpringDamping,
+        (settings.animationSpringStiffness * 1.05f).coerceIn(380f, 800f)
     )
-    val collapseHeightSpec = spring<androidx.compose.ui.unit.Dp>(
-        dampingRatio = settings.animationSpringDamping,
-        stiffness = (settings.animationSpringStiffness * 1.05f).coerceIn(380f, 800f)
-    )
-    val radiusSpec = spring<androidx.compose.ui.unit.Dp>(
-        dampingRatio = 0.74f,
-        stiffness = (settings.animationSpringStiffness * 0.95f).coerceIn(350f, 700f)
-    )
+    val radiusSpec = openSpring(0.74f, (settings.animationSpringStiffness * 0.95f).coerceIn(350f, 700f))
 
     val safeIndex = selectedIndex.coerceIn(0, (notifications.size - 1).coerceAtLeast(0))
     val activeNotification = notifications.getOrNull(safeIndex)
@@ -215,55 +216,42 @@ fun IslandOverlayView(
 
     val isHiding = isIdleHiding || (settings.autoHidePill && isAutoHidden)
 
-    val width by transition.animateDp(
-        transitionSpec = {
-            if (targetState) widthSpec else collapseWidthSpec
-        },
-        label = "islandWidth"
-    ) {
-        if (it) expandedWidth else if (isHiding) 0.dp else effectiveCollapsedWidth
-    }
-    val height by transition.animateDp(
-        transitionSpec = {
-            if (targetState) heightSpec else collapseHeightSpec
-        },
-        label = "islandHeight"
-    ) {
-        if (it) expandedHeight else if (isHiding) 0.dp else effectiveCollapsedHeight
-    }
-    val yOffset by transition.animateDp(
-        transitionSpec = {
-            if (targetState) {
-                heightSpec
-            } else {
-                collapseHeightSpec
-            }
-        },
-        label = "islandYOffset"
-    ) {
-        if (it) expandedTopOffset else effectiveCollapsedY
-    }
-    // Expanded, the companions move below the card instead of covering its content.
-    val companionDrop by transition.animateDp(
+    // Only the way from pill to card is animated here. The two ends change on their own: a spring
+    // whose target moves on every frame (a swipe between pages, a finger resizing the pill) is
+    // restarted on every frame and never gets going.
+    val widthProgress by transition.animateFloat(
+        transitionSpec = { if (targetState) widthSpec else collapseWidthSpec },
+        label = "widthProgress"
+    ) { if (it) 1f else 0f }
+    val heightProgress by transition.animateFloat(
         transitionSpec = { if (targetState) heightSpec else collapseHeightSpec },
-        label = "companionDrop"
-    ) {
-        if (it) expandedHeight + IslandGeometry.COMPANION_GAP.dp else 0.dp
-    }
-    val radius by transition.animateDp(
+        label = "heightProgress"
+    ) { if (it) 1f else 0f }
+    val radiusProgress by transition.animateFloat(
         transitionSpec = { radiusSpec },
-        label = "islandRadius"
-    ) {
-        if (it) 34.dp else if (isHiding) 0.dp else settings.cornerRadius.dp
+        label = "radiusProgress"
+    ) { if (it) 1f else 0f }
+
+    val cardHeight = remember { Animatable(expandedHeight, Dp.VectorConverter) }
+    LaunchedEffect(expandedHeight) {
+        if (isSwipingPages || heightProgress < 0.25f) {
+            cardHeight.snapTo(expandedHeight)
+        } else {
+            cardHeight.animateTo(expandedHeight, spring(dampingRatio = 0.85f, stiffness = 420f))
+        }
     }
-    val animatedXOffset by transition.animateDp(
-        transitionSpec = {
-            if (targetState) widthSpec else collapseWidthSpec
-        },
-        label = "islandXOffset"
-    ) {
-        if (it) 0.dp else collapsedMainOffset
-    }
+    val pillWidth by pillValue(if (isHiding) 0.dp else effectiveCollapsedWidth, isHiding)
+    val pillHeight by pillValue(if (isHiding) 0.dp else effectiveCollapsedHeight, isHiding)
+    val pillRadius by pillValue(if (isHiding) 0.dp else settings.cornerRadius.dp, isHiding)
+
+    val width = lerp(pillWidth, expandedWidth, widthProgress)
+    val height = lerp(pillHeight, cardHeight.value, heightProgress)
+    val yOffset = lerp(effectiveCollapsedY, expandedTopOffset, heightProgress)
+    // Expanded, the companions move below the card instead of covering its content.
+    val companionDrop = lerp(0.dp, cardHeight.value + IslandGeometry.COMPANION_GAP.dp, heightProgress)
+    val radius = lerp(pillRadius, 34.dp, radiusProgress)
+    // Not animated: the window can change what this is measured from in the same frame
+    val animatedXOffset = lerp(collapsedMainOffset, 0.dp, widthProgress)
 
     val pinchProgress by transition.animateFloat(
         transitionSpec = {
@@ -756,9 +744,10 @@ fun IslandOverlayView(
                         // Each mode owns its natural height. The launcher already
                         // supplies its own loading height and must not impose that
                         // minimum on compact call or battery content.
-                        onHeightMeasured = {
-                            expandedHeight = it
-                            onExpandedHeightChanged(it.value)
+                        onHeightMeasured = { cardHeight, isSwiping ->
+                            isSwipingPages = isSwiping
+                            expandedHeight = cardHeight
+                            onExpandedHeightChanged(cardHeight.value)
                         },
                         settings = settings,
                         onReplyStateChanged = onReplyStateChanged,
@@ -773,10 +762,12 @@ fun IslandOverlayView(
         if (showSecondaryAlpha && secondaryNotification != null) {
             Box(
                 modifier = Modifier
+                    // They slide out from behind the card instead of over it
+                    .zIndex(-1f)
                     .absoluteOffset {
                         IntOffset(
                             secondaryOffset.roundToPx(),
-                            (yOffset + companionDrop).roundToPx()
+                            (yOffset + companionDrop).roundToPx() + dragOffsetY.roundToInt()
                         )
                     }
                     .width(secondaryBubbleWidth)
@@ -821,30 +812,40 @@ fun IslandOverlayView(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = 1f - secondaryPillProgress },
-                    contentAlignment = Alignment.Center
-                ) {
-                    SecondaryBubbleContent(
-                        notification = secondaryNotification,
-                        settings = settings
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .requiredWidth(miniPillWidth)
-                        .height(circleSize)
-                        .graphicsLayer { alpha = secondaryPillProgress },
-                    contentAlignment = Alignment.Center
-                ) {
-                    IslandCollapsedContent(
-                        mode = secondaryNotification.mode,
-                        notification = secondaryNotification,
-                        collapsedAlpha = 1f,
-                        settings = settings
-                    )
+                AnimatedContent(
+                    targetState = secondaryNotification,
+                    contentKey = { it.key },
+                    transitionSpec = { (fadeIn(tween(160, delayMillis = 60)) togetherWith fadeOut(tween(90))).using(null) },
+                    contentAlignment = Alignment.Center,
+                    label = "companionContent"
+                ) { shown ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = 1f - secondaryPillProgress },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            SecondaryBubbleContent(
+                                notification = shown,
+                                settings = settings
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .requiredWidth(miniPillWidth)
+                                .height(circleSize)
+                                .graphicsLayer { alpha = secondaryPillProgress },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IslandCollapsedContent(
+                                mode = shown.mode,
+                                notification = shown,
+                                collapsedAlpha = 1f,
+                                settings = settings
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -852,10 +853,12 @@ fun IslandOverlayView(
         if (showTertiaryAlpha && tertiaryNotification != null) {
             Box(
                 modifier = Modifier
+                    // They slide out from behind the card instead of over it
+                    .zIndex(-1f)
                     .absoluteOffset {
                         IntOffset(
                             (-(circleSize + compactGap) / 2f).roundToPx(),
-                            (yOffset + companionDrop).roundToPx()
+                            (yOffset + companionDrop).roundToPx() + dragOffsetY.roundToInt()
                         )
                     }
                     .width(miniPillWidth)
@@ -1013,6 +1016,25 @@ private fun SecondaryBubbleContent(
             NotificationGlyph(notification = notification, settings = settings)
         }
     }
+}
+
+private fun openSpring(damping: Float, stiffness: Float) =
+    spring(dampingRatio = damping, stiffness = stiffness, visibilityThreshold = 0.001f)
+
+/** Follows a resizing finger closely, and takes its time only to hide or come back. */
+@Composable
+private fun pillValue(target: Dp, isHiding: Boolean): State<Dp> {
+    var wasHiding by remember { mutableStateOf(isHiding) }
+    val animatesHiding = isHiding || wasHiding
+    return animateDpAsState(
+        targetValue = target,
+        animationSpec = spring(
+            dampingRatio = if (animatesHiding) 0.8f else 1f,
+            stiffness = if (animatesHiding) 500f else 4000f
+        ),
+        finishedListener = { wasHiding = isHiding },
+        label = "pillValue"
+    )
 }
 
 // Animation specs

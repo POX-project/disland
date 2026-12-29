@@ -16,7 +16,6 @@ import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.ui.canvas.IslandHandles
@@ -29,12 +28,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Placing the island by hand: 400 dp wide canvas, 30 dp status bar, pill centred at (200, y). */
+/** Placing the island by hand: 400 dp wide canvas, pill centred at (200, y). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w400dp-h800dp-mdpi", application = android.app.Application::class)
 class IslandHandlesTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
-    private var settings by mutableStateOf(SmartIslandSettings.Default.copy(width = 100f, height = 40f, xOffset = 0f, yOffset = 10f, cornerRadius = 10f))
+    private var settings by mutableStateOf(SmartIslandSettings.Default.copy(width = 100f, height = 40f, xOffset = 0f, yOffset = 40f, cornerRadius = 10f))
     private var releases = 0
 
     private fun drag(from: Offset, by: Offset) {
@@ -49,7 +48,7 @@ class IslandHandlesTest {
     }
 
     private fun show() = rule.setContent {
-        SmartIslandTheme { IslandHandles(settings, 30.dp, onDrag = { settings = it(settings) }, onRelease = { releases++ }) }
+        SmartIslandTheme { IslandHandles(settings, onDrag = { settings = it(settings) }, onRelease = { releases++ }) }
     }
 
     @Test
@@ -57,7 +56,7 @@ class IslandHandlesTest {
         show()
         drag(Offset(200f, 300f), Offset(60f, 40f))
         assertTrue("x=${settings.xOffset}", settings.xOffset in 35f..60f)
-        assertTrue("y=${settings.yOffset}", settings.yOffset in 25f..50f)
+        assertTrue("y=${settings.yOffset}", settings.yOffset in 55f..80f)
         assertEquals(100f, settings.width)
         assertEquals("saved once, on release", 1, releases)
         assertEquals("whole values", settings.xOffset, settings.xOffset.toInt().toFloat())
