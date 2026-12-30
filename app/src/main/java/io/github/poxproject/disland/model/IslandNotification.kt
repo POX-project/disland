@@ -34,7 +34,15 @@ data class IslandNotification(
     val picture: Bitmap? = null,
     val messages: List<IslandChatMessage> = emptyList(),
     val isConversation: Boolean = false,
-    val isCallActiveExplicit: Boolean? = null
+    val isCallActiveExplicit: Boolean? = null,
+    /** The system notification is still in the shade, so Android tells us when it goes away. */
+    val isInShade: Boolean = false,
+    /** Runs until its app ends it, such as a VPN or a workout. */
+    val isOngoing: Boolean = false,
+    /** Its app wants it gone once it has been opened. */
+    val isAutoCancel: Boolean = false,
+    val groupKey: String? = null,
+    val isGroupSummary: Boolean = false
 ) {
     // Derived: no need to store separately
     val actions: List<String>
@@ -55,6 +63,10 @@ data class IslandNotification(
         get() = mode != IslandMode.DownloadUpload &&
             mode != IslandMode.Music &&
             isConversation
+
+    /** Opening the app is enough to have seen this one. Calls, music and running activities are not. */
+    val clearsWhenRead: Boolean
+        get() = isDownloadDone || (mode == IslandMode.Notification && !isOngoing)
 
     val isDownloadDone: Boolean
         get() {

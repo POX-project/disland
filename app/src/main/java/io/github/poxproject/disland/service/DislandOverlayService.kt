@@ -80,6 +80,7 @@ class DislandOverlayService : AccessibilityService() {
     @Volatile private var destroyed = false
     private var isWindowExpanded: Boolean = false
     private var collapseJob: kotlinx.coroutines.Job? = null
+    private var shadeSyncJob: kotlinx.coroutines.Job? = null
     private var lastParams: WindowManager.LayoutParams? = null
     private var lastBlurRadius = 0
 
@@ -177,8 +178,48 @@ class DislandOverlayService : AccessibilityService() {
                     openedPackage != "com.android.systemui"
                 ) {
                     viewModel.foregroundPackage.value = openedPackage
+                    if (!locked && isActivity(openedPackage, event.className?.toString())) onAppOpened(openedPackage)
                 }
             }
+        }
+    }
+
+    private val knownActivities = android.util.LruCache<String, Boolean>(200)
+
+    /** Chat bubbles, dialogs and keyboards open windows too, without the user opening the app. */
+    private fun isActivity(packageName: String, className: String?): Boolean {
+        if (className.isNullOrEmpty()) return false
+        val id = "$packageName/$className"
+        knownActivities.get(id)?.let { return it }
+        val found = runCatching {
+            packageManager.getActivityInfo(android.content.ComponentName(packageName, className), 0)
+        }.isSuccess
+        knownActivities.put(id, found)
+        return found
+    }
+
+    /** The user is looking at the app now, so its notifications have done their job. */
+    private fun onAppOpened(packageName: String) {
+        notificationRepository.markPackageRead(packageName)
+        shadeSyncJob?.cancel()
+        shadeSyncJob = serviceScope.launch {
+            // Gives the app time to clear what it considers read.
+            kotlinx.coroutines.delay(SHADE_SYNC_DELAY_MS)
+            notificationRepository.sendCommand(io.github.poxproject.disland.data.DislandCommand.SyncWithShade)
+        }
+    }
+
+    /**
+     * Android clears a notification that is tapped in the shade. It does not know about a tap on
+     * the island, so the same has to happen here.
+     */
+    private fun clearOpenedNotification(notification: IslandNotification) {
+        if (!notification.clearsWhenRead) return
+        notificationRepository.dismissNotification(notification.key)
+        if (notification.isAutoCancel) {
+            notificationRepository.sendCommand(
+                io.github.poxproject.disland.data.DislandCommand.CancelNotification(notification.key)
+            )
         }
     }
 
@@ -895,6 +936,7 @@ class DislandOverlayService : AccessibilityService() {
                         if (launchIntent != null) {
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
+                            launched = true
                         } else {
                             Toast.makeText(this, getString(R.string.island_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                         }
@@ -902,6 +944,7 @@ class DislandOverlayService : AccessibilityService() {
                 }
             }
         }
+        if (launched) clearOpenedNotification(notification)
         viewModel.collapse()
     }
 
@@ -954,6 +997,7 @@ class DislandOverlayService : AccessibilityService() {
             if (notification.contentIntent != null) {
                 runCatchingLogged(TAG, "Failed to send content intent") {
                     notification.contentIntent.send(this, 0, fillInIntent, null, null, null, bundle)
+                    clearOpenedNotification(notification)
                 }
             } else {
                 runCatchingLogged(TAG, "Failed to launch package activity") {
@@ -961,6 +1005,7 @@ class DislandOverlayService : AccessibilityService() {
                     if (launchIntent != null) {
                         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                         startActivity(launchIntent, bundle)
+                        clearOpenedNotification(notification)
                     } else {
                         Toast.makeText(this, getString(R.string.island_cannot_open, notification.appName), Toast.LENGTH_SHORT).show()
                     }
@@ -1026,5 +1071,6 @@ class DislandOverlayService : AccessibilityService() {
         private const val OVERLAY_CHANNEL_ID = "disland_overlay"
         private const val OVERLAY_CHANNEL_NAME = "Disland overlay"
         private const val AUTO_COLLAPSE_DELAY_MS = 500L
+        private const val SHADE_SYNC_DELAY_MS = 1500L
     }
 }

@@ -207,7 +207,9 @@ class NotificationPriorityTest {
     @Test
     fun testIslandCopySurvivesOnlyOurOwnCancellation() {
         val service = DislandNotificationListenerService
-        assertTrue(service.keepsIslandCopy(NotificationListenerService.REASON_LISTENER_CANCEL, false))
+        assertTrue(service.keepsIslandCopy(NotificationListenerService.REASON_LISTENER_CANCEL, true))
+        // A watch or another notification app dismissed it
+        assertFalse(service.keepsIslandCopy(NotificationListenerService.REASON_LISTENER_CANCEL, false))
         assertTrue(service.keepsIslandCopy(NotificationListenerService.REASON_GROUP_SUMMARY_CANCELED, true))
         assertFalse(service.keepsIslandCopy(NotificationListenerService.REASON_GROUP_SUMMARY_CANCELED, false))
         // The app or the user removed it, even though it was hidden from the shade before

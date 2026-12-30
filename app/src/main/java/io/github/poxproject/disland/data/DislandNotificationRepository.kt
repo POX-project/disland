@@ -51,7 +51,43 @@ class DislandNotificationRepository : INotificationRepository {
         return latest.timeMillis - lastShown.timeMillis > 30_000L && incoming.messages.size > existing.messages.size
     }
 
-    override fun postNotification(notification: IslandNotification, autoExpand: Boolean) {
+    private data class Seen(val title: String, val text: String, val timeMillis: Long)
+
+    /** What the user has read or dismissed, by key. Chat apps post old messages again with each new one. */
+    private val seen = object : LinkedHashMap<String, Seen>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Seen>?) = size > MAX_SEEN
+    }
+
+    private fun remember(notifications: List<IslandNotification>) = synchronized(seen) {
+        notifications.filter { it.clearsWhenRead }.forEach {
+            seen.remove(it.key)
+            seen[it.key] = Seen(it.title, it.text, it.timeMillis)
+        }
+    }
+
+    private fun alreadySeen(notification: IslandNotification): Boolean = synchronized(seen) {
+        val last = seen[notification.key] ?: return false
+        val same = last.title == notification.title && last.text == notification.text &&
+            notification.timeMillis <= last.timeMillis
+        if (!same) seen.remove(notification.key)
+        same
+    }
+
+    override fun dismissNotification(key: String) {
+        remember(_notifications.value.filter { it.key == key })
+        removeNotification(key)
+    }
+
+    override fun markPackageRead(packageName: String) {
+        val read = _notifications.value.filter { it.packageName == packageName && it.clearsWhenRead }
+        if (read.isEmpty()) return
+        remember(read)
+        val keys = read.mapTo(HashSet()) { it.key }
+        _notifications.update { list -> list.filterNot { it.key in keys } }
+    }
+
+    override fun postNotification(notification: IslandNotification, autoExpand: Boolean): Boolean {
+        if (alreadySeen(notification)) return false
         val isDownloadOrProgress = notification.mode == IslandMode.DownloadUpload ||
             notification.mode == IslandMode.Music ||
             notification.mode == IslandMode.ScreenRecording ||
@@ -100,6 +136,7 @@ class DislandNotificationRepository : INotificationRepository {
         if (shouldTriggerAutoExpand) {
             _autoExpandEvent.tryEmit(notification.key)
         }
+        return true
     }
 
     override fun appendUserReply(key: String, replyText: String) {
@@ -188,6 +225,7 @@ class DislandNotificationRepository : INotificationRepository {
     }
 
     override fun removeAllNotifications() {
+        remember(_notifications.value)
         _notifications.update { emptyList() }
     }
 
@@ -473,10 +511,13 @@ class DislandNotificationRepository : INotificationRepository {
 
     private companion object {
         const val MAX_STORED_NOTIFICATIONS = 50
+        const val MAX_SEEN = 200
     }
 }
 
 sealed interface DislandCommand {
     data class CancelNotification(val key: String) : DislandCommand
+    /** Compare the island with the system shade and drop what is no longer there. */
+    data object SyncWithShade : DislandCommand
     data class SeekTo(val packageName: String, val positionMs: Long) : DislandCommand
 }

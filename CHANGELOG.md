@@ -4,6 +4,26 @@ All notable changes to Disland should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## [10.1.0] - 2026-12-30
+
+### Added
+
+- **Notifications leave the island once you have checked them.** Opening an app, from anywhere, clears its notifications from the island. Calls, music, timers, running downloads and other ongoing activities stay.
+- A notification opened from the island is cleared like one tapped in the notification shade. It used to stay in both places.
+
+### Fixed
+
+- Messages dismissed on a watch or by another notification app stayed on the island.
+- Notifications read or dismissed while Android had disconnected Disland stayed on the island. The island is now compared with the shade after a reconnect and when an app is opened.
+- Read or dismissed messages came back when the chat app posted them again or after a reconnect.
+- Finished downloads that were hidden from the shade were never removed from the island.
+- Apps that group their notifications showed them twice, once as a summary.
+- A message or offer containing "torch" or "flashlight" was not shown.
+- Invites with Accept and Decline buttons were shown as phone calls.
+- Apps Disland does not know are treated as chat apps when their notifications have a reply field, so their messages stay in the shade as well.
+- When a notification changed into something the island does not show, its old text stayed.
+- For a moment after a restart, notifications were hidden from the shade even with that option turned off.
+
 ## [10.0.0] - 2026-12-29
 
 ### Changed

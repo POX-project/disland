@@ -49,9 +49,9 @@ class TimerStopwatchParserTest {
         every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "Timer"
         every { extras.getCharSequence(Notification.EXTRA_TEXT) } returns "04:59"
 
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
-        val reset = mockk<Notification.Action>()
+        val reset = mockk<Notification.Action> { every { remoteInputs } returns null }
         reset.title = "Reset"
 
         val notification = mockk<Notification>()
@@ -76,9 +76,9 @@ class TimerStopwatchParserTest {
         every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "00:04:55"
         every { extras.getCharSequence(Notification.EXTRA_SUB_TEXT) } returns "Timer"
 
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
-        val cancel = mockk<Notification.Action>()
+        val cancel = mockk<Notification.Action> { every { remoteInputs } returns null }
         cancel.title = "Cancel"
 
         val notification = mockk<Notification>()
@@ -103,9 +103,9 @@ class TimerStopwatchParserTest {
         every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "Tea Timer"
         every { extras.getCharSequence(Notification.EXTRA_TEXT) } returns "02:15"
 
-        val cancel = mockk<Notification.Action>()
+        val cancel = mockk<Notification.Action> { every { remoteInputs } returns null }
         cancel.title = "Cancel"
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
 
         val notification = mockk<Notification>()
@@ -130,9 +130,9 @@ class TimerStopwatchParserTest {
         every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "Stopwatch"
         every { extras.getCharSequence(Notification.EXTRA_TEXT) } returns "00:14.28"
 
-        val lap = mockk<Notification.Action>()
+        val lap = mockk<Notification.Action> { every { remoteInputs } returns null }
         lap.title = "Lap"
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
 
         val notification = mockk<Notification>()
@@ -157,7 +157,7 @@ class TimerStopwatchParserTest {
         every { extras.getBoolean("android.showChronometer", false) } returns true
         every { extras.getCharSequence(Notification.EXTRA_TITLE) } returns "00:14.28"
 
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
 
         val notification = mockk<Notification>()

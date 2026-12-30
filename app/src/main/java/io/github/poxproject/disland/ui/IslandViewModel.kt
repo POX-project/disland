@@ -212,7 +212,7 @@ class IslandViewModel(
         val index = selectedIndex.value
         if (index in list.indices) {
             val notification = list[index]
-            notificationRepo.removeNotification(notification.key)
+            notificationRepo.dismissNotification(notification.key)
             if (!NotificationFilter.isMessagingPackage(notification.packageName)) {
                 notificationRepo.sendCommand(DislandCommand.CancelNotification(notification.key))
             }

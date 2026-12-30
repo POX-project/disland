@@ -125,12 +125,14 @@ object NotificationFilter {
         // Suppress external torch / flashlight notifications from entering Disland,
         // because Disland natively manages physical torch state via CameraManager.TorchCallback.
         val titleText = "$extractedTitle $extractedText".lowercase()
-        val isTorchNotification = listOf("flashlight", "torch", "flash light").any { titleText.contains(it) }
+        // Only a running torch counts: a message or an offer may mention one too.
+        val isOngoing = (notification.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
+        val isTorchNotification = listOf("flashlight", "torch", "flash light").any { titleText.contains(it) } &&
+            !isMessagingNotification(notification, packageName) &&
+            (isOngoing || isPreinstalled(packageName, packageManager))
         if (isTorchNotification && packageName != "io.github.poxproject.disland") {
             return true
         }
-
-        val isOngoing = (notification.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
 
         // Suppress background message syncing / polling notifications (e.g. Snapchat, WhatsApp, Telegram "Syncing messages", "Checking for messages")
         val isMessageSync = isMessageSyncNotification(titleText)
@@ -247,6 +249,8 @@ object NotificationFilter {
         if (notification.category == Notification.CATEGORY_MESSAGE ||
             notification.category == Notification.CATEGORY_SOCIAL ||
             notification.category == Notification.CATEGORY_EMAIL) return true
+        // Whatever can be answered by typing is a message, also from apps we do not know.
+        if (notification.actions.orEmpty().any { !it?.remoteInputs.isNullOrEmpty() }) return true
         return isMessagingPackage(packageName)
     }
 
@@ -411,6 +415,11 @@ object NotificationFilter {
         return false
     }
 
+    private fun isPreinstalled(packageName: String, packageManager: PackageManager): Boolean =
+        runCatchingLogged("NotificationFilter", "Failed to get flags for package $packageName") {
+            packageManager.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
+        } ?: false
+
     private fun isSystemLevelPackage(packageName: String, packageManager: PackageManager): Boolean {
         if (packageName in SYSTEM_LEVEL_PACKAGES) return true
 
@@ -455,8 +464,14 @@ fun Notification.toIslandMode(
     // 0. Incoming & Ongoing Phone Calls (Evaluated first so VoIP calls from WhatsApp/Instagram are recognized)
     val isCallStyle = extras?.getString(Notification.EXTRA_TEMPLATE) == "android.app.Notification\$CallStyle"
     val actionLabels = actions.orEmpty().map { it.title?.toString()?.lowercase().orEmpty() }
+    // Invites and requests have Accept and Decline as well, but only a call rings or keeps running.
+    val canBeCall = fullScreenIntent != null ||
+        (flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
     val hasIncomingCallActionPair =
-        actionLabels.any { it.contains("answer") || it.contains("accept") || it.contains("take") || it.contains("receive") } &&
+        actionLabels.any {
+            it.contains("answer") ||
+                (canBeCall && (it.contains("accept") || it.contains("take") || it.contains("receive")))
+        } &&
             actionLabels.any {
                 it.contains("decline") ||
                     it.contains("reject") ||

@@ -65,6 +65,8 @@ class DislandNotificationListenerService : NotificationListenerService() {
     // Keys we have canceled ourselves to make island-only. Keeps island copy alive.
     private val suppressedKeys = ConcurrentHashMap<String, Long>()
     @Volatile private var currentSettings = DislandSettings.Default
+    /** Until then nothing may be taken out of the shade: the user may have turned that off. */
+    @Volatile private var settingsLoaded = false
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, error ->
         android.util.Log.e(TAG, "Unhandled notification-listener coroutine failure", error)
     }
@@ -88,6 +90,7 @@ class DislandNotificationListenerService : NotificationListenerService() {
             runSuspendCatchingLogged(TAG, "Settings collector failed") {
                 repository.settings.collect { settings ->
                     currentSettings = settings
+                    settingsLoaded = true
                     if (!settings.enabled || !settings.hideFromNotificationShade) {
                         suppressedKeys.clear()
                     } else {
@@ -115,6 +118,7 @@ class DislandNotificationListenerService : NotificationListenerService() {
                                     ?.transportControls
                                     ?.seekTo(command.positionMs)
                             }
+                            DislandCommand.SyncWithShade -> dropNotificationsGoneFromShade()
                         }
                     }
                 }
@@ -166,13 +170,14 @@ class DislandNotificationListenerService : NotificationListenerService() {
                     other.groupKey == sbn.groupKey &&
                     (other.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY) == 0
                 }
-            } == true
+            } == true || hasIslandChildren(sbn)
 
             if (hasActiveChildren) {
                 // There are active child notifications for this group; this summary is just an umbrella container.
                 val isMessagingGroupSummary = io.github.poxproject.disland.util.NotificationFilter
                     .isMessagingNotification(notification, sbn.packageName)
                 if (!isMessagingGroupSummary &&
+                    settingsLoaded &&
                     currentSettings.enabled &&
                     currentSettings.hideFromNotificationShade &&
                     sbn.packageName !in currentSettings.disabledNotificationPackages &&
@@ -199,7 +204,8 @@ class DislandNotificationListenerService : NotificationListenerService() {
         // snoozeNotification() is deliberately avoided because it moves to a "snoozed" shade
         // section instead of removing the notification entirely.
         try {
-            if (currentSettings.enabled &&
+            if (settingsLoaded &&
+                currentSettings.enabled &&
                 currentSettings.hideFromNotificationShade &&
                 !io.github.poxproject.disland.util.NotificationFilter.shouldSuppressFromIsland(
                     sbn,
@@ -231,7 +237,11 @@ class DislandNotificationListenerService : NotificationListenerService() {
 
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "NotificationPosted async failed") {
-                if (shouldSuppressFromIsland(sbn)) return@runSuspendCatchingLogged
+                if (shouldSuppressFromIsland(sbn)) {
+                    // An update can turn into something the island does not show; the old text is stale.
+                    notificationRepository.removeNotification(sbn.key)
+                    return@runSuspendCatchingLogged
+                }
 
                 val settings = repository.settings.first()
                 currentSettings = settings
@@ -253,6 +263,13 @@ class DislandNotificationListenerService : NotificationListenerService() {
         runCatchingLogged(TAG, "onNotificationRemoved callback failed") {
         if (io.github.poxproject.disland.BuildConfig.DEBUG) android.util.Log.d(TAG, "onNotificationRemoved: key=${sbn.key} pkg=${sbn.packageName} reason=$reason")
 
+        if (keepsIslandCopy(reason, isSuppressed(sbn.key))) {
+            // Disland suppressed this notification from system shade. A removal that is already
+            // planned, like the one of a finished download, has to stay planned.
+            if (io.github.poxproject.disland.BuildConfig.DEBUG) android.util.Log.d(TAG, "Listener-cancel suppression, preserving island copy: ${sbn.key}")
+            return@runCatchingLogged
+        }
+
         pendingRemovals.remove(sbn.key)?.cancel()
 
         dismissedOngoingKeys.remove(sbn.key)
@@ -260,12 +277,6 @@ class DislandNotificationListenerService : NotificationListenerService() {
             runSuspendCatchingLogged(TAG, "NotificationRemoved handling failed") {
                 delay(350L)
                 if (sbn.packageName == packageName) return@runSuspendCatchingLogged
-
-                if (keepsIslandCopy(reason, isSuppressed(sbn.key))) {
-                    // Disland suppressed this notification from system shade.
-                    if (io.github.poxproject.disland.BuildConfig.DEBUG) android.util.Log.d(TAG, "Listener-cancel suppression, preserving island copy: ${sbn.key}")
-                    return@runSuspendCatchingLogged
-                }
 
                 // Removed by posting app, user in system shade, or framework timeout.
                 if (io.github.poxproject.disland.BuildConfig.DEBUG) android.util.Log.d(TAG, "Genuinely removed, cleaning up: ${sbn.key}")
@@ -317,6 +328,7 @@ class DislandNotificationListenerService : NotificationListenerService() {
                     if (!settings.enabled) return@runSuspendCatchingLogged
 
                     val overlayReady = ensureOverlayServiceRunning()
+                    dropNotificationsGoneFromShade()
                     val allActive = runCatchingLogged(TAG, "Failed to get active notifications") {
                         activeNotifications?.toList()
                     }
@@ -326,10 +338,8 @@ class DislandNotificationListenerService : NotificationListenerService() {
 
                     if (io.github.poxproject.disland.BuildConfig.DEBUG) android.util.Log.d(TAG, "ListenerConnected: ${active.size} active, overlayReady=$overlayReady")
 
-                    // Null means the lookup failed, which says nothing about what is still active.
-                    allActive?.let { all -> dropStaleOngoingNotifications(all.mapTo(HashSet()) { it.key }) }
-
-                    active.forEach { sbn ->
+                    // Children first, so that a summary knows it is not needed.
+                    active.sortedBy { it.notification.isGroupSummary() }.forEach { sbn ->
                         val mode = sbn.notification.toIslandMode(
                             sbn,
                             settings.liveActivitiesEnabled,
@@ -349,19 +359,27 @@ class DislandNotificationListenerService : NotificationListenerService() {
     }
 
     /**
-     * These modes always stay in the system shade, so if one is gone after a reconnect it ended
-     * while the listener was not running.
+     * Removes what was read, dismissed or ended without Android telling us, for example while the
+     * listener was not connected. Notifications the island took out of the shade are not affected.
      */
-    private fun dropStaleOngoingNotifications(activeKeys: Set<String>) {
-        notificationRepository.notifications.value
-            .filter { it.key !in activeKeys && !it.key.startsWith("demo_") && !it.key.startsWith("system_") }
-            .filter {
-                it.mode == IslandMode.Music || it.mode == IslandMode.IncomingCall ||
-                    it.mode == IslandMode.Navigation || it.mode == IslandMode.Timer ||
-                    it.mode == IslandMode.Stopwatch
-            }
-            .forEach { notificationRepository.removeNotification(it.key) }
+    private fun dropNotificationsGoneFromShade() {
+        // Taken before the lookup, so that one arriving in between is not mistaken for a missing one.
+        val shown = notificationRepository.notifications.value.filter { it.isInShade }
+        if (shown.isEmpty()) return
+        // Null means the lookup failed, which says nothing about what is still active.
+        val activeKeys = runCatchingLogged(TAG, "Failed to get active notifications") {
+            activeNotifications?.mapTo(HashSet()) { it.key }
+        } ?: return
+        shown.filter { it.key !in activeKeys }.forEach { notificationRepository.removeNotification(it.key) }
     }
+
+    private fun Notification.isGroupSummary(): Boolean = (flags and Notification.FLAG_GROUP_SUMMARY) != 0
+
+    /** The island already shows the notifications this summary only repeats. */
+    private fun hasIslandChildren(summary: StatusBarNotification): Boolean =
+        notificationRepository.notifications.value.any {
+            it.key != summary.key && !it.isGroupSummary && it.groupKey == summary.groupKey
+        }
 
     override fun onListenerDisconnected() {
         isSystemConnected = false
@@ -402,6 +420,10 @@ class DislandNotificationListenerService : NotificationListenerService() {
         if (sbn.key in dismissedOngoingKeys) return
         val notification = sbn.notification
         if (shouldSuppressFromIsland(sbn)) return
+        if (notification.isGroupSummary() && hasIslandChildren(sbn)) {
+            notificationRepository.removeNotification(sbn.key)
+            return
+        }
 
         val extras = notification.extras
         val mode = notification.toIslandMode(
@@ -535,7 +557,7 @@ class DislandNotificationListenerService : NotificationListenerService() {
 
         val autoExpand = settings.autoExpandOnNotification && !hasProgressIndicator && !isReplay
 
-        notificationRepository.postNotification(
+        val posted = notificationRepository.postNotification(
             IslandNotification(
                 key = sbn.key,
                 packageName = sbn.packageName,
@@ -567,10 +589,23 @@ class DislandNotificationListenerService : NotificationListenerService() {
                 picture = extracted.picture,
                 messages = extracted.messages,
                 isConversation = extracted.isConversation,
-                isCallActiveExplicit = if (mode == IslandMode.IncomingCall) isNowActive else null
+                isCallActiveExplicit = if (mode == IslandMode.IncomingCall) isNowActive else null,
+                isInShade = !(settings.hideFromNotificationShade && shouldIslandOnly && sbn.isClearable),
+                isOngoing = !sbn.isClearable,
+                isAutoCancel = (notification.flags and Notification.FLAG_AUTO_CANCEL) != 0,
+                groupKey = sbn.groupKey,
+                isGroupSummary = notification.isGroupSummary()
             ),
             autoExpand = autoExpand
         )
+        // Already read or dismissed: no sound and no history entry either.
+        if (!posted) return
+
+        if (!notification.isGroupSummary()) {
+            notificationRepository.notifications.value
+                .filter { it.isGroupSummary && it.groupKey == sbn.groupKey }
+                .forEach { notificationRepository.removeNotification(it.key) }
+        }
 
         if (mode == IslandMode.Music && safeTitle.isNotBlank() && settings.allowNetworkChecks) {
             LrcLibLyricsService.prefetch(
@@ -1053,11 +1088,12 @@ class DislandNotificationListenerService : NotificationListenerService() {
         private const val SUPPRESSED_KEY_TTL_MS = 10 * 60 * 1000L
 
         /**
-         * Only the listener's own cancel means "moved to the island". Any other reason, such as the
-         * app ending a call or download, has to clear the island too even if the key was suppressed.
+         * Only our own cancel means "moved to the island". Any other reason, such as the app ending a
+         * call or a watch dismissing a message, has to clear the island too. A watch or another
+         * notification app reports the same reason as we do, but we never suppressed that key.
          */
         internal fun keepsIslandCopy(reason: Int, isSuppressed: Boolean): Boolean = when (reason) {
-            REASON_LISTENER_CANCEL, REASON_LISTENER_CANCEL_ALL -> true
+            REASON_LISTENER_CANCEL, REASON_LISTENER_CANCEL_ALL,
             // Cancelling a group summary takes its children down with it.
             REASON_GROUP_SUMMARY_CANCELED -> isSuppressed
             else -> false

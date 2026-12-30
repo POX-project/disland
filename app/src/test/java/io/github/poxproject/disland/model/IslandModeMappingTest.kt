@@ -74,9 +74,9 @@ class IslandModeMappingTest {
         val notification = mockk<Notification>()
         notification.category = Notification.CATEGORY_MESSAGE
 
-        val answerAction = mockk<Notification.Action>()
+        val answerAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         answerAction.title = "Answer"
-        val declineAction = mockk<Notification.Action>()
+        val declineAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         declineAction.title = "Decline"
         notification.actions = arrayOf(answerAction, declineAction)
         notification.extras = createBaseExtras()
@@ -109,7 +109,7 @@ class IslandModeMappingTest {
         val notification = mockk<Notification>()
         notification.category = Notification.CATEGORY_MESSAGE
 
-        val playAction = mockk<Notification.Action>()
+        val playAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         playAction.title = "Play track"
 
         notification.actions = arrayOf(playAction)
@@ -284,9 +284,9 @@ class IslandModeMappingTest {
         notification.category = Notification.CATEGORY_CALL
         notification.flags = Notification.FLAG_ONGOING_EVENT
 
-        val answerAction = mockk<Notification.Action>()
+        val answerAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         answerAction.title = "Answer"
-        val declineAction = mockk<Notification.Action>()
+        val declineAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         declineAction.title = "Decline"
         notification.actions = arrayOf(answerAction, declineAction)
 
@@ -308,7 +308,7 @@ class IslandModeMappingTest {
         notification.category = Notification.CATEGORY_CALL
         notification.flags = Notification.FLAG_ONGOING_EVENT
 
-        val hangUpAction = mockk<Notification.Action>()
+        val hangUpAction = mockk<Notification.Action> { every { remoteInputs } returns null }
         hangUpAction.title = "Hang up"
         notification.actions = arrayOf(hangUpAction)
 
@@ -330,9 +330,9 @@ class IslandModeMappingTest {
         notification.flags = Notification.FLAG_ONGOING_EVENT
         notification.category = Notification.CATEGORY_ALARM
 
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
-        val reset = mockk<Notification.Action>()
+        val reset = mockk<Notification.Action> { every { remoteInputs } returns null }
         reset.title = "Reset"
         notification.actions = arrayOf(pause, reset)
         notification.`when` = 0L
@@ -355,9 +355,9 @@ class IslandModeMappingTest {
         notification.flags = Notification.FLAG_ONGOING_EVENT
         notification.category = Notification.CATEGORY_STOPWATCH
 
-        val lap = mockk<Notification.Action>()
+        val lap = mockk<Notification.Action> { every { remoteInputs } returns null }
         lap.title = "Lap"
-        val pause = mockk<Notification.Action>()
+        val pause = mockk<Notification.Action> { every { remoteInputs } returns null }
         pause.title = "Pause"
         notification.actions = arrayOf(lap, pause)
         notification.`when` = 0L

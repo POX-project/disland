@@ -30,8 +30,8 @@ android {
         applicationId = "io.github.poxproject.disland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "10.0.0"
+        versionCode = 15
+        versionName = "10.1.0"
     }
 
     buildFeatures {

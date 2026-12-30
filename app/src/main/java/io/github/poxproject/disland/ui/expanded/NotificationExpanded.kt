@@ -647,7 +647,7 @@ fun NotificationExpanded(
                                         Toast.makeText(context, context.getString(R.string.island_demo_action, action.title), Toast.LENGTH_SHORT).show()
                                     }
                                     val repo = DislandRepositories.notificationRepository(context)
-                                    repo.removeNotification(notification.key)
+                                    repo.dismissNotification(notification.key)
                                     if (!NotificationFilter.isMessagingPackage(notification.packageName)) {
                                         repo.sendCommand(io.github.poxproject.disland.data.DislandCommand.CancelNotification(notification.key))
                                     }

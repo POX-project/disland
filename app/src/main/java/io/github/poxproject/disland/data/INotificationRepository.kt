@@ -19,8 +19,13 @@ interface INotificationRepository {
     val resetTimerEvent: SharedFlow<Unit>
     val commands: SharedFlow<DislandCommand>
 
-    fun postNotification(notification: IslandNotification, autoExpand: Boolean = false)
+    /** False when the user has already read or dismissed exactly this notification. */
+    fun postNotification(notification: IslandNotification, autoExpand: Boolean = false): Boolean
     fun removeNotification(key: String)
+    /** The user is done with it: remove it, and ignore the app posting the same content again. */
+    fun dismissNotification(key: String)
+    /** The user opened the app: everything it wanted to tell them has been seen. */
+    fun markPackageRead(packageName: String)
     fun removeNotificationsForPackage(packageName: String)
     fun removeAllNotifications()
     fun resetTimer()
